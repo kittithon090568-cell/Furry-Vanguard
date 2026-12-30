@@ -7,6 +7,8 @@ sandstone_blocks_08, stone_wall_04, white_sandstone_bricks_03, wood_planks_grey
 โมเดล 3 มิติ (ลดจำนวนเหลี่ยมและขนาดภาพแล้ว): Barrel_01, cement_bag, concrete_road_barrier_02, covered_car, exterior_aircon_unit,
 old_tyre, rollershutter_door, utility_box_01, water_manhole_cover, wooden_crate_01
 
+บอส 3 มิติใน art/boss-*.js และอุปกรณ์ใน art/props2.js ปั้นและทำพื้นผิวเองใน Blender สำหรับเกมนี้
+
 ภาพ 360 องศา: dresden_station_night, hamburg_hbf, lake_pier, machine_shop_01, symmetrical_garden_02
 
 แก้ไขจากต้นฉบับ: hamburg_hbf ลบป้ายโฆษณาและเบลอชื่อร้าน, blue_metal_plate ปรับเป็นสีเทาอ่อนเพื่อย้อมสีในเกม

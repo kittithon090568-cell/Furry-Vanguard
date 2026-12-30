@@ -24,7 +24,6 @@
     house: { th: 'อาคาร', en: 'BUILDING', hp: 27000, w: 2, h: 2, tall: true, city: true },
     car: { th: 'รถยนต์', en: 'CAR', hp: 15000, w: 2, h: 1, city: true },
   };
-  FV.BUILDS = ['crate', 'tyre', 'bag', 'oil', 'wall'];
   const BUILD = FV.BUILD = { start: 8, per: 5, cap: 15, max: 16, fix: 1, blast: 2.3, unit: 5200, unitUp: 420, block: 15000 };
   const PULSE = FV.PULSE = { every: 6.4, warn: 3.8, on: 5, tick: .4 };
   let bid = 1;
@@ -36,7 +35,7 @@
     terrOf(c, l) { const k = this.layout()[l][c]; return k === 'H' || k === 'W' || k === 'E' ? k : '' },
     // เมืองครึ่งสนามของฝั่งนั้นตอนเริ่มแมตช์ พังแล้วพังเลย
     city() { const r = []; this.layout().forEach((s, l) => [...s].forEach((k, c) => { const n = { B: 'house', C: 'car', o: 'oil' }[k]; if (n) r.push(this.newBlock(n, c, l, true)) })); return r },
-    newBlock(k, c, l, city) { const q = KIND[k], hp = Math.round(q.hp * (city ? 1 : 1 + .06 * Math.max(0, (this.round || 1) - 1)) / 100) * 100; return { id: bid++, k, c, l, w: q.w, h: q.h, hp, max: hp, city: !!city, r: this.round || 0, a: [0, 0, 0] } },
+    newBlock(k, c, l, city, up) { const q = KIND[k], hp = Math.round(q.hp * (city ? 1 : 1 + .06 * Math.max(0, (this.round || 1) - 1)) * (up || 1) / 100) * 100; return { id: bid++, k, c, l, w: q.w, h: q.h, hp, max: hp, city: !!city, r: this.round || 0, a: [0, 0, 0] } },
     blockAt(S, c, l) { return S.blocks.find(b => b.hp > 0 && c >= b.c && c < b.c + b.w && l >= b.l && l < b.l + b.h) || null },
     built(S) { return S.blocks.filter(b => !b.city) },
     // วางยูนิตบนช่องนี้ได้ไหม คืนเหตุผลถ้าไม่ได้
@@ -44,19 +43,19 @@
 
     // ---------- วางของในช่วงเตรียมทีม
     buildWhy(S, k, c, l, self) {
-      if (this.phase !== 'prep') return 'วางของได้เฉพาะก่อนเริ่มสู้'; if (c < 0 || c >= COLS || l < 0 || l >= LANES) return 'อยู่นอกสนามฝั่งเรา'; if (!self && S.bp < KIND[k].cost) return 'แต้มก่อสร้างไม่พอ'; if (!self && this.built(S).length >= BUILD.max) return `วางได้ไม่เกิน ${BUILD.max} ชิ้น`;
-      const o = this.blockAt(S, c, l); if (o && o !== self) return 'ช่องนี้มีสิ่งกีดขวางแล้ว'; const t = this.terrOf(c, l); if (t === 'H') return 'วางของบนที่สูงไม่ได้'; if (t === 'E') return 'วางบนรางไฟฟ้าหรือท่อไอน้ำไม่ได้'; if (S.field[l * COLS + c]) return 'มียูนิตยืนอยู่'; return null;
+      if (this.phase !== 'prep') return 'วางของได้เฉพาะก่อนเริ่มสู้'; if (c < 0 || c >= COLS || l < 0 || l >= LANES) return 'อยู่นอกสนามฝั่งเรา'; if (!self && !S.offer.includes(k)) return 'ชิ้นนี้ใช้ไปแล้ว รอบหน้ามีของชุดใหม่'; if (!self && S.bp < KIND[k].cost) return 'แต้มก่อสร้างไม่พอ'; if (!self && this.built(S).length >= BUILD.max) return `วางได้ไม่เกิน ${BUILD.max} ชิ้น`;
+      const q = KIND[k]; for (let j = l; j < l + q.h; j++) for (let i = c; i < c + q.w; i++) { if (i >= COLS || j >= LANES) return 'ของชิ้นนี้ยาว 2 ช่อง ที่ไม่พอ'; const o = this.blockAt(S, i, j); if (o && o !== self) return 'ช่องนี้มีสิ่งกีดขวางแล้ว'; const t = this.terrOf(i, j); if (t === 'H') return 'วางของบนที่สูงไม่ได้'; if (t === 'E') return 'วางบนรางไฟฟ้าหรือท่อไอน้ำไม่ได้'; if (S.field[j * COLS + i]) return 'มียูนิตยืนอยู่' } return null;
     },
-    build(S, k, c, l) { const e = this.buildWhy(S, k, c, l); if (e) return e; S.bp -= KIND[k].cost; const b = this.newBlock(k, c, l); S.blocks.push(b); this.ev('build', { S, b }); return null },
+    build(S, k, c, l) { const e = this.buildWhy(S, k, c, l); if (e) return e; S.bp -= KIND[k].cost; S.offer[S.offer.indexOf(k)] = null; const b = this.newBlock(k, c, l, false, this.has(S, 'builder') ? 1.4 : 1); S.blocks.push(b); this.ev('build', { S, b }); return null },
     // ย้ายได้ทุกชิ้นฝั่งเรา รวมของที่ติดมากับแมป ชนกับชิ้นขนาดเท่ากันจะสลับที่กัน
     moveWhy(S, b, c, l) {
       if (this.phase !== 'prep') return 'ย้ายของได้เฉพาะก่อนเริ่มสู้'; if (b.hp <= 0) return 'พังไปแล้ว ย้ายไม่ได้'; if (c < 0 || c + b.w > COLS || l < 0 || l + b.h > LANES) return 'อยู่นอกสนามฝั่งเรา'; const sw = this.swapOf(S, b, c, l);
       for (let j = l; j < l + b.h; j++) for (let i = c; i < c + b.w; i++) { const o = this.blockAt(S, i, j), t = this.terrOf(i, j); if (o && o !== b && o !== sw) return 'ช่องนี้มีสิ่งกีดขวางแล้ว'; if (t === 'H') return 'วางของบนที่สูงไม่ได้'; if (t === 'E') return 'วางบนรางไฟฟ้าหรือท่อไอน้ำไม่ได้'; if (S.field[j * COLS + i]) return 'มียูนิตยืนอยู่' } return null;
     },
-    // มุมของชิ้นนั้นเป็นองศา [X, Y, Z] ช่องที่กินเปลี่ยนตามทิศของด้านยาว ตั้งขึ้นแล้วเหลือช่องเดียว
-    foot(b) { const q = KIND[b.k]; if (q.w === q.h) return [q.w, q.h]; const [x, y, z] = b.a.map(v => v * Math.PI / 180), X = Math.cos(z), Y = Math.sin(z) * Math.cos(x), Z = Math.sin(z) * Math.sin(x), a = Math.abs(X * Math.cos(y) + Z * Math.sin(y)), c = Math.abs(Z * Math.cos(y) - X * Math.sin(y)); return Math.abs(Y) > .8 ? [1, 1] : c > a + 1e-6 ? [q.h, q.w] : [q.w, q.h] },
-    turnBlock(S, b, i, deg) {
-      if (this.phase !== 'prep') return 'หมุนของได้เฉพาะก่อนเริ่มสู้'; if (b.hp <= 0) return 'พังไปแล้ว หมุนไม่ได้'; deg = ((Math.round(deg) + 180) % 360 + 360) % 360 - 180; if (deg === -180) deg = 180; if (b.a[i] === deg) return null; const o = { a: b.a, w: b.w, h: b.h }; b.a = b.a.slice(); b.a[i] = deg; const [w, h] = this.foot(b);
+    // หันได้ 4 ทิศ เก็บเป็นองศารอบแกนตั้ง b.a[1] ของยาว 2 ช่องหันข้างแล้วช่องที่กินสลับด้าน
+    foot(b) { const q = KIND[b.k]; return b.a[1] / 90 % 2 ? [q.h, q.w] : [q.w, q.h] },
+    turnBlock(S, b, deg) {
+      if (this.phase !== 'prep') return 'หมุนของได้เฉพาะก่อนเริ่มสู้'; if (b.hp <= 0) return 'พังไปแล้ว หมุนไม่ได้'; deg = ((Math.round(deg / 90) * 90 + 180) % 360 + 360) % 360 - 180; if (deg === -180) deg = 180; if (b.a[1] === deg) return null; const o = { a: b.a, w: b.w, h: b.h }; b.a = [0, deg, 0]; const [w, h] = this.foot(b);
       if (w !== o.w || h !== o.h) { b.w = w; b.h = h; const L = [], cx = b.c + o.w / 2, cz = b.l + o.h / 2; for (let l = b.l - h + 1; l < b.l + o.h; l++) for (let c = b.c - w + 1; c < b.c + o.w; c++) L.push([Math.abs(c + w / 2 - cx) + Math.abs(l + h / 2 - cz), c, l]); L.sort((p, q) => p[0] - q[0] || p[2] - q[2] || p[1] - q[1]); const f = L.find(q => !this.swapOf(S, b, q[1], q[2]) && !this.moveWhy(S, b, q[1], q[2])); if (!f) { Object.assign(b, o); return 'ที่รอบข้างแคบไป หมุนไม่ได้' } b.c = f[1]; b.l = f[2] }
       this.ev('build', { S, b, moved: true }); return null;
     },
@@ -67,8 +66,8 @@
 
     // ---------- ตารางตอนสู้ 20 × 10
     makeGrid() {
-      this.grid = Array(LEN * LANES).fill(null); this.terr = Array(LEN * LANES).fill(''); this.mapv = 1; this.booms = []; this.pulse = 0; this.zapT = 0;
-      for (const S of this.sides) { const g = c => S.dir > 0 ? c : LEN - 1 - c; for (let l = 0; l < LANES; l++) for (let c = 0; c < COLS; c++) this.terr[l * LEN + g(c)] = this.terrOf(c, l); for (const b of S.blocks) { b.S = S; if (b.hp <= 0) continue; for (let i = 0; i < b.w; i++) for (let j = 0; j < b.h; j++) this.grid[(b.l + j) * LEN + g(b.c + i)] = b; b.x0 = S.dir > 0 ? b.c : LEN - b.c - b.w; b.z0 = b.l - .5; b.x = b.x0 + b.w / 2; b.z = b.z0 + b.h / 2 } }
+      this.grid = Array(LEN * LANES).fill(null); this.terr = Array(LEN * LANES).fill(''); this.traps = Array(LEN * LANES).fill(null); this.gear = []; this.bq = []; this.mapv = 1; this.booms = []; this.pulse = 0; this.zapT = 0;
+      for (const S of this.sides) { const g = c => S.dir > 0 ? c : LEN - 1 - c; for (let l = 0; l < LANES; l++) for (let c = 0; c < COLS; c++) this.terr[l * LEN + g(c)] = this.terrOf(c, l); for (const b of S.blocks) { b.S = S; b.t = b.z = 0; if (b.hp <= 0) continue; if (KIND[b.k].act) this.gear.push(b); const G = KIND[b.k].walk ? this.traps : this.grid; for (let i = 0; i < b.w; i++) for (let j = 0; j < b.h; j++) G[(b.l + j) * LEN + g(b.c + i)] = b; b.x0 = S.dir > 0 ? b.c : LEN - b.c - b.w; b.z0 = b.l - .5; b.x = b.x0 + b.w / 2; b.z = b.z0 + b.h / 2 } }
     },
     gi(x, z) { return Math.max(0, Math.min(LANES - 1, Math.round(z))) * LEN + Math.max(0, Math.min(LEN - 1, Math.floor(x))) },
     at(x, z) { return this.terr[this.gi(x, z)] },
@@ -96,7 +95,7 @@
         for (const [a, b, w] of N8) {
           const nx = x + a, nz = z + b; if (nx < 0 || nx >= LEN || nz < 0 || nz >= LANES) continue; const j = nz * LEN + nx; if (done[j]) continue; const f = this.wallFor(u, j); if (f === 3 && j !== goal) continue;
           if (a && b && (this.wallFor(u, z * LEN + nx) > 1 || this.wallFor(u, nz * LEN + x) > 1)) continue;
-          let c = w; const t = this.terr[j]; if (t === 'W') c *= 1.8; if (t === 'E') c += hot ? 7 : 2.5; if (f === 1) c += 2; if (f === 2) c += 1 + this.grid[j].hp / dps * sp * .55;
+          let c = w; const t = this.terr[j]; if (t === 'W') c *= 1.8; if (t === 'E') c += hot ? 7 : 2.5; if (f === 1) c += 2; if (this.traps[j] && this.traps[j].k === 'wire' && this.traps[j].S !== u.S && this.traps[j].hp > 0) c += 1.6; if (f === 2) c += 1 + this.grid[j].hp / dps * sp * .55;
           if (d + c < D[j]) { D[j] = d + c; P[j] = i; push([D[j], j]) }
         }
       }
@@ -117,20 +116,20 @@
     hitBlock(b, v, a, far) { if (!b || b.hp <= 0) return; if (far && b.k === 'tyre') v *= .5; v = Math.round(v / 100) * 100; if (v <= 0) return; b.hp = Math.max(0, b.hp - v); this.ev('chip', { b, v, a }); if (!b.hp) this.crumble(b, a) },
     crumble(b, a) {
       if (b.gone) return; b.gone = true; b.hp = 0; for (let i = 0; i < this.grid.length; i++) if (this.grid[i] === b) this.grid[i] = null; this.mapv++; if (!b.city) b.S.blocks = b.S.blocks.filter(x => x !== b);
-      if (a && a.S) a.S.stats.broke = (a.S.stats.broke || 0) + 1; if (b.k === 'oil') this.booms.push({ at: this.clock + .14, b }); this.ev('break', { b, a });
+      if (a && a.S) a.S.stats.broke = (a.S.stats.broke || 0) + 1; if (b.k === 'oil' || b.k === 'mine') this.booms.push({ at: this.clock + .14, b }); if (b.k === 'hydrant') this.flood(b); this.ev('break', { b, a });
     },
     stepBooms() {
       const now = this.booms.filter(q => q.at <= this.clock); if (!now.length) return; this.booms = this.booms.filter(q => q.at > this.clock);
       for (const { b } of now) {
-        this.ev('boom', { b, x: b.x, z: b.z }); const v0 = BUILD.unit + BUILD.unitUp * this.round, p = { x: b.x, z: b.z };
-        for (const S of this.sides) for (const u of S.live.slice()) { const d = this.dist(u, p); if (d <= BUILD.blast && S.live.includes(u)) this.wound(S.foe, null, u, v0 * (1 - .4 * d / BUILD.blast)) }
-        for (const o of new Set(this.grid.filter(Boolean))) if (o !== b && this.bd(p, o) <= BUILD.blast - .5) this.hitBlock(o, BUILD.block, null);
+        this.ev('boom', { b, x: b.x, z: b.z }); const mine = b.k === 'mine', blast = mine ? FV.GEAR.mine : BUILD.blast, v0 = (BUILD.unit + BUILD.unitUp * this.round) * (mine ? .85 : 1), p = { x: b.x, z: b.z };
+        for (const S of this.sides) for (const u of S.live.slice()) { if (mine && S === b.S) continue; const d = Math.max(0, this.dist(u, p) - (u.rad || 0)); if (d <= blast && S.live.includes(u)) this.wound(S.foe, null, u, v0 * (1 - .4 * d / blast)) }
+        for (const o of new Set(this.grid.filter(Boolean))) if (o !== b && !(mine && o.S === b.S) && this.bd(p, o) <= blast - .5) this.hitBlock(o, BUILD.block, null);
       }
     },
     // รางไฟฟ้าหรือท่อไอน้ำ: พัก เตือน แล้วทำงาน
     stepPulse(d) {
-      const t = (this.clock + 1.2) % PULSE.every, s = t < PULSE.warn ? 0 : t < PULSE.on ? 1 : 2; if (s !== this.pulse) { this.pulse = s; this.zapT = 0; this.ev('pulse', { s }) } if (s < 2) return;
-      this.zapT -= d; if (this.zapT > 0) return; this.zapT = PULSE.tick; for (const S of this.sides) for (const u of S.live.slice()) if (S.live.includes(u) && this.at(u.x, u.z) === 'E') { this.ev('zap', { u }); this.wound(S.foe, null, u, this.max(u) * .07 + 500) }
+      const t = (this.evt === 'surge' ? this.clock * 1.9 + 1.2 : this.clock + 1.2) % PULSE.every, s = t < PULSE.warn ? 0 : t < PULSE.on ? 1 : 2; if (s !== this.pulse) { this.pulse = s; this.zapT = 0; this.ev('pulse', { s }) } if (s < 2) return;
+      this.zapT -= d; if (this.zapT > 0) return; this.zapT = PULSE.tick; for (const S of this.sides) for (const u of S.live.slice()) if (S.live.includes(u) && this.at(u.x, u.z) === 'E') { this.ev('zap', { u }); this.wound(S.foe, null, u, this.max(u) * (u.rad ? .008 : .07) + 500) }
     },
     // กระสอบทรายข้างตัวช่วยกันกระสุน
     cover(u) { const i = this.gi(u.x, u.z), x = i % LEN, z = Math.floor(i / LEN); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const X = x + a, Z = z + b; if (X < 0 || X >= LEN || Z < 0 || Z >= LANES) continue; const o = this.grid[Z * LEN + X]; if (o && o.k === 'bag' && o.S === u.S) return true } return false },
@@ -139,17 +138,6 @@
       const r = this.reach(u); let best = null, bs = 1.5; for (const b of new Set(this.grid)) { if (!b || b.k !== 'oil' || this.dist(u, b) > r + .4 || !this.sight(u, b)) continue; const e = u.S.foe.live.filter(w => this.dist(w, b) <= BUILD.blast - .3).length, f = u.S.live.filter(w => this.dist(w, b) <= BUILD.blast).length, v = e - f * 1.5; if (v > bs) { bs = v; best = b } } return best;
     },
 
-    // ---------- บอตวางของ: เลือกแผนเดียวแล้วทำต่อทุกรอบ
-    aiBuild(S) {
-      const T = k => KIND[k].cost, ok = (k, c, l) => !this.buildWhy(S, k, c, l), put = (k, c, l) => ok(k, c, l) && !this.build(S, k, c, l), R = Math.random; if (!S.plan) S.plan = ['wall', 'trap', 'nest'][Math.floor(R() * 3)];
-      for (const b of this.built(S).sort((a, b) => T(b.k) - T(a.k))) if (b.hp < b.max * .5 && T(b.k) > 1 && S.bp > 1) this.fix(S, b);
-      const U = S.rears.map(u => { const i = S.field.indexOf(u); return { u, c: i % COLS, l: Math.floor(i / COLS) } }), back = U.filter(q => q.u.role === 'R' || q.u.role === 'S'), front = U.filter(q => q.u.role === 'T' || q.u.role === 'F'), L = (front.length ? front : U).map(q => q.l), mid = L.length ? L.reduce((a, b) => a + b, 0) / L.length : 4.5, W = [];
-      const col = Math.min(8, Math.max(5, ...front.map(q => q.c + 1), 5));
-      // แนวกำแพงเว้นช่องตรงแทงก์ให้ศัตรูไหลเข้าปากทาง
-      const line = k => { for (const d of [1, -1, 2, -2, 3, -3, 4, -4]) W.push([k, col, Math.round(mid) + d]) }, nest = () => { for (const q of back) { W.push(['bag', q.c + 1, q.l]); W.push(['bag', q.c + 1, q.l + 1]) } }, trap = () => { for (const d of [0, 2, -2, 4]) W.push(['oil', Math.min(9, col + 2), Math.round(mid) + d]) };
-      if (S.plan === 'wall') { line('wall'); nest(); trap() } else if (S.plan === 'trap') { trap(); line('tyre'); nest() } else { nest(); line('crate'); trap() }
-      let n = 0; for (const [k, c, l] of W) { if (S.bp < 1 || n > 5) break; if (put(k, c, l)) n++ }
-    },
     // น้ำหนักของแนวรับ ใช้ตัดสินว่าฝั่งไหนตั้งรับ ฝั่งไหนบุก
     guardLine(S) { let v = 0; for (const b of this.built(S)) v += b.hp / 6000; for (const u of S.live) if (u.hi) v += 3; return v + S.live.filter(u => u.role === 'R').length * .6 },
   };

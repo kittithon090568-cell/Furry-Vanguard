@@ -6,7 +6,7 @@
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.appendChild(s) });
   FV.loadJs = load; const bar = (k, t) => { $('#bar').style.width = k * 100 + '%'; if (t) $('#msg').textContent = t };
   const wrap = $('#wrap'), ui = $('#ui'); let W = 1920, st = null, M = null, scr = null;
-  const fit = () => { const w = innerWidth, h = innerHeight, k = Math.min(w / 1920, h / 1080); W = Math.round(1920 * k); wrap.style.width = W + 'px'; wrap.style.height = Math.round(1080 * k) + 'px'; ui.style.transform = `scale(${k})`; if (st) st.resize(W, Math.round(1080 * k)) }; addEventListener('resize', fit); fit();
+  const fit = () => { const w = innerWidth, h = innerHeight, k = Math.min(w / 1920, h / 1080); W = Math.round(1920 * k); wrap.style.width = W + 'px'; wrap.style.height = Math.round(1080 * k) + 'px'; ui.style.transform = `scale(${k})`; if (st) st.resize(W, Math.round(1080 * k)) }; FV.fit = fit; addEventListener('resize', fit); fit();
 
   const U = FV.UI = { root: ui };
   U.screen = () => { U.clear(); scr = FV.D.layer(ui); return scr }; U.clear = () => { if (FV.Screens) FV.Screens.keys = null; if (scr) scr.remove(); scr = null; U.zoom(null) };
@@ -60,17 +60,16 @@
   addEventListener('pointermove', e => { const p = pt(e); if (tp.has(e.pointerId)) tp.set(e.pointerId, p); if (tp.size === 2 && M) { const [a, b] = [...tp.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pin && d) st.zoomAt(d / pin, (a.x + b.x) / 3840, (a.y + b.y) / 2160); pin = d; return } if (pan && M && !(M.drag && M.drag.on)) { st.panBy((p.x - pan.x) / 1920, (p.y - pan.y) / 1080); pan = p } });
   for (const k of ['pointerup', 'pointercancel']) addEventListener(k, e => { tp.delete(e.pointerId); pan = null; pin = 0 });
 
-  // ลดความละเอียดเองเมื่อเครื่องวาดไม่ทัน
-  let last = 0, slow = 0, cnt = 0; const tune = ms => { if (ms > 200) return; slow += ms; if (++cnt < 45) return; const a = slow / cnt, r = st.r.getPixelRatio(); slow = cnt = 0; if (a > 21 && r > .8) { st.r.setPixelRatio(Math.max(.8, r * .85)); fit() } };
-  const loop = n => { const dt = Math.min(.05, (n - last) / 1000); if (M) tune(n - last); last = n; if (M) M.frame(dt); requestAnimationFrame(loop) };
+  // จำกัด FPS ตามที่ตั้งไว้ และส่งเวลาจริงให้ตัวปรับอัตโนมัติใน gfx.js
+  let last = 0; const loop = n => { const cap = FV.opt.g.fps; if (cap && n - last < 1000 / cap - 2) return requestAnimationFrame(loop); const dt = Math.min(.05, (n - last) / 1000); if (M) FV.frameTime(n - last); last = n; if (M) M.frame(dt); requestAnimationFrame(loop) };
   (async () => {
     try {
-      const L = ['js/cards.js', 'js/data.js', 'js/field.js', 'js/engine.js', 'js/sfx.js', 'js/draw.js', 'art/scenes.js', 'art/cards-CI.js', 'art/cards-TI.js', 'art/cards-GR.js', 'art/cards-EC.js']; bar(.03, 'กำลังโหลดฉาก');
+      const L = ['js/cards.js', 'js/data.js', 'js/field.js', 'js/stages.js', 'js/engine.js', 'js/sfx.js', 'js/draw.js', 'js/gfx.js', 'art/scenes.js', 'art/cards-CI.js', 'art/cards-TI.js', 'art/cards-GR.js', 'art/cards-EC.js']; bar(.03, 'กำลังโหลดฉาก');
       try { await load('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js') } catch (e) { throw new Error('โหลด three.js ไม่ได้ เกมนี้ต้องต่ออินเทอร์เน็ตตอนเปิด') }
-      for (let i = 0; i < L.length; i++) { await load(L[i]); bar(.1 + i / L.length * .5, i > 5 ? 'กำลังโหลดการ์ด' : '') } for (const f of ['js/arena.js', 'js/props.js', 'js/stage.js', 'js/screens.js', 'js/combo.js', 'js/places.js', 'js/chapter1.js', 'js/chapter2.js', 'js/chapter3.js', 'js/chapter4.js', 'js/chapter5.js', 'js/story.js', 'js/net.js', 'js/party.js', 'js/rooms.js', 'js/match.js', 'js/build.js', 'js/tutorial.js']) await load(f);
+      for (let i = 0; i < L.length; i++) { await load(L[i]); bar(.1 + i / L.length * .5, i > 5 ? 'กำลังโหลดการ์ด' : '') } for (const f of ['js/arena.js', 'js/props.js', 'js/fx.js', 'js/boss.js', 'js/stage.js', 'js/screens.js', 'js/combo.js', 'js/places.js', 'js/chapter1.js', 'js/chapter2.js', 'js/chapter3.js', 'js/chapter4.js', 'js/chapter5.js', 'js/story.js', 'js/net.js', 'js/party.js', 'js/rooms.js', 'js/match.js', 'js/build.js', 'js/tutorial.js']) await load(f);
       FV.Sfx.on = FV.opt.sound; FV.URL = {}; for (const o of [FV.ART, FV.SCENE]) for (const k in o) { const s = atob(o[k].split(',')[1]), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); FV.URL[k] = URL.createObjectURL(new Blob([b], { type: 'image/webp' })) } for (const w of ['hero', 'mira', 'voss']) for (const f of FV.Story.faces) FV.URL[w + '-' + f] = `art/story/${w}-${f}.webp`; FV.ART = null; bar(.66, 'กำลังเตรียมชานชาลา');
       const F = ['italic 900 40px "Sofia Sans Extra Condensed"', '700 40px "Sofia Sans Extra Condensed"', 'italic 700 40px Kanit', '500 40px Anuphan', '700 40px Anuphan']; await Promise.race([Promise.all(F.map(f => document.fonts.load(f, 'Aก'))), new Promise(r => setTimeout(r, 6000))]);
-      FV.D.defs(); st = FV.st = new FV.Stage($('#gl')); fit(); bar(.8, 'กำลังเรียกยูนิต'); await Promise.all([FV.prep(FV.opt.deck), st.setPlace('station')]); st.setView('battle', 0); bar(1);
+      FV.D.defs(); st = FV.st = new FV.Stage($('#gl')); FV.applyG(); bar(.8, 'กำลังเรียกยูนิต'); await Promise.all([FV.prep(FV.opt.deck), st.setPlace('station')]); st.setView('battle', 0); bar(1);
       $('#load').remove(); const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); /^[A-Z0-9]{5}$/.test(room) ? show.play(room) : show.menu(); requestAnimationFrame(n => { last = n; loop(n) }); FV.ready = true;
     } catch (e) { console.error(e); bar(0, 'เปิดเกมไม่สำเร็จ: ' + e.message) }
   })();

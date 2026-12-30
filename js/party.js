@@ -1,9 +1,9 @@
 // แมตช์ 6 คน: สุ่มสนามเดียวใช้ทั้งแมตช์ จับคู่ใหม่ทุกรอบ และคัดคนตกรอบ เครื่องเจ้าของห้องเป็นคนจัดรอบและเล่นแทนบอต
 (function () {
   const FV = window.FV, now = () => performance.now(), mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
-  const quiet = place => { const E = new FV.Engine({}, ['CI', 'TI'], { party: true, place }); return E };
+  const quiet = (place, seed) => { const E = new FV.Engine({}, ['CI', 'TI'], { party: true, place, seed }); return E };
   // ให้บอตเตรียมทีมหนึ่งรอบ
-  const botPrep = (d, round, place) => { const E = quiet(place), S = FV.undump(E, { ...d, ai: true }), o = E.sides[1]; E.sides = [S, o]; E.round = round; E.phase = 'prep'; E.prepSide(S, round); return { ...FV.dump(S), ai: true } };
+  const botPrep = (d, round, place, seed) => { const E = quiet(place, seed), S = FV.undump(E, { ...d, ai: true }), o = E.sides[1]; E.sides = [S, o]; E.round = round; E.phase = 'prep'; E.prepSide(S, round); return { ...FV.dump(S), ai: true } };
   FV.botPrep = botPrep;
   FV.BOTS = [['RIVET', 'CI'], ['FINN', 'TI'], ['FERN', 'GR'], ['VEIL', 'EC'], ['BRASS', 'CI'], ['KELP', 'TI'], ['LARCH', 'GR'], ['MUTE', 'EC'], ['FLINT', 'CI'], ['REEF', 'TI'], ['MOSS', 'GR'], ['VICE', 'EC']];
   FV.SEATS = 6;
@@ -25,11 +25,11 @@
       if (this.over) return; const p = this.P(m.f), boss = m.f === this.net.host || this.net.solo;
       if (m.t === 'gone') { const q = this.P(m.id); if (!q || q.gone) return; q.gone = true; const M = this.M; for (const k in this.waits) if (k.endsWith(':' + q.id)) { this.waits[k]([]); delete this.waits[k] } if (M && !M.dead) { if (M.foeId === q.id) M.unlink(); if (q.life > 0) M.toast(q.name + ' ออกจากห้อง ระบบเล่นแทน'); M.dirty.top = true } return }
       if (m.t === 'round' && boss && m.r === this.r + 1) {
-        this.r = m.r; this.phase = 'prep'; this.t0 = now(); this.teams = {}; this.res = {}; this.guards = {}; for (const q of this.players) { if (m.life[q.id] !== undefined) q.life = m.life[q.id]; if (m.out[q.id]) q.place = m.out[q.id] } Object.assign(this.d, m.d); this.place = m.place;
+        this.r = m.r; this.phase = 'prep'; this.t0 = now(); this.teams = {}; this.res = {}; this.guards = {}; for (const q of this.players) { if (m.life[q.id] !== undefined) q.life = m.life[q.id]; if (m.out[q.id]) q.place = m.out[q.id] } Object.assign(this.d, m.d); this.place = m.place; this.s = m.s;
         if (this.me.life <= 0) { if (!this.told) { this.told = true; this.on.out(this.me.place) } else this.on.table() } else this.on.round(m, m.d[this.id]); return
       }
       if (m.t === 'team' && p && m.r === this.r) { this.teams[p.id] = m.d; return }
-      if (m.t === 'go' && boss && m.r === this.r && this.phase === 'prep') { this.phase = 'fight'; this.t0 = now(); this.fights = m.fights; Object.assign(this.d, m.d); for (const f of m.fights) { this.last[f.a] = f.b; if (!f.ghost) this.last[f.b] = f.a } const f = m.fights.find(f => f.a === this.id || (f.b === this.id && !f.ghost)); if (f && this.me.life > 0) this.M.goIn(f, m.d); return }
+      if (m.t === 'go' && boss && m.r === this.r && this.phase === 'prep') { this.phase = 'fight'; this.t0 = now(); this.fights = m.fights; Object.assign(this.d, m.d); for (const f of m.fights) { if (f.boss) continue; this.last[f.a] = f.b; if (!f.ghost) this.last[f.b] = f.a } const f = m.fights.find(f => f.a === this.id || (f.b === this.id && !f.ghost)); if (f && this.me.life > 0) this.M.goIn(f, m.d); return }
       if (m.t === 'win' && m.r === this.r && this.M && this.M.foeId === m.f) return this.M.winIn(m);
       if (m.t === 'guard' && p) { const k = m.r + ':' + p.id, ids = Array.isArray(m.ids) ? m.ids : []; if (this.waits[k]) { this.waits[k](ids); delete this.waits[k] } else this.guards[k] = ids; return }
       if (m.t === 'res' && p && m.r === this.r) { this.res[p.id] = { life: m.life, d: m.d }; this.d[p.id] = m.d; const b = m.foe && this.P(m.foe); if (b && m.fd && !this.real(b)) { this.res[b.id] = { life: FV.CFG.life - m.fd.dmg.length, d: m.fd }; this.d[b.id] = m.fd } return }
@@ -42,17 +42,17 @@
     // ---------- งานของเจ้าของห้อง ทำซ้ำได้ ถ้าเจ้าของหลุด คนถัดไปรับช่วงต่อจากข้อมูลเดียวกัน
     async host() {
       if (this.over || this.lockd) return; const age = (now() - this.t0) / 1000, key = this.phase + this.r; if (this.sent === key && age < 20) return; const A = this.alive;
-      if (this.phase === 'new') { this.sent = key; const d = {}, place = mix(Object.keys(FV.PLACES))[0]; for (const p of this.players) if (p.bot) d[p.id] = { ...FV.dump(FV.newSide(quiet(place), p.deck, p.name, true)), ai: true }; return this.send('round', { r: 1, place, life: {}, out: {}, d }) }
+      if (this.phase === 'new') { this.sent = key; const d = {}, place = mix(Object.keys(FV.PLACES))[0]; for (const p of this.players) if (p.bot) d[p.id] = { ...FV.dump(FV.newSide(quiet(place), p.deck, p.name, true)), ai: true }; return this.send('round', { r: 1, place, s: Math.floor(Math.random() * 1e9), life: {}, out: {}, d }) }
       if (this.phase === 'prep') {
-        const wait = A.filter(p => this.real(p) && !this.teams[p.id]); if (wait.length && age < (this.r === 1 ? FV.CFG.prep1 : FV.CFG.prep) + 9) return; this.sent = key; const d = {};
-        for (const p of A) { const t = this.teams[p.id]; if (t) { d[p.id] = { ...t, ai: !this.real(p) }; continue } const old = this.d[p.id] || FV.dump(FV.newSide(quiet(this.place), p.deck, p.name, true)); d[p.id] = { ...botPrep(old, this.r, this.place), ai: !this.real(p) } }
-        return this.send('go', { r: this.r, fights: this.pair(A), d });
+        const wait = A.filter(p => this.real(p) && !this.teams[p.id]); if (wait.length && age < FV.prepTime(this.r) + 9) return; this.sent = key; const d = {};
+        for (const p of A) { const t = this.teams[p.id]; if (t) { d[p.id] = { ...t, ai: !this.real(p) }; continue } const old = this.d[p.id] || FV.dump(FV.newSide(quiet(this.place), p.deck, p.name, true)); d[p.id] = { ...botPrep(old, this.r, this.place, this.s), ai: !this.real(p) } }
+        const bs = FV.stageOf(this.r).type === 'boss' && FV.bossOf(this.s, this.r); return this.send('go', { r: this.r, fights: bs ? A.map(p => ({ a: p.id, b: 0, boss: bs, seed: Math.floor(Math.random() * 1e9) })) : this.pair(A), d });
       }
       if (this.phase === 'fight') {
-        const F = this.fights, need = new Set(); for (const f of F) { need.add(f.a); if (!f.ghost) need.add(f.b) } const wait = [...need].filter(id => this.real(this.P(id)) && !this.res[id]); if (wait.length && age < 200) return; if (age < 4) return; this.sent = key; this.lockd = true; const R = {}, sim = {};
-        for (const f of F) { const L = [f.a, ...(f.ghost ? [] : [f.b])], miss = L.filter(id => !this.res[id]); for (const id of L) if (this.res[id]) R[id] = this.res[id]; if (!miss.length) continue; const o = await FV.fight(this.d[f.a], this.d[f.b], f.seed, this.r, 0, this.place); [f.a, f.b].forEach((id, i) => { if (miss.includes(id)) { R[id] = { life: FV.CFG.life - o.sides[i].dmg.length, d: o.sides[i] }; sim[id] = o.sides[i] } }) }
+        const F = this.fights, need = new Set(); for (const f of F) { need.add(f.a); if (!f.ghost && !f.boss) need.add(f.b) } const wait = [...need].filter(id => this.real(this.P(id)) && !this.res[id]); if (wait.length && age < 200) return; if (age < 4) return; this.sent = key; this.lockd = true; const R = {}, sim = {};
+        for (const f of F) { const L = [f.a, ...(f.ghost || f.boss ? [] : [f.b])], miss = L.filter(id => !this.res[id]); for (const id of L) if (this.res[id]) R[id] = this.res[id]; if (!miss.length) continue; const o = await FV.fight(this.d[f.a], this.d[f.b], f.seed, this.r, 0, this.place, { seed: this.s, boss: f.boss }); [f.a, f.b].forEach((id, i) => { if (miss.includes(id)) { R[id] = { life: FV.CFG.life - o.sides[i].dmg.length, d: o.sides[i] }; sim[id] = o.sides[i] } }) }
         this.lockd = false; if (this.over) return; const life = {}, out = {}, d = {}; for (const id in R) { life[id] = Math.max(0, R[id].life); if (sim[id] || !this.real(this.P(+id))) d[id] = R[id].d } const dead = A.filter(p => life[p.id] <= 0), left = A.length - dead.length; dead.forEach((p, i) => { out[p.id] = left + 1 + i }); for (const p of this.players) if (life[p.id] === undefined) life[p.id] = p.life;
-        if (left <= 1) { const w = A.find(p => life[p.id] > 0); if (w) out[w.id] = 1; return this.send('end', { life, out }) } return this.send('round', { r: this.r + 1, place: this.place, life, out, d });
+        if (left <= 1) { const w = A.find(p => life[p.id] > 0); if (w) out[w.id] = 1; return this.send('end', { life, out }) } return this.send('round', { r: this.r + 1, place: this.place, s: this.s, life, out, d });
       }
     }
     // จับคู่ไม่ให้เจอคนเดิมติดกัน เหลือเศษสู้กับเงาของทีมอื่น

@@ -95,3 +95,6 @@ button.pulse .bg{animation:pl .7s infinite alternate}
 .in-s{animation:ins .16s cubic-bezier(.1,.9,.2,1) both}@keyframes ins{from{transform:translateY(120px);opacity:0}}
 .tag.cast svg{animation:cast .4s}@keyframes cast{30%{filter:brightness(2.2)}}
 .pop{animation:pop .24s cubic-bezier(.2,1.5,.4,1) both}@keyframes pop{from{transform:scale(.4)}}
+.fps{position:absolute;right:8px;bottom:6px;font-size:14px;line-height:1;color:#fff;background:rgba(12,13,17,.75);padding:5px 8px;pointer-events:none;z-index:40}
+.pickc{outline:none;transition:transform .14s}.pickc .bg{transition:fill .14s}.pickc:hover,.pickc:focus-visible{transform:translateY(-10px)}.pickc:hover .bg,.pickc:focus-visible .bg{fill:#3a3f4b}
+.arw .bg{fill:#fff;transition:fill .1s}.arw.now .bg,.arw:hover .bg{fill:var(--yellow)!important}.arw:hover:not(.dis){transform:none}

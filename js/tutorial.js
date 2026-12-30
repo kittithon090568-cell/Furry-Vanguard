@@ -2,7 +2,7 @@
 // ครอบเมธอดของแมตช์ไว้ข้างนอก ตัวเกมหลักไม่ต้องรู้จักโหมดนี้
 (function () {
   const FV = window.FV, D = FV.D, { poly, T } = D;
-  FV.DUELS.tutorial = { tut: true, use: 'CI', en: 'MIRA', th: 'Mira', deck: 'TI', place: 'station', lose: 'mira', won: 'จบบทเรียนแล้ว พร้อมลงแข่งจริง', lost: 'แพ้ก็เรียนต่อได้ ลองอีกครั้งนะ', rule: { life: 4 } };
+  FV.DUELS.tutorial = { tut: true, use: 'CI', en: 'MIRA', th: 'Mira', deck: 'TI', place: 'station', lose: 'mira', won: 'จบบทเรียนแล้ว พร้อมลงแข่งจริง', lost: 'แพ้ก็เรียนต่อได้ ลองอีกครั้งนะ', rule: { life: 4, plain: 1 } };
 
   const TALK = {
     1: [['mira', 'happy', 'ยินดีต้อนรับขึ้นขบวน! วันนี้ฉันสอนเอง เล่นจริงกันเลยสามรอบ'], ['mira', 'calm', 'ยูนิตของเราสู้กันเอง ถ้าล้มหมด แวนการ์ดจะออกมาสู้เอง ถ้าล้มอีก ป้อมก็โดนบุก'], ['hero', 'calm', 'ป้อมใครเลือดหมดก่อนก็แพ้สินะ'], ['mira', 'happy', 'ใช่เลย แมตช์จริงมีเลือด 13 บทเรียนนี้เหลือให้ 4 พอ เริ่มจากซื้อเพื่อนกัน!']],
@@ -40,7 +40,7 @@
 
   FV.Tutor = class {
     constructor(M) {
-      this.M = M; this.done = {}; this.i = 0; const E = this.E = M.E, [me, op] = E.sides; this.me = me; this.op = op; this.seen = {}; M.mode = 'intro';
+      this.M = M; this.done = {}; this.i = 0; const E = this.E = M.E, [me, op] = E.sides; this.me = me; this.op = op; this.seen = {}; M.mode = 'intro'; M.next = () => { const s = this.step(), k = s ? s[4][0] : ''; if (k !== 'buy') return { k: k === 'all' ? 'ready' : k }; return { k, i: me.shop.findIndex(id => id && FV.CARDS[id].cost <= me.gold && (!s[6] || s[6].includes(id))) } };
       me.dmg.push({ id: 'CI-18', up: true }); op.dmg.push({ id: 'TI-18', up: false }, { id: 'TI-19', up: false }); op.deck = op.deck.filter(id => !FV.CARDS[id].trig); op.hand = [];
       const wrap = (o, k, f) => { const g = o[k].bind(o); o[k] = (...a) => f(g, ...a) }, no = 'ทำตามขั้นที่กรอบเหลืองบอกก่อนนะ', deny = () => { M.err(no); return false };
       wrap(E, 'startPrep', g => { g(); this.setup(E.round) });
@@ -79,7 +79,7 @@
     ring(o, x, y, w, h) { const e = D.svg(o, w + 20, h + 20, `<polygon points="${22} 8 ${w + 12} 8 ${w - 2} ${h + 10} 8 ${h + 10}" fill="none" stroke="#FFE92E" stroke-width="6" stroke-linejoin="round"/>`, x - 10, y - 10); if (e) { e.classList.add('tring'); e.style.pointerEvents = 'none' } }
     box(o, x, y, a, b, w = 640) { poly(o, [x + 16, y, x + w, y, x + w - 16, y + 92, x, y + 92], 'yellow'); T(o, a, { f: 'TH', s: 26, c: 'ink', x: x + 34, y: y + 7 }); T(o, b, { f: 'BB', s: 20, lh: 28, c: 'ink', x: x + 32, y: y + 50, w: w - 50 }) }
     draw() {
-      const { M, me } = this, s = M.coachL; if (M.mode !== 'prep') return; s.innerHTML = ''; let q = this.step(); while (q && q[5](me, this)) { this.i++; q = this.step(); FV.Sfx.ui(1) } if (!q || M.hold) return;
+      const { M, me } = this, s = M.coachL; if (M.mode !== 'prep') return; s.innerHTML = ''; let q = this.step(); while (q && q[5](me, this)) { this.i++; q = this.step(); FV.Sfx.ui(1); M.dirty.ride = M.dirty.bench = M.dirty.shop = M.dirty.econ = M.dirty.build = true } if (!q || M.hold) return;
       const [a, b, r, p] = q, n = STEPS[Math.min(3, this.E.round)].length, g = D.layer(s, 'in-f'); this.ring(g, ...(q[4].includes('build') && M.bOn ? [456, 760, 820, 312] : r)); this.box(g, p[0], p[1], a, b); poly(g, [p[0] + 20, p[1] - 34, p[0] + 190, p[1] - 34, p[0] + 184, p[1], p[0] + 14, p[1]], 'ink'); T(g, `LESSON ${Math.min(3, this.E.round)}   ${this.i + 1}/${n}`, { s: 26, x: p[0] + 34, y: p[1] - 33 });
     }
   };

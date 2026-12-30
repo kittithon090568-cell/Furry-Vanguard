@@ -12,6 +12,7 @@
 
 - เปิด `index.html` ด้วย Edge หรือ Chrome เล่นได้ทั้ง STORY, TUTORIAL และ MATCH แบบ SOLO (ต้องต่อเน็ตเพื่อโหลด three.js และฟอนต์)
 - เล่นกับเพื่อนในห้องเดียวกัน: เปิด `start-server.cmd` (เครื่องเดียว) หรือ `start-server-wifi.cmd` (วง Wi-Fi เดียวกัน) แล้วสร้างห้อง ที่ว่างเติมบอตได้
+- บนเว็บ Vercel: ห้องใช้ `api/room.mjs` (WebSocket) กับฐานข้อมูล Turso ต้องมี `TURSO_DATABASE_URL` และ `TURSO_AUTH_TOKEN` ในโปรเจกต์ ถ้าไม่มี ห้องจะปิดอยู่และเล่น SOLO ได้ตามปกติ
 
 ## ถ้าภาพกระตุก
 
@@ -24,6 +25,6 @@
 - `js/maps.js` ผังแมป 8 แบบ กติกาการย้ายของ และการคำนวณเส้นทาง, `js/path.js` เส้นทางบนพื้นกับธงนำทาง
 - `js/stages.js` สเตจ เหตุการณ์ และบอส, `js/boss.js` บอส 3D, `js/fx.js` เอฟเฟกต์ยูนิต, `js/gfx.js` ตั้งค่ากราฟิก
 - `js/screens.js`, `js/rooms.js`, `js/combo.js` เมนู ห้อง และคอมโบ, `js/story.js` กับ `js/chapter1.js`–`chapter5.js` เนื้อเรื่อง
-- `art/` ภาพทั้งหมด, `server/` เซิร์ฟเวอร์ห้อง (C#)
+- `art/` ภาพทั้งหมด, `server/` เซิร์ฟเวอร์ห้องในเครื่อง (C#), `api/` กับ `vercel.json` เซิร์ฟเวอร์ห้องบนเว็บ
 
 ที่มาของภาพพื้นผิวและโมเดลอยู่ใน `CREDITS.txt`

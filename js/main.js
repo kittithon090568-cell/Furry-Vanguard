@@ -38,7 +38,7 @@
   };
   const note = t => { const L = FV.D.layer(scr, 'pnote'); FV.D.T(L, t, { f: 'TH', s: 24, c: 'yellow', x: 260, y: 1021 }) };
   const solo = () => { const B = FV.BOTS.slice().sort(() => Math.random() - .5).slice(0, FV.SEATS - 1).map(([name, deck], i) => ({ id: 101 + i, name, deck, bot: true })); U.wipe(() => party(new FV.LocalNet(), [{ id: 1, ...me() }, ...B])) };
-  const WHY = { none: 'ไม่พบห้องรหัสนี้', full: 'ห้องเต็มแล้ว', started: 'ห้องนี้เริ่มแข่งไปแล้ว', busy: 'เซิร์ฟเวอร์เต็ม ลองใหม่อีกครั้ง' }, NOSRV = 'หน้านี้ไม่ได้เปิดผ่านเซิร์ฟเวอร์ห้อง เปิด start-server.cmd ในโฟลเดอร์เกมก่อน ระหว่างนี้เล่น SOLO ได้';
+  const WHY = { none: 'ไม่พบห้องรหัสนี้', full: 'ห้องเต็มแล้ว', started: 'ห้องนี้เริ่มแข่งไปแล้ว', busy: 'เซิร์ฟเวอร์เต็ม ลองใหม่อีกครั้ง' }, NOSRV = location.protocol === "https:" ? "ห้องออนไลน์ยังไม่พร้อม ลองใหม่อีกครั้ง ระหว่างนี้เล่น SOLO ได้" : 'หน้านี้ไม่ได้เปิดผ่านเซิร์ฟเวอร์ห้อง เปิด start-server.cmd ในโฟลเดอร์เกมก่อน ระหว่างนี้เล่น SOLO ได้';
   const lobby = async (f, say) => { if (!await FV.RoomNet.ping()) return say(NOSRV); try { const net = await f(); U.wipe(() => { new FV.Lobby(net, { start: (n, s) => U.wipe(() => party(n, s)), back: m => U.wipe(() => { show.play(); if (m) note(m) }) }) }) } catch (e) { say(WHY[e.code] || 'ต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง') } };
   // จุดที่เนื้อเรื่องส่งต่อให้จอเลือกเด็คและแมตช์
   const tale = { menu: () => U.wipe(show.menu), duel: k => U.wipe(() => duel(k)), deck: () => U.wipe(() => FV.Screens.deck(FV.opt.deck, { ok: k => { FV.opt.deck = k; FV.saveOpt(); FV.prep(k).catch(() => { }); U.wipe(() => FV.Story.resume({ deck: k })) }, back: () => U.wipe(FV.Story.back) }, (FV.DUELS[FV.Story.id] || {}).ask)) };

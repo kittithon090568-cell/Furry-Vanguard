@@ -1,0 +1,68 @@
+// จอเลือกวิธีเล่น ห้องรอผู้เล่น และจอสรุปอันดับ
+(function () {
+  const FV = window.FV, D = FV.D, S = FV.Screens, { poly, T, half, btn } = D;
+  const clean = s => String(s || '').replace(/[^\p{L}\p{M}\p{N} _.-]/gu, '').trim().slice(0, 12), KEYS = ['CI', 'TI', 'GR', 'EC'], deckOk = k => KEYS.includes(k) ? k : 'CI';
+  FV.cleanName = clean;
+  const input = (par, x, y, w, h, o) => { const i = document.createElement('input'); i.type = 'text'; i.className = 'field hit ' + (o.th ? 'TH' : 'L'); i.maxLength = o.max; i.placeholder = o.ph || ''; i.value = o.v || ''; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('aria-label', o.label); i.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;font-size:${o.s}px;letter-spacing:${o.ls || 0}em`; par.appendChild(i); return i };
+  const base = (s, t, sub) => { const a = D.layer(s); poly(a, [0, 0, 1920, 0, 1920, 1080, 0, 1080], 'navy'); D.foot(a); a.end = D.bar(a, t, sub); return a };
+  const latin = t => /^[\x20-\x7e]+$/.test(t), who = (par, t, z, x, y, o = {}) => T(par, t, { ...o, f: latin(t) ? 'L' : 'TH', s: latin(t) ? z : z * .68, x, y: latin(t) ? y : y + z * .06 });
+
+  // ---------- เลือกวิธีเล่น
+  S.play = (go, pre) => {
+    const s = FV.UI.screen(), a = base(s, 'MATCH', '6 คน จับคู่ใหม่ทุกรอบ ป้อมสุดท้ายที่เหลือชนะ'), l = D.layer(s, 'in-l'), c = D.layer(s, 'in-r'), t = D.layer(s);
+    T(t, 'ชื่อที่ใช้ในห้อง', { f: 'TH', s: 22, x: 1392, y: 19 }); const nm = input(t, 1566, 13, 290, 46, { s: 26, th: 1, max: 12, ph: 'PLAYER', v: FV.opt.name || '', label: 'ชื่อที่ใช้ในห้อง' }); nm.oninput = () => { FV.opt.name = clean(nm.value); FV.saveOpt() };
+    const msg = T(t, '', { f: 'TH', s: 24, c: 'yellow', x: 260, y: 1021, w: 1590 }), say = m => { msg.textContent = m; const n = s.querySelector('.pnote'); if (n) n.remove() }; let busy = false; const run = async f => { if (busy) return; busy = true; try { await f() } finally { busy = false } };
+    const deck = deckOk(FV.opt.deck); poly(l, [0, 72, 1010, 72, 790, 1000, 0, 1000], FV.TEAM[deck].css); half(l, 860, 300, 20, 8, 0, 700, 'ink', .4).style.clipPath = 'polygon(0 0,100% 0,91.8% 100%,0 100%)'; S.img(l, deck + '-06', 230, 110, 700, 640, 'contain');
+    T(l, 'SOLO', { s: 128, x: 64, y: 700 }); T(l, 'แข่งกับบอต 5 ตัว เริ่มได้ทันที', { f: 'TH', s: 28, x: 66, y: 846 }); btn(l, 64, 908, 260, 60, 'START', { on: 1, s: 46, go: () => go.solo() });
+    const line = (y, h, b) => { T(c, h, { s: 76, x: 1060, y }); T(c, b, { f: 'BB', s: 24, lh: 38, x: 1062, y: y + 98, w: 420 }) };
+    line(236, 'CREATE', 'สร้างห้องแล้วส่งรหัสให้เพื่อน\nที่ว่างเติมบอตกี่ตัวก็ได้'); btn(c, 1560, 338, 270, 60, 'NEW ROOM', { s: 40, go: () => run(async () => { say('กำลังสร้างห้อง'); await go.create(say) }) });
+    poly(c, [1062, 480, 1836, 480, 1836, 481, 1062, 481], 'white', { op: .2 }); line(536, 'JOIN', 'ใส่รหัส 5 ตัวที่เพื่อนส่งให้'); const code = input(c, 1560, 560, 276, 60, { s: 44, max: 5, ph: 'CODE', v: pre || '', ls: .1, label: 'รหัสห้อง' }); code.oninput = () => { code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, '') }; const join = () => run(async () => { if (code.value.length !== 5) return say('รหัสห้องมี 5 ตัว'); say('กำลังเข้าห้อง ' + code.value); await go.join(code.value, say) }); code.onkeydown = e => { if (e.code === 'Enter') join() }; btn(c, 1560, 638, 270, 60, 'ENTER', { s: 40, go: join });
+    btn(t, 64, 1012, 150, 54, 'BACK', { s: 34, key: 'Esc', go: go.back }); S.keys = e => { if (e.code === 'Escape') go.back() };
+  };
+
+  // ---------- ห้องรอ: ที่นั่ง 6 ที่ เจ้าของห้องเติมบอตและกดเริ่ม
+  class Lobby {
+    constructor(net, go) {
+      this.net = net; this.go = go; this.seats = []; this.bots = []; this.info = {}; this.s = FV.UI.screen(); base(this.s, 'ROOM'); this.L = D.layer(this.s, 'in-f'); this.note = '';
+      net.listen(m => this.recv(m)); net.onlost = () => this.end('หลุดจากเซิร์ฟเวอร์'); S.keys = e => { if (e.code === 'Escape') this.quit() }; this.iv = setInterval(() => { if (this.h !== this.net.host || this.n !== this.net.on.join()) { this.h = this.net.host; this.n = this.net.on.join(); this.push(); this.draw() } }, 200); this.draw();
+    }
+    get host() { return this.net.host === this.net.id }
+    recv(m) {
+      if (this.dead) return;
+      if (m.t === 'join') { const i = m.info || {}; this.info[m.id] = { id: m.id, name: clean(i.name) || 'PLAYER ' + m.id, deck: deckOk(i.deck) }; this.push(); this.draw(); return }
+      if (m.t === 'gone') { delete this.info[m.id]; this.push(); this.draw(); return }
+      if (m.t === 'deck') { const p = this.info[m.f]; if (p) { p.deck = deckOk(m.d); this.push(); this.draw() } return }
+      if (m.f !== this.net.host) return;
+      if (m.t === 'seats' && Array.isArray(m.bots)) { if (!this.host) { this.bots = m.bots.slice(0, 5).map(b => ({ id: b.id, name: clean(b.name), deck: deckOk(b.deck), bot: true })) } this.draw(); return }
+      if (m.t === 'start' && Array.isArray(m.seats) && m.seats.length > 1) { const seats = m.seats.slice(0, FV.SEATS).map(p => ({ id: p.id, name: clean(p.name) || 'PLAYER', deck: deckOk(p.deck), bot: !!p.bot })); if (!seats.some(p => p.id === this.net.id)) return this.end('ห้องเริ่มไปแล้ว'); this.stop(); this.go.start(this.net, seats) }
+    }
+    get people() { return Object.values(this.info).filter(p => this.net.on.includes(p.id)).sort((a, b) => a.id - b.id) }
+    push() { if (!this.host) return; const k = JSON.stringify(this.bots) + this.net.on; while (this.bots.length + this.people.length > FV.SEATS) this.bots.pop(); if (k === this.k0) return; this.k0 = k; this.net.send('seats', { bots: this.bots }) }
+    addBot(n = 1) { const used = new Set(this.bots.map(b => b.name)); for (const [name, deck] of FV.BOTS.slice().sort(() => Math.random() - .5)) { if (!n || this.bots.length + this.people.length >= FV.SEATS) break; if (used.has(name)) continue; let id = 101; while (this.bots.some(b => b.id === id)) id++; this.bots.push({ id, name, deck, bot: true }); n-- } this.push(); this.draw() }
+    start() { const seats = [...this.people, ...this.bots]; if (seats.length < 2) return; this.net.lock(); this.net.send('start', { seats }) }
+    stop() { this.dead = true; clearInterval(this.iv); if (this.shut) this.shut(); this.shut = null }
+    end(m) { this.stop(); this.net.leave(); this.go.back(m) }
+    quit() { this.end() }
+    draw() {
+      if (this.dead) return; const s = this.L, P = this.people, seats = [...P, ...this.bots], me = this.net.id, my = P.find(p => p.id === me); s.innerHTML = '';
+      const cd = T(s, this.net.code, { s: 62, c: 'yellow', x: 270, y: -1, ls: 5 }), x1 = 300 + cd.offsetWidth; btn(s, x1, 12, 170, 48, 'COPY LINK', { s: 30, go: async b => { const u = `${location.origin}${location.pathname}?room=${this.net.code}`; try { await navigator.clipboard.writeText(u); b.main.textContent = 'COPIED' } catch (e) { this.note = u; this.draw() } } }); T(s, this.note || 'ส่งรหัสหรือลิงก์นี้ให้เพื่อน', { f: 'BB', s: 22, x: x1 + 206, y: 20 });
+      for (let i = 0; i < FV.SEATS; i++) {
+        const p = seats[i], x = 64, y = 124 + i * 142, w = 1130, h = 126, mine = p && p.id === me, ink = mine ? 'ink' : 'white'; poly(s, [x + 26, y, x + w, y, x + w - 26, y + h, x, y + h], mine ? 'yellow' : 'ink', p ? {} : { op: .5 });
+        if (!p) { T(s, 'OPEN', { s: 50, op: .45, x: x + 224, y: y + 32 }); if (this.host) btn(s, x + 900, y + 36, 160, 54, '+ BOT', { s: 36, go: () => this.addBot() }); else T(s, 'รอผู้เล่น', { f: 'TH', s: 24, op: .7, x: x + 940, y: y + 44 }); continue }
+        poly(s, [x + 26, y, x + 196, y, x + 170, y + h, x, y + h], FV.TEAM[p.deck].css); S.img(s, p.deck + '-06', x + 8, y - 6, 180, 132, 'contain'); who(s, p.name, 48, x + 222, y + 14, { c: ink }); T(s, `${FV.TEAM[p.deck].name}   ${p.bot ? 'BOT' : p.id === this.net.host ? 'HOST' : 'PLAYER'}`, { s: 30, c: ink, op: .85, x: x + 222, y: y + 72 });
+        if (mine) { btn(s, x + 706, y + 36, 170, 54, 'DECK', { s: 36, sub: 'เปลี่ยน', go: () => { FV.opt.deck = KEYS[(KEYS.indexOf(p.deck) + 1) % 4]; FV.saveOpt(); this.info[me].deck = FV.opt.deck; this.net.send('deck', { d: FV.opt.deck }); this.draw() } }); btn(s, x + 900, y + 36, 160, 54, 'COMBO', { s: 36, go: () => { this.shut = S.combo(p.deck, { modal: true, ok: () => { this.shut = null }, back: () => { this.shut = null } }) } }) } if (p.bot && this.host) btn(s, x + 900, y + 36, 160, 54, 'OUT', { s: 36, go: () => { this.bots = this.bots.filter(b => b !== p); this.push(); this.draw() } });
+      }
+      if (my) { const d = FV.TEAM[my.deck]; poly(s, [1420, 72, 1920, 72, 1920, 1000, 1200, 1000], d.css); S.img(s, my.deck + '-06', 1240, 220, 680, 560, 'contain'); T(s, d.name, { s: 96, x: 1330, y: 790 }); T(s, d.how, { f: 'TH', s: 28, x: 1330, y: 910 }) }
+      btn(s, 64, 1012, 150, 54, 'LEAVE', { s: 34, key: 'Esc', go: () => this.quit() }); const n = seats.length; if (this.host) { btn(s, 1230, 1012, 300, 54, 'FILL BOTS', { s: 34, sub: n < FV.SEATS ? `เติมให้ครบ ${FV.SEATS}` : 'ครบแล้ว', go: () => this.addBot(FV.SEATS) }).dis(n >= FV.SEATS); btn(s, 1566, 1010, 280, 58, 'START', { on: 1, s: 42, sub: n < 2 ? 'ต้องมี 2 คนขึ้นไป' : `${n} คน`, go: () => this.start() }).dis(n < 2) } else T(s, 'รอเจ้าของห้องกดเริ่ม', { f: 'TH', s: 26, c: 'yellow', x: 1590, y: 1021 });
+    }
+  }
+  FV.Lobby = Lobby;
+
+  // ---------- สรุปอันดับ
+  S.rank = (P, win, go) => {
+    const s = FV.UI.screen(), a = base(s, 'STANDINGS', `${P.players.length} คน จบที่รอบ ${P.r}`), b = D.layer(s, 'in-l'), c = D.layer(s, 'in-r'), n = win ? 1 : P.me.place, k = P.me.deck; poly(b, [0, 72, 860, 72, 640, 1000, 0, 1000], FV.TEAM[k].css); half(b, 720, 300, 20, 8, 0, 700, 'ink', .4).style.clipPath = 'polygon(0 0,98.6% 0,88.9% 100%,0 100%)'; S.img(b, k + '-06', 40, 330, 720, 600, 'contain');
+    poly(b, [0, 150, 400, 132, 372, 372, 0, 396], win ? 'yellow' : 'white'); T(b, '#' + n, { s: 240, c: 'ink', x: 66, y: 114, r: 2 }); T(b, win ? 'ป้อมของคุณเหลือเป็นหลังสุดท้าย' : `ยืนอยู่ได้ ${P.r} รอบ`, { f: 'TH', s: 34, x: 66, y: 916 });
+    const table = () => { c.innerHTML = ''; P.players.slice().sort((x, y) => (x.place || 0) - (y.place || 0) || y.life - x.life).forEach((p, i) => { const y = 160 + i * 132, x = 960, w = 896, h = 116, me = p.id === P.id, ink = me ? 'ink' : 'white'; poly(c, [x + 24, y, x + w, y, x + w - 24, y + h, x, y + h], me ? 'yellow' : 'ink'); T(c, p.place ? '#' + p.place : '-', { s: 64, c: ink, x: x + 44, y: y + 18 }); poly(c, [x + 164, y, x + 324, y, x + 300, y + h, x + 140, y + h], FV.TEAM[p.deck].css); S.img(c, p.deck + '-06', x + 146, y - 6, 172, 122, 'contain'); who(c, p.name, 44, x + 352, y + 30, { c: ink }); T(c, p.life > 0 ? `FORT ${p.life}` : 'OUT', { s: 40, c: ink, op: p.life > 0 ? 1 : .6, x: x + 740, y: y + 32 }) }) }; table(); S.rankTable = table;
+    const d = D.layer(s); btn(d, 1566, 1010, 280, 58, 'PLAY AGAIN', { on: 1, s: 42, go: go.again }); btn(d, 64, 1012, 220, 54, 'MENU', { s: 34, sub: 'กลับเมนู', go: go.menu });
+  };
+})();

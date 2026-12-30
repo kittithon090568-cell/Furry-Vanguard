@@ -1,0 +1,97 @@
+:root{--ink:#0C0D11;--navy:#17191F;--royal:#262932;--cyan:#12E0FF;--yellow:#FFE92E;--white:#fff;--paper:#F7F1DF;--cinder:#E23B22;--tide:#1F7BFF;--lock:#FF2E93;--grove:#1E9E57;--eclipse:#8430D8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);overflow:hidden;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}
+#wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:var(--navy)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ui{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+.ly{position:absolute;inset:0;pointer-events:none}
+.ly>*{pointer-events:none}
+.hit,button{pointer-events:auto!important;cursor:pointer}
+svg{position:absolute;overflow:visible;display:block}
+.t{position:absolute;white-space:pre;line-height:normal;transform-origin:0 0}
+.L{font-family:"Sofia Sans Extra Condensed",Impact,sans-serif;font-weight:900;font-style:italic}
+.LB{font-family:"Sofia Sans Extra Condensed",Impact,sans-serif;font-weight:700}
+.TH{font-family:Kanit,sans-serif;font-weight:700;font-style:italic}
+.B{font-family:Anuphan,sans-serif;font-weight:500}.BB{font-family:Anuphan,sans-serif;font-weight:700}
+button{position:absolute;background:none;border:0;color:inherit;outline:none;transition:transform .12s}
+button polygon{transition:fill .12s,stroke .12s}
+button .t{transition:color .12s}
+button:hover:not(.dis),button:focus-visible{transform:translateX(5px)}
+button:hover:not(.dis):not(.on) .bg,button:focus-visible:not(.on) .bg{fill:#fff;fill-opacity:1}
+.key{border:1.5px solid currentColor;padding:0 7px;line-height:22px!important;min-width:24px;text-align:center}
+button:hover:not(.dis):not(.on) .t,button:focus-visible .t{color:var(--ink)!important}
+button.on .bg{fill:var(--yellow)!important}
+button:active:not(.dis){transform:translateX(4px) scale(.98)}
+button.dis{opacity:.42;cursor:default}
+button.pulse .bg{animation:pl .7s infinite alternate}
+@keyframes pl{to{fill:#fff}}
+.card{position:absolute;transform-origin:0 0}
+.card.up{transition:transform .14s}
+.deckp{outline:none;transition:filter .12s}.deckp:not(.on):hover,.deckp:focus-visible{filter:brightness(1.18)}.dkimg{transition:transform .16s}.deckp:not(.on):hover .dkimg{transform:translateX(12px) scale(1.04)}
+.shopc{transition:transform .13s}.shopc:hover{transform:translateY(-16px)}
+.poor{filter:saturate(.35) brightness(.62)}
+.tag{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.say{position:absolute;animation:say 1.5s forwards;white-space:nowrap}
+@keyframes say{0%{opacity:0;transform:translate(-50%,16px) scale(.7)}12%{opacity:1;transform:translate(-50%,0) scale(1.08)}20%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+.in-l{animation:inl .3s cubic-bezier(.1,.9,.2,1) both}.in-r{animation:inr .3s cubic-bezier(.1,.9,.2,1) both}.in-u{animation:inu .32s cubic-bezier(.1,.9,.2,1) both}.in-d{animation:ind .3s cubic-bezier(.1,.9,.2,1) both}.in-f{animation:inf .2s both}
+@keyframes inl{from{transform:translateX(-900px)}}@keyframes inr{from{transform:translateX(900px)}}@keyframes inu{from{transform:translateY(420px)}}@keyframes ind{from{transform:translateY(-300px)}}@keyframes inf{from{opacity:0}}
+.slam{animation:slam .26s cubic-bezier(.1,.9,.2,1) both}
+@keyframes slam{from{opacity:0;scale:2.1}}
+.flip{position:absolute;transform-style:preserve-3d;animation:flip .5s cubic-bezier(.2,.8,.2,1) both}
+.flip>*{backface-visibility:hidden}
+@keyframes flip{from{transform:perspective(1600px) translateX(420px) rotateY(180deg) scale(.7)}}
+.wipe{animation:wipe .95s cubic-bezier(.7,0,.25,1) both}
+@keyframes wipe{0%{transform:translateX(-3300px)}42%,58%{transform:translateX(0)}100%{transform:translateX(3300px)}}
+.guardc{transition:transform .13s;position:absolute}
+.toast{animation:toast 1.9s both}
+@keyframes toast{0%{opacity:0;transform:translateY(24px)}10%,82%{opacity:1;transform:none}100%{opacity:0}}
+.ghostw{opacity:0}
+.bu{cursor:grab!important;transition:transform .12s}.bu:hover{transform:translateY(-8px)}
+.trait{transition:filter .12s}.trait:hover{filter:brightness(1.2)}
+#rot{display:none;position:fixed;inset:0;background:var(--navy);place-items:center;text-align:center;font:700 22px Anuphan;z-index:9;padding:30px}
+@media (max-width:700px) and (orientation:portrait) and (pointer:coarse){#rot{display:grid}}
+@media (prefers-reduced-motion:reduce){.wipe{animation-duration:.5s}.slam,.in-l,.in-r,.in-u,.in-d{animation:inf .2s both}}
+.lootb{animation:slam .26s cubic-bezier(.1,.9,.2,1) both}.lootb:hover:not(.dis),.lootb:focus-visible{transform:translateY(-4px)}
+.dmg{position:absolute;animation:dmg .62s cubic-bezier(.2,.8,.3,1) forwards;white-space:nowrap;-webkit-text-stroke:5px #0C0D11;paint-order:stroke fill}
+@keyframes dmg{0%{opacity:0;transform:translate(-50%,0) scale(.6)}18%{opacity:1;transform:translate(-50%,-16px) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px) scale(.95)}}
+.tray{cursor:grab!important}.tray:hover{filter:brightness(1.2)}
+.rush .en{animation:pl2 .5s infinite alternate}@keyframes pl2{to{fill:#fff}}
+
+.inplace{animation:inf .45s both}
+.vact{position:absolute;transition:left .42s cubic-bezier(.2,.8,.2,1),filter .2s;filter:none}.vact img{height:100%;width:100%;display:block}
+.vact.dim{filter:brightness(.52) saturate(.85)}
+.vact.froml{animation:froml .36s cubic-bezier(.1,.9,.2,1) both}.vact.fromr{animation:fromr .36s cubic-bezier(.1,.9,.2,1) both}
+@keyframes froml{from{transform:translateX(-260px);opacity:0}}@keyframes fromr{from{transform:translateX(260px);opacity:0}}
+.vact.hop{animation:hop .3s cubic-bezier(.2,.8,.3,1)}@keyframes hop{35%{transform:translateY(-26px)}}
+.vact.shake{animation:shake .32s linear}@keyframes shake{20%{transform:translateX(-14px)}45%{transform:translateX(12px)}70%{transform:translateX(-7px)}}
+.vact.gone{transition:transform .4s cubic-bezier(.6,0,.9,.4),opacity .4s;transform:translateX(-320px)!important;opacity:0;animation:none}
+.vnext .hole{transform-box:fill-box;transform-origin:center;transform:scale(0)}.vnext .tri{opacity:0}
+.vnext.ready .tri{opacity:1;animation:bob .7s infinite alternate ease-in-out}@keyframes bob{to{transform:translateY(12px)}}
+.vnext.punch .hole{animation:punch .2s both}@keyframes punch{0%{transform:scale(1.25)}60%,100%{transform:scale(1)}}
+.vkey{border:2px solid currentColor;padding:0 6px;line-height:24px!important}
+.think{font-weight:500!important}
+.vcard{animation:slam .26s cubic-bezier(.1,.9,.2,1) both;rotate:-4deg;transform-origin:32% 36%}
+.vplace{animation:vplace 3.4s both}@keyframes vplace{0%{transform:translateX(-900px)}10%,86%{transform:none}100%{transform:translateX(-900px)}}
+.vask{animation:fromr .3s cubic-bezier(.1,.9,.2,1) backwards}
+.vlog{position:absolute;left:390px;top:220px;width:1140px;height:620px;overflow-y:auto;outline:none;scrollbar-color:#FFE92E #17191F;touch-action:pan-y;cursor:default!important}
+.vlog>div{display:grid;grid-template-columns:140px 1fr;padding:8px 0;align-items:baseline}.vlog b{font:italic 900 34px/1 "Sofia Sans Extra Condensed",Impact,sans-serif;color:#FFE92E}.vlog b.th{font:italic 700 24px/1.2 Kanit,sans-serif;color:#fff}.vlog p{font:700 26px/42px Anuphan,sans-serif}
+.vbg{position:absolute;left:0;top:0;width:1920px;height:1080px;display:block}
+.vview{position:absolute;left:0;width:7920px;height:440px;background-size:3600px 440px;background-repeat:repeat-x;animation:vview 46s linear infinite;will-change:transform}@keyframes vview{to{transform:translateX(-3600px)}}
+.vpole{position:absolute;left:0;top:0;width:54px;height:720px;background:linear-gradient(90deg,transparent,rgba(4,8,20,.85) 35%,rgba(4,8,20,.85) 65%,transparent);animation:vpole 3.4s linear infinite;will-change:transform}@keyframes vpole{from{transform:translateX(2100px)}22%,to{transform:translateX(-200px)}}
+.strap{animation:strap 1.5s ease-in-out infinite alternate}@keyframes strap{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.vview,.vpole,.vnext.ready .tri,.vact.hop,.vact.shake{animation:none}}
+.ly.low{filter:brightness(.5);transition:filter .2s}
+.off{display:none}
+.lamp{transform-box:fill-box;transform-origin:center;opacity:.55;transition:opacity .3s,transform .3s}.lit .lamp{opacity:1;transform:scale(1.35)}
+.mist{animation:mist 34s ease-in-out infinite alternate}.mist.slow{animation-duration:52s;animation-direction:alternate-reverse}@keyframes mist{from{transform:translateX(-150px)}to{transform:translateX(150px)}}
+@media (prefers-reduced-motion:reduce){.mist{animation:none}}
+.field{position:absolute;background:#fff;color:var(--ink);border:0;border-radius:0;padding:0 18px;outline:none;-webkit-user-select:text;user-select:text;cursor:text!important;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.field:focus{background:var(--yellow)}.seat{transition:none}.field::placeholder{color:rgba(12,13,17,.35)}
+
+.tring{animation:tring .8s ease-in-out infinite alternate}@keyframes tring{from{opacity:1}to{opacity:.35}}
+
+.cunit,.cpre{outline:none;transition:transform .12s,filter .12s}.cunit:hover,.cunit:focus-visible,.cpre:hover,.cpre:focus-visible{transform:translateY(-5px);filter:brightness(1.12)}
+.lift{position:absolute;left:0;top:0;width:0;height:0;z-index:5;will-change:transform;filter:drop-shadow(0 16px 6px rgba(12,13,17,.45))}
+.in-s{animation:ins .16s cubic-bezier(.1,.9,.2,1) both}@keyframes ins{from{transform:translateY(120px);opacity:0}}
+.tag.cast svg{animation:cast .4s}@keyframes cast{30%{filter:brightness(2.2)}}
+.pop{animation:pop .24s cubic-bezier(.2,1.5,.4,1) both}@keyframes pop{from{transform:scale(.4)}}

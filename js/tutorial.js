@@ -1,0 +1,85 @@
+// โหมดสอนเล่น: แมตช์จริง 3 รอบกับ Mira เปิดปุ่มให้ใช้ทีละอย่างตามบทเรียน
+// ครอบเมธอดของแมตช์ไว้ข้างนอก ตัวเกมหลักไม่ต้องรู้จักโหมดนี้
+(function () {
+  const FV = window.FV, D = FV.D, { poly, T } = D;
+  FV.DUELS.tutorial = { tut: true, use: 'CI', en: 'MIRA', th: 'Mira', deck: 'TI', place: 'station', lose: 'mira', won: 'จบบทเรียนแล้ว พร้อมลงแข่งจริง', lost: 'แพ้ก็เรียนต่อได้ ลองอีกครั้งนะ', rule: { life: 4 } };
+
+  const TALK = {
+    1: [['mira', 'happy', 'ยินดีต้อนรับขึ้นขบวน! วันนี้ฉันสอนเอง เล่นจริงกันเลยสามรอบ'], ['mira', 'calm', 'ยูนิตของเราสู้กันเอง ฝั่งไหนล้มหมดก่อน แวนการ์ดอีกฝั่งจะบุกมาตีป้อม'], ['hero', 'calm', 'ป้อมใครเลือดหมดก่อนก็แพ้สินะ'], ['mira', 'happy', 'ใช่เลย แมตช์จริงมีเลือด 10 บทเรียนนี้เหลือให้ 4 พอ เริ่มจากซื้อเพื่อนกัน!']],
+    2: [['mira', 'calm', 'ทุกรอบได้ทอง 5 ถ้าเก็บทองข้ามรอบไว้ทุก 10 จะได้เพิ่มอีก 1'], ['mira', 'angry', 'รอบนี้ฉันเอาจริงแล้วนะ เตรียมทีมให้ใหญ่ขึ้นด้วยล่ะ']],
+    3: [['hero', 'shocked', 'เมื่อกี้แรงมาก...'], ['mira', 'shy', 'ขอโทษที แต่ดูตรง CB สิ ป้อมเสียเลือดหนึ่งครั้ง เราได้ CB หนึ่งไว้จ่ายค่าสกิล'], ['mira', 'happy', 'รอบนี้ไรด์เป็น Rook แล้วใช้สกิลเรียกเพื่อนที่ล้มกลับมากัน']],
+    more: [['mira', 'happy', 'ยังไม่จบ! ฉันซ่อมป้อมให้แล้ว ลองจัดทีมใหม่อีกรอบ']],
+    siege: [['mira', 'shocked', 'ยูนิตฉันหมดสนามแล้ว แวนการ์ดเธอกำลังบุกป้อมฉัน!'], ['mira', 'calm', 'ตอนบุกจะเปิดการ์ดที่เรียกว่า Drive ใบนั้นเข้ามือเธอ ถ้าเจอทริกเกอร์จะแรงขึ้นอีก']],
+  };
+  // [ชื่อขั้น, หัวข้อ, คำอธิบาย, กรอบเน้น, ตำแหน่งกล่อง, ปุ่มที่เปิดให้ใช้, เสร็จเมื่อ]
+  const star = (S, id, n) => S.all().some(u => u !== S.vg && u.id === id && u.star >= n), own = S => S.all().length - 1, TOP = [650, 130], SHOP = [464, 914, 1064, 158], RIDE = [1742, 256, 168, 60], BENCH = [558, 796, 912, 106], GO = [1550, 988, 356, 78];
+  const STEPS = {
+    1: [
+      ['ซื้อ Pip ให้ครบ 3 ใบ', 'คลิกการ์ดในร้าน การ์ดชื่อเดียวกัน 3 ใบรวมเป็น 2 ดาวเอง', SHOP, TOP, ['buy'], S => star(S, 'CI-01', 2), ['CI-01']],
+      ['ซื้ออีก 2 ใบที่เหลือ', 'แทงก์รับดาเมจ แครี่ยิงไกล ชี้ค้างที่การ์ดเพื่ออ่านสกิล', SHOP, TOP, ['buy'], S => own(S) >= 3],
+      ['กด RIDE ขึ้นเกรด 1', 'ยูนิตลงสนามได้เมื่อเกรดไม่เกินแวนการ์ด ไรด์ได้รอบละครั้ง', RIDE, TOP, ['ride'], S => S.rideUsed],
+      ['ลากยูนิตจากที่นั่งสำรองลงสนามให้ครบ 3 ตัว', 'แทงก์ไว้หน้า แครี่กับซัพพอร์ตไว้หลัง ช่องที่เหมาะจะสว่างขึ้น', BENCH, TOP, ['place'], S => S.rears.length >= 3],
+      ['พร้อมแล้วกด READY', 'ยูนิตสู้เอง หลอดฟ้าคือมานา เต็มแล้วปล่อยสกิลเอง', GO, TOP, ['ready', 'place'], () => false],
+    ],
+    2: [
+      ['กด BUY XP หนึ่งครั้ง', 'เลเวลคือจำนวนยูนิตที่วางได้ จ่าย 4 ทองเพื่อเลเวลเร็วขึ้น', [14, 996, 224, 70], TOP, ['xp'], (S, t) => t.done.xp],
+      ['กด REFRESH เปลี่ยนการ์ดในร้าน', 'จ่าย 2 ทองเพื่อสุ่มการ์ดชุดใหม่ทั้ง 5 ใบ', [228, 996, 228, 70], TOP, ['roll'], (S, t) => t.done.roll],
+      ['ซื้อช่างหมุดอีก 2 ใบ และต้นเสียง 1 ใบ', 'ครบ 3 ใบแล้วตัวที่อยู่บนสนามจะอัปดาวให้ทันที', SHOP, TOP, ['buy'], S => star(S, 'CI-12', 2) && own(S) >= 4, ['CI-12', 'CI-15']],
+      ['กด RIDE ขึ้นเกรด 2', 'แวนการ์ดเกรดสูงบุกป้อมแรงขึ้น', RIDE, TOP, ['ride'], S => S.rideUsed],
+      ['วางตัวที่เหลือลงสนาม', 'บทบาทเดียวกันครบ 2 ตัวได้โบนัส ดูที่ไอคอนด้านซ้าย', BENCH, TOP, ['place'], S => S.rears.length >= 4],
+      ['กด READY', 'รอบนี้ Mira แรงกว่า ดูว่าป้อมกันยังไง', GO, TOP, ['ready', 'place'], () => false],
+    ],
+    3: [
+      ['กด RIDE เป็น Rook เกรด 3', 'แวนการ์ดเกรด 3 เปิด Drive ได้ 2 ใบ และใช้สกิลประจำเด็คได้', RIDE, TOP, ['ride'], S => S.rideUsed],
+      ['จัดทีมเองได้เลย แล้วกด READY', 'ทำได้ทุกอย่าง ขายโดยลากไปที่ร้าน หรือชี้ที่ตัวแล้วกด E', GO, TOP, ['all'], () => false],
+    ],
+  };
+  // ทีมของ Mira ในแต่ละรอบ [การ์ด, ดาว, ช่อง]
+  const FOE = { 1: [['TI-01', 1, 15]], 2: [['TI-12', 3, 10], ['TI-26', 3, 15], ['TI-23', 3, 22], ['TI-09', 3, 13], ['TI-30', 2, 4]], 3: [['TI-12', 1, 10], ['TI-26', 1, 15], ['TI-23', 1, 22], ['TI-09', 1, 13]] };
+
+  FV.Tutor = class {
+    constructor(M) {
+      this.M = M; this.done = {}; this.i = 0; const E = this.E = M.E, [me, op] = E.sides; this.me = me; this.op = op; this.seen = {}; M.mode = 'intro';
+      me.dmg.push({ id: 'CI-18', up: true }); op.dmg.push({ id: 'TI-18', up: false }, { id: 'TI-19', up: false }); op.deck = op.deck.filter(id => !FV.CARDS[id].trig); op.hand = [];
+      const wrap = (o, k, f) => { const g = o[k].bind(o); o[k] = (...a) => f(g, ...a) }, no = 'ทำตามขั้นที่กรอบเหลืองบอกก่อนนะ', deny = () => { M.err(no); return false };
+      wrap(E, 'startPrep', g => { g(); this.setup(E.round) });
+      wrap(E, 'buy', (g, S, i) => { if (S !== me) return g(S, i); const s = this.step(), w = s && s[6]; return !this.can('buy') || (w && S.shop[i] && !w.includes(S.shop[i])) ? no : g(S, i) });
+      wrap(E, 'ride', (g, S) => S !== me || this.can('ride') ? g(S) : deny()); wrap(E, 'sell', (g, S, u) => S !== me || this.can('sell') ? g(S, u) : deny());
+      wrap(E, 'place', (g, S, u, w) => S !== me || this.can(w.vg ? 'ridewith' : 'place') ? g(S, u, w) : no);
+      wrap(M, 'xp', g => { if (!this.can('xp')) return deny(); const n = me.gold; g(); if (me.gold < n) this.done.xp = 1 }); wrap(M, 'reroll', g => { if (!this.can('roll')) return deny(); const n = me.gold; g(); if (me.gold < n) { this.done.roll = 1; if (E.round === 2) this.stock(['CI-12', 'CI-15', 'CI-12', 'CI-08', 'CI-03']) } });
+      wrap(M, 'ready', g => { if (M.mode === 'prep' && !M.hold && !this.can('ready')) return deny(); if (M.mode === 'prep' && !M.hold && me.rears.length < (E.round < 3 ? 3 : 1)) { M.err('วางยูนิตลงสนามก่อนนะ'); return } return g() });
+      wrap(M, 'prep', g => { g(); this.free(); const r = E.round; this.talk(TALK[r] || TALK.more) });
+      wrap(M, 'battle', (g, s) => { g(s); if (E.round >= 3) me.dmg[0].up = true });
+      M.coach = () => this.draw(); wrap(M, 'bcoach', g => { if (E.round === 1) g() });
+      wrap(M, 'on', (g, t, d) => { g(t, d); this.on(t, d) });
+      wrap(M, 'stage', async (g, n, x) => { if (n === 'windup') this.rig(x); await g(n, x); if (n === 'windup' && x.S === me && !this.seen.siege) { this.seen.siege = 1; await this.talk(TALK.siege) } });
+      wrap(M, 'guard', async (g, S, x) => { if (S !== me) return g(S, x); const p = g(S, x), o = D.layer(M.over, 'in-f'); this.box(o, 60, 40, 'เลือกการ์ดจากมือให้โล่ถึงพลังที่บุกมา', 'แตะการ์ดแล้วกด GUARD การ์ดที่ใช้จะหมดไป หรือกด NO GUARD ยอมเสียเลือด 1 เพื่อเก็บการ์ด', 900); const r = await p; o.remove(); return r });
+    }
+    step() { return (STEPS[Math.min(3, this.E.round)] || [])[this.i] }
+    can(k) { const s = this.step(); return !!s && (s[4].includes(k) || s[4].includes('all')) }
+    // รอบสอนไม่จับเวลา
+    free() { this.M.free = true }
+    stock(a) { this.me.shop = a.slice(); this.M.redraw() }
+    setup(r) {
+      const { me, op, E } = this; this.i = 0; this.thaw(); op.hand = []; op.field.fill(null); op.bench.fill(null); for (const [id, st, at] of FOE[Math.min(3, r)]) { const u = E.unit(op, id, st); u.placed = true; op.field[at] = u }
+      if (r === 1) { me.gold = 8; this.stock(['CI-01', 'CI-01', 'CI-01', 'CI-12', 'CI-09']) } if (r === 2) { me.gold = Math.max(me.gold, 14); this.stock(['CI-03', 'CI-16', 'CI-08', 'CI-03', 'CI-16']); me.hand.push('CI-35', 'CI-07', 'CI-10') }
+      if (r >= 3) { me.gold = Math.max(me.gold, 10); this.stock(['CI-05', 'CI-15', 'CI-23', 'CI-09', 'CI-29']); while (me.dmg.length > 2) me.dmg.pop() }
+    }
+    rig(x) { const { me, op } = this; if (x.S === me && !this.seen.siege) me.deck.push('CI-35'); if (x.S === op) me.deck.push('CI-18') }
+    async talk(lines) { this.M.o.mid = lines; await this.M.mateScene(null); this.M.o.mid = null; this.M.redraw() }
+    // หยุดเวลาการสู้ไว้จนกว่าจะกดสกิล
+    freeze() { this.ice = true; this.E.limit = this.E.n; const o = this.iceL = D.layer(this.M.coachL, 'in-f'); this.ring(o, 130, 982, 242, 58); this.box(o, 60, 860, 'เพื่อนล้มแล้ว กด R ใช้ IGNITION', 'จ่าย CB 1 เรียกตัวที่แข็งที่สุดกลับมาสู้ ใช้ได้รอบละครั้ง', 640) }
+    thaw() { if (!this.ice) return; this.ice = false; this.E.limit = 1e9; if (this.iceL) this.iceL.remove() }
+    on(t, d) {
+      const { E, me, op } = this; if (E.phase !== 'battle' || E.round < 3) return;
+      if (t === 'retire' && d.u.S === me && me.live.length && op.live.length && !me.ignited && !this.ice && E.canAct(me)) this.freeze();
+      if (t === 'ignite' && d.S === me) { this.thaw(); for (const u of op.live) u.hurt = Math.max(u.hurt, E.max(u) * .55); for (const u of me.live) E.buff(u, 3000) }
+    }
+    ring(o, x, y, w, h) { const e = D.svg(o, w + 20, h + 20, `<polygon points="${22} 8 ${w + 12} 8 ${w - 2} ${h + 10} 8 ${h + 10}" fill="none" stroke="#FFE92E" stroke-width="6" stroke-linejoin="round"/>`, x - 10, y - 10); if (e) { e.classList.add('tring'); e.style.pointerEvents = 'none' } }
+    box(o, x, y, a, b, w = 640) { poly(o, [x + 16, y, x + w, y, x + w - 16, y + 92, x, y + 92], 'yellow'); T(o, a, { f: 'TH', s: 26, c: 'ink', x: x + 34, y: y + 7 }); T(o, b, { f: 'BB', s: 20, lh: 28, c: 'ink', x: x + 32, y: y + 50, w: w - 50 }) }
+    draw() {
+      const { M, me } = this, s = M.coachL; if (M.mode !== 'prep') return; s.innerHTML = ''; let q = this.step(); while (q && q[5](me, this)) { this.i++; q = this.step(); FV.Sfx.ui(1) } if (!q || M.hold) return;
+      const [a, b, r, p] = q, n = STEPS[Math.min(3, this.E.round)].length, g = D.layer(s, 'in-f'); this.ring(g, ...r); this.box(g, p[0], p[1], a, b); poly(g, [p[0] + 20, p[1] - 34, p[0] + 190, p[1] - 34, p[0] + 184, p[1], p[0] + 14, p[1]], 'ink'); T(g, `LESSON ${Math.min(3, this.E.round)}   ${this.i + 1}/${n}`, { s: 26, x: p[0] + 34, y: p[1] - 33 });
+    }
+  };
+})();

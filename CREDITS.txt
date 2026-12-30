@@ -1,8 +1,11 @@
-ภาพพื้นผิวและภาพ 360 องศาใน art/tex และ art/map-*.js มาจาก Poly Haven (polyhaven.com) สัญญาอนุญาต CC0
+ภาพพื้นผิวและภาพ 360 องศาใน art/tex และ art/map-*.js และโมเดลใน art/props.js มาจาก Poly Haven (polyhaven.com) สัญญาอนุญาต CC0
 
 พื้นผิว: blue_metal_plate, brown_planks_09, concrete_floor_worn_001, floor_tiles_06, gravel_floor_02, large_grey_tiles,
 leafy_grass, medieval_red_brick, metal_plate, mossy_stone_wall, patterned_paving_02, rusty_painted_metal,
 sandstone_blocks_08, stone_wall_04, white_sandstone_bricks_03, wood_planks_grey
+
+โมเดล 3 มิติ (ลดจำนวนเหลี่ยมและขนาดภาพแล้ว): Barrel_01, cement_bag, concrete_road_barrier_02, covered_car, exterior_aircon_unit,
+old_tyre, rollershutter_door, utility_box_01, water_manhole_cover, wooden_crate_01
 
 ภาพ 360 องศา: dresden_station_night, hamburg_hbf, lake_pier, machine_shop_01, symmetrical_garden_02
 

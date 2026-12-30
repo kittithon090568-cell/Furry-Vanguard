@@ -3,7 +3,7 @@
   const FV = window.FV, T = window.THREE, V = (x, y, z) => new T.Vector3(x, y, z), { LANES, COLS, LEN, CW, LZ } = FV.GEO, BX = LEN / 2 * CW, D2 = LANES * LZ, W2 = COLS * CW, TAU = Math.PI * 2;
   const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
   const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c };
-  const ctex = (c, srgb = 1, rep) => { const t = new T.CanvasTexture(c); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; return t };
+  const ctex = (c, srgb = 1, rep) => { const t = new T.CanvasTexture(c); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 16; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; return t };
   // ขนาดจริงของลาย (หน่วยฉาก) และค่าปรับของแต่ละพื้นผิว
   const SURF = { blue_metal_plate: { s: 3 }, brown_planks_09: { s: 1.8 }, gravel_floor_02: { s: 2.6 }, sandstone_blocks_08: { s: 2.6 }, large_grey_tiles: { s: 4.4 }, medieval_red_brick: { s: 2.3 }, concrete_floor_worn_001: { s: 5 }, wood_planks_grey: { s: 3 }, stone_wall_04: { s: 2.8 }, patterned_paving_02: { s: 3.4 }, leafy_grass: { s: 3 }, mossy_stone_wall: { s: 2.8 }, rusty_painted_metal: { s: 2.2 }, metal_plate: { s: 2.4 }, floor_tiles_06: { s: 5 }, white_sandstone_bricks_03: { s: 2.4 } };
   const PLACE = {
@@ -35,22 +35,22 @@
   }
 
   class Arena {
-    constructor(st) { this.st = st; this.r = st.r; this.r.shadowMap.enabled = true; this.r.shadowMap.type = T.PCFSoftShadowMap; this.r.shadowMap.autoUpdate = false; this.pm = new T.PMREMGenerator(this.r); this.key = ''; this.want = ''; this.team = ['#E23B22', '#1F7BFF']; this.sun = new T.DirectionalLight(); this.sun.castShadow = true; const c = this.sun.shadow; c.mapSize.set(2048, 2048); Object.assign(c.camera, { left: -19, right: 19, top: 15, bottom: -15, near: 2, far: 52 }); c.bias = -.0006; c.normalBias = .035; st.scene.add(this.sun, this.sun.target) }
+    constructor(st) { this.st = st; this.r = st.r; this.r.shadowMap.enabled = true; this.r.shadowMap.type = T.PCFSoftShadowMap; this.r.shadowMap.autoUpdate = false; this.pm = new T.PMREMGenerator(this.r); this.key = ''; this.want = ''; this.team = ['#E23B22', '#1F7BFF']; this.sun = new T.DirectionalLight(); this.sun.castShadow = true; const c = this.sun.shadow; c.mapSize.set(4096, 4096); Object.assign(c.camera, { left: -22, right: 22, top: 17, bottom: -17, near: 2, far: 62 }); c.bias = -.0006; c.normalBias = .035; st.scene.add(this.sun, this.sun.target) }
     // โหลดภาพของสนามแล้วค่อยสลับ ระหว่างนั้นยังเห็นสนามเดิม
     async set(k) {
       if (this.want === k) return this.job; this.want = k; return this.job = (async () => {
-        const o = PLACE[k]; await FV.needMap('common'); for (const m of o.maps || [k]) await FV.needMap(m); const names = new Set(['blue_metal_plate', 'brown_planks_09', 'gravel_floor_02', 'sandstone_blocks_08', o.floor, o.board, o.wall, o.trim, ...(o.tex || (k === 'garden' ? ['leafy_grass'] : []))].filter(Boolean)), tx = {};
-        const img = async (n, srgb) => { const im = new Image(); im.src = FV.MAP[n]; await im.decode(); const t = new T.Texture(im); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = T.RepeatWrapping; t.needsUpdate = true; return t };
+        const o = PLACE[k]; if (!o.scene) await FV.Props.need(); await FV.needMap('common'); for (const m of o.maps || [k]) await FV.needMap(m); const names = new Set(['blue_metal_plate', 'brown_planks_09', 'gravel_floor_02', 'sandstone_blocks_08', o.floor, o.board, o.wall, o.trim, ...(o.tex || (k === 'garden' ? ['leafy_grass'] : []))].filter(Boolean)), tx = {};
+        const img = async (n, srgb) => { const im = new Image(); im.src = FV.MAP[n]; await im.decode(); const t = new T.Texture(im); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 16; t.wrapS = t.wrapT = T.RepeatWrapping; t.needsUpdate = true; return t };
         await Promise.all([...names].flatMap(n => ['d', 'n', 'r'].map(async q => { tx[n + '_' + q] = await img(n + '_' + q, q === 'd') }))); const pano = await img(o.pano, true); if (this.want !== k) { for (const t of [...Object.values(tx), pano]) t.dispose(); return }
         for (const t of [...Object.values(tx), pano]) { this.r.initTexture(t); await new Promise(r => setTimeout(r)) } const old = this.cur; this.cur = this.build(k, o, tx, pano); this.st.scene.add(this.cur.g); this.key = k; if (old) this.free(old); this.tint(); this.r.shadowMap.needsUpdate = true;
       })();
     }
-    free(c) { this.st.scene.remove(c.g); c.g.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) { for (const q of ['map', 'normalMap', 'roughnessMap']) if (m.material[q]) m.material[q].dispose(); m.material.dispose() } }); for (const t of c.tx) t.dispose(); c.env.dispose() }
+    free(c) { this.st.scene.remove(c.g); c.g.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material && !m.material.keep) { for (const q of ['map', 'normalMap', 'roughnessMap']) if (m.material[q]) m.material[q].dispose(); m.material.dispose() } }); for (const t of c.tx) t.dispose(); c.env.dispose() }
     tint(i, hex) { if (hex) this.team[i] = hex; if (this.cur) this.cur.cloth.forEach((L, s) => L.forEach(m => m.color.set(this.team[s]))) }
 
     build(k, o, tx, pano) {
       const g = new T.Group(), c = { g, tx: [...Object.values(tx), pano], cloth: [[], []], flags: [], forts: [], ship: null, move: [] }, cache = {}, S = this.st.scene; pano.mapping = T.EquirectangularReflectionMapping; c.env = this.pm.fromEquirectangular(pano); S.environment = c.env.texture; pano.mapping = T.UVMapping; pano.needsUpdate = true; S.fog = null; S.background = new T.Color('#10141c');
-      const [sc, si, sx, sy, sz] = o.sun; this.sun.color.set(sc); this.sun.intensity = si; this.sun.position.set(sx, sy, sz).multiplyScalar(1.35);
+      const [sc, si, sx, sy, sz] = o.sun; this.sun.color.set(sc); this.sun.intensity = si; this.sun.position.set(sx, sy, sz).multiplyScalar(1.6);
       const std = ({ ei = 1, ...p }) => { const m = new T.MeshStandardMaterial(p); m.envMapIntensity = o.env * ei; return m };
       // ชื่อวัสดุ: พื้นผิว#สีย้อม หรือชื่อสำเร็จรูป
       const MATS = { glass: () => std({ color: '#0A121C', roughness: .05, metalness: .2, transparent: true, opacity: .62 }), chrome: () => std({ color: '#C9D0D8', roughness: .22, metalness: 1 }), iron: () => std({ color: '#2A2D33', roughness: .5, metalness: .85 }), rail: () => std({ color: '#8A8580', roughness: .32, metalness: .95 }), rubber: () => std({ color: '#15161A', roughness: .85 }), white: () => std({ color: '#ECEBE6', roughness: .45 }), yellow: () => std({ color: '#E3B414', roughness: .5 }), red: () => std({ color: '#A32318', roughness: .42 }), brass: () => std({ color: '#C79A4B', roughness: .3, metalness: 1 }), leather: () => std({ color: '#6E4326', roughness: .55 }), leather2: () => std({ color: '#2E3B4E', roughness: .6 }), leather3: () => std({ color: '#8C2F24', roughness: .55 }), lamp: () => { const m = new T.MeshBasicMaterial({ color: '#FFF0C8' }); m.toneMapped = false; return m } };
@@ -59,12 +59,14 @@
       // ฉากหลัง 360 องศา ส่วนพื้นของภาพถูกกางลงเป็นพื้นจริง
       const R = 62, H = o.eye, dg = new T.SphereGeometry(R, 128, 96), p = dg.attributes.position, v = V(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); if (v.y < 0) { const y1 = -H * 1.5, f = v.y < y1 ? -H / v.y : 1 - v.y * v.y / (3 * y1 * y1); v.multiplyScalar(f); p.setXYZ(i, v.x, v.y, v.z) } } dg.scale(-1, 1, 1); const dm = new T.MeshBasicMaterial({ map: pano, side: T.BackSide, color: new T.Color(o.bg, o.bg, o.bg), depthWrite: false }); dm.toneMapped = false; dm.side = T.DoubleSide; const dome = new T.Mesh(dg, dm); dome.rotation.y = o.rot * TAU + Math.PI / 2; dome.position.y = H + o.low; c.eye = H; c.low = o.low; dome.renderOrder = -10; g.add(dome); c.dome = dome;
       if (o.scene) { o.scene.call(this, X); return c }
-      this.floor(X); const back = X.g = new T.Group(); back.position.z = -1.1; g.add(back); this[k](X); X.g = g; for (const s of [0, 1]) c.forts.push(this.fort(X, s, k)); return c;
+      this.floor(X); const back = X.g = new T.Group(), kit0 = X.kit; back.position.z = -3.8; g.add(back);
+      // ของประดับข้างสนามขยับออกตามความยาวลานที่เพิ่มขึ้น
+      X.kit = p => { const K = kit0(p), add = K.add; if (!p) K.add = function (q, m, x = 0, y = 0, z = 0, w) { return add.call(this, q, m, Math.abs(x) > 14.9 && Math.abs(x) < 20.5 && z > -4.4 ? x + Math.sign(x) * 5.2 : x, y, z, w) }; return K }; this[k](X); X.kit = kit0; X.g = g; for (const s of [0, 1]) c.forts.push(this.fort(X, s, k)); c.props = new FV.Props(this.st, X, k); return c;
     }
 
     // ---------- พื้นและลานสู้
     floor({ kit, o }) {
-      const K = kit(), z0 = -6.6, z1 = 11, h = Math.max(.3, -o.low); K.add(box(46, h, z1 - z0, .05), o.floor + (o.ft || ''), 0, -h / 2, (z0 + z1) / 2); K.add(box(46.1, .16, .5, .05), o.trim === 'brown_planks_09' ? 'brown_planks_09' : 'sandstone_blocks_08', 0, -.02, z0 + .1, { s: .7 });
+      const K = kit(), z0 = -9.3, z1 = 13.8, h = Math.max(.3, -o.low); K.add(box(60, h, z1 - z0, .05), o.floor + (o.ft || ''), 0, -h / 2, (z0 + z1) / 2); K.add(box(60.1, .16, .5, .05), o.trim === 'brown_planks_09' ? 'brown_planks_09' : 'sandstone_blocks_08', 0, -.02, z0 + .1, { s: .7 });
       const bw = W2 * 2 + 5.4, bd = D2 + .55; K.add(box(bw, .14, bd, .03), 'sandstone_blocks_08' + (o.board === 'metal_plate' ? '#6b6b70' : '#b9b4a8'), 0, .03, 0, { s: .8 }); K.add(box(bw - .34, .08, bd - .34, .015), o.board + (o.bt || ''), 0, .07, 0, { turn: o.board === 'wood_planks_grey' }); K.done();
     }
 
@@ -111,7 +113,7 @@
       }
       return G;
     }
-    rails({ kit, g }, z, y, half = 23) { const K = kit(); K.add(box(half * 2, .3, 4.6, .1), 'gravel_floor_02#8f8a84', 0, y - .15, z); const r = rng(3); for (let x = -half + .3; x < half; x += .72) K.add(box(.3, .17, 2.9, .03), 'brown_planks_09#5b4a3c', x, y + .05, z, { ry: (r() - .5) * .03, turn: true, ox: r() * 9 }); for (const q of [-.86, .86]) { K.add(box(half * 2, .05, .2, .015), 'rail', 0, y + .16, z + q); K.add(box(half * 2, .12, .045, .01), 'iron', 0, y + .23, z + q); K.add(box(half * 2, .055, .1, .02), 'rail', 0, y + .31, z + q) } K.done() }
+    rails({ kit, g }, z, y, half = 30) { const K = kit(); K.add(box(half * 2, .3, 4.6, .1), 'gravel_floor_02#8f8a84', 0, y - .15, z); const r = rng(3); for (let x = -half + .3; x < half; x += .72) K.add(box(.3, .17, 2.9, .03), 'brown_planks_09#5b4a3c', x, y + .05, z, { ry: (r() - .5) * .03, turn: true, ox: r() * 9 }); for (const q of [-.86, .86]) { K.add(box(half * 2, .05, .2, .015), 'rail', 0, y + .16, z + q); K.add(box(half * 2, .12, .045, .01), 'iron', 0, y + .23, z + q); K.add(box(half * 2, .055, .1, .02), 'rail', 0, y + .31, z + q) } K.done() }
     bench(K, x, z, ry = 0) { const a = (g, m, u, y, w) => { g.translate(u, 0, w); K.add(g, m, x, y, z, { ry, turn: true, s: .7 }) }; for (let i = 0; i < 4; i++) a(box(2, .05, .11, .015), 'brown_planks_09#9a6b43', 0, .5, -.2 + i * .135); for (let i = 0; i < 3; i++) a(box(2, .1, .045, .015), 'brown_planks_09#9a6b43', 0, .66 + i * .14, -.29); for (const q of [-.8, .8]) { a(box(.07, .5, .5, .02), 'iron', q, .25, 0); a(box(.07, 1, .06, .02), 'iron', q, .5, -.33) } }
     // เสาไฟเหล็กหล่อ
     post(K, x, z, col) { K.add(lathe([[.3, 0], [.3, .14], [.2, .22], [.17, .5], [.2, .56], [.09, .74], [.07, 1.6], [.1, 1.64], [.065, 1.7], [.055, 3.7], [.1, 3.76], [.05, 3.82]], 40), col, x, 0, z, { cyl: .15, s: .4 }); for (const q of [-1, 1]) { const c = new T.CatmullRomCurve3([V(0, 3.4, 0), V(q * .3, 3.86, 0), V(q * .66, 3.84, 0), V(q * .72, 3.58, 0)]); K.add(new T.TubeGeometry(c, 24, .028, 10), col, x, 0, z, { s: .3 }); K.add(lathe([[.04, .26], [.1, .2], [.24, .06], [.25, 0], [.2, .02]], 36), col, x + q * .72, 3.36, z, { cyl: .2, s: .3 }); K.add(new T.SphereGeometry(.13, 24, 18), 'lamp', x + q * .72, 3.33, z) } K.add(new T.SphereGeometry(.07, 20, 14), 'brass', x, 3.88, z) }
@@ -178,7 +180,7 @@
       K.add(lathe([[.3, 0], [.3, .14], [.14, .3], [.08, .5], [.07, 2.7], [.12, 2.76]], 40), 'iron', -10.8, 0, -4.7); this.clock(K, -10.8, 3.2, -4.6, .5); K.done(); this.board3(X, 8.5, 4.1, -5.1, 3.6, '5', 'LAST STOP'); const U = kit(); U.add(rod(.03, 1.4, 'y'), 'iron', 7.2, 5.2, -5.1); U.add(rod(.03, 1.4, 'y'), 'iron', 9.8, 5.2, -5.1); U.done(); c.top.push(U.par);
     }
 
-    step(d, t, low) { const c = this.cur; if (!c) return; const cam = this.st.cam.position, k = Math.min(4, Math.max(.75, (cam.y - c.low) / c.eye)); c.dome.scale.setScalar(k); c.dome.position.set(cam.x * .8, c.eye * k + c.low - .03, cam.z * .8); for (const f of c.move) f(d, t); if (c.top) for (const m of c.top) m.visible = low; for (const { f, a, w } of c.flags) { const p = f.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = a[i * 3]; p.setZ(i, Math.sin(t * 4.2 - x * 4.4) * .11 * x / w * (w + .3)); p.setY(i, a[i * 3 + 1] - x * x * .05) } p.needsUpdate = true } this.frame = (this.frame || 0) + 1; if (this.frame % 90 === 0) for (const { f } of c.flags) f.geometry.computeVertexNormals(); if (this.moving) this.r.shadowMap.needsUpdate = true }
+    step(d, t, low) { const c = this.cur; if (!c) return; const cam = this.st.cam.position, k = Math.min(4, Math.max(.75, (cam.y - c.low) / c.eye)); c.dome.scale.setScalar(k); c.dome.position.set(cam.x * .8, c.eye * k + c.low - .03, cam.z * .8); for (const f of c.move) f(d, t); if (c.props) c.props.step(d, t); if (c.top) for (const m of c.top) m.visible = low; for (const { f, a, w } of c.flags) { const p = f.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = a[i * 3]; p.setZ(i, Math.sin(t * 4.2 - x * 4.4) * .11 * x / w * (w + .3)); p.setY(i, a[i * 3 + 1] - x * x * .05) } p.needsUpdate = true } this.frame = (this.frame || 0) + 1; if (this.frame % 90 === 0) for (const { f } of c.flags) f.geometry.computeVertexNormals(); if (this.moving) this.r.shadowMap.needsUpdate = true }
   }
   FV.Arena = Object.assign(Arena, { box, cyl, rod, lathe, panel, rrect, cv, ctex, rng, PLACE });
 })();

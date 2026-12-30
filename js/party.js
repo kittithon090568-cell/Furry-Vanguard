@@ -1,9 +1,9 @@
-// แมตช์ 6 คน: จับคู่ใหม่ทุกรอบ สลับสนาม และคัดคนตกรอบ เครื่องเจ้าของห้องเป็นคนจัดรอบและเล่นแทนบอต
+// แมตช์ 6 คน: สุ่มสนามเดียวใช้ทั้งแมตช์ จับคู่ใหม่ทุกรอบ และคัดคนตกรอบ เครื่องเจ้าของห้องเป็นคนจัดรอบและเล่นแทนบอต
 (function () {
   const FV = window.FV, now = () => performance.now(), mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
-  const quiet = () => { const E = new FV.Engine({}, ['CI', 'TI'], { party: true }); return E };
+  const quiet = place => { const E = new FV.Engine({}, ['CI', 'TI'], { party: true, place }); return E };
   // ให้บอตเตรียมทีมหนึ่งรอบ
-  const botPrep = (d, round) => { const E = quiet(), S = FV.undump(E, { ...d, ai: true }), o = E.sides[1]; E.sides = [S, o]; E.round = round; E.phase = 'prep'; E.prepSide(S, round); return { ...FV.dump(S), ai: true } };
+  const botPrep = (d, round, place) => { const E = quiet(place), S = FV.undump(E, { ...d, ai: true }), o = E.sides[1]; E.sides = [S, o]; E.round = round; E.phase = 'prep'; E.prepSide(S, round); return { ...FV.dump(S), ai: true } };
   FV.botPrep = botPrep;
   FV.BOTS = [['RIVET', 'CI'], ['FINN', 'TI'], ['FERN', 'GR'], ['VEIL', 'EC'], ['BRASS', 'CI'], ['KELP', 'TI'], ['LARCH', 'GR'], ['MUTE', 'EC'], ['FLINT', 'CI'], ['REEF', 'TI'], ['MOSS', 'GR'], ['VICE', 'EC']];
   FV.SEATS = 6;
@@ -42,26 +42,23 @@
     // ---------- งานของเจ้าของห้อง ทำซ้ำได้ ถ้าเจ้าของหลุด คนถัดไปรับช่วงต่อจากข้อมูลเดียวกัน
     async host() {
       if (this.over || this.lockd) return; const age = (now() - this.t0) / 1000, key = this.phase + this.r; if (this.sent === key && age < 20) return; const A = this.alive;
-      if (this.phase === 'new') { this.sent = key; const d = {}; for (const p of this.players) if (p.bot) d[p.id] = { ...FV.dump(FV.newSide(quiet(), p.deck, p.name, true)), ai: true }; return this.send('round', { r: 1, place: this.nextPlace(), next: this.peek(), life: {}, out: {}, d }) }
+      if (this.phase === 'new') { this.sent = key; const d = {}, place = mix(Object.keys(FV.PLACES))[0]; for (const p of this.players) if (p.bot) d[p.id] = { ...FV.dump(FV.newSide(quiet(place), p.deck, p.name, true)), ai: true }; return this.send('round', { r: 1, place, life: {}, out: {}, d }) }
       if (this.phase === 'prep') {
         const wait = A.filter(p => this.real(p) && !this.teams[p.id]); if (wait.length && age < (this.r === 1 ? FV.CFG.prep1 : FV.CFG.prep) + 9) return; this.sent = key; const d = {};
-        for (const p of A) { const t = this.teams[p.id]; if (t) { d[p.id] = { ...t, ai: !this.real(p) }; continue } const old = this.d[p.id] || FV.dump(FV.newSide(quiet(), p.deck, p.name, true)); d[p.id] = { ...botPrep(old, this.r), ai: !this.real(p) } }
+        for (const p of A) { const t = this.teams[p.id]; if (t) { d[p.id] = { ...t, ai: !this.real(p) }; continue } const old = this.d[p.id] || FV.dump(FV.newSide(quiet(this.place), p.deck, p.name, true)); d[p.id] = { ...botPrep(old, this.r, this.place), ai: !this.real(p) } }
         return this.send('go', { r: this.r, fights: this.pair(A), d });
       }
       if (this.phase === 'fight') {
-        const F = this.fights, need = new Set(); for (const f of F) { need.add(f.a); if (!f.ghost) need.add(f.b) } const wait = [...need].filter(id => this.real(this.P(id)) && !this.res[id]); if (wait.length && age < 140) return; if (age < 4) return; this.sent = key; this.lockd = true; const R = {}, sim = {};
-        for (const f of F) { const L = [f.a, ...(f.ghost ? [] : [f.b])], miss = L.filter(id => !this.res[id]); for (const id of L) if (this.res[id]) R[id] = this.res[id]; if (!miss.length) continue; const o = await FV.fight(this.d[f.a], this.d[f.b], f.seed, this.r); [f.a, f.b].forEach((id, i) => { if (miss.includes(id)) { R[id] = { life: FV.CFG.life - o.sides[i].dmg.length, d: o.sides[i] }; sim[id] = o.sides[i] } }) }
+        const F = this.fights, need = new Set(); for (const f of F) { need.add(f.a); if (!f.ghost) need.add(f.b) } const wait = [...need].filter(id => this.real(this.P(id)) && !this.res[id]); if (wait.length && age < 200) return; if (age < 4) return; this.sent = key; this.lockd = true; const R = {}, sim = {};
+        for (const f of F) { const L = [f.a, ...(f.ghost ? [] : [f.b])], miss = L.filter(id => !this.res[id]); for (const id of L) if (this.res[id]) R[id] = this.res[id]; if (!miss.length) continue; const o = await FV.fight(this.d[f.a], this.d[f.b], f.seed, this.r, 0, this.place); [f.a, f.b].forEach((id, i) => { if (miss.includes(id)) { R[id] = { life: FV.CFG.life - o.sides[i].dmg.length, d: o.sides[i] }; sim[id] = o.sides[i] } }) }
         this.lockd = false; if (this.over) return; const life = {}, out = {}, d = {}; for (const id in R) { life[id] = Math.max(0, R[id].life); if (sim[id] || !this.real(this.P(+id))) d[id] = R[id].d } const dead = A.filter(p => life[p.id] <= 0), left = A.length - dead.length; dead.forEach((p, i) => { out[p.id] = left + 1 + i }); for (const p of this.players) if (life[p.id] === undefined) life[p.id] = p.life;
-        if (left <= 1) { const w = A.find(p => life[p.id] > 0); if (w) out[w.id] = 1; return this.send('end', { life, out }) } return this.send('round', { r: this.r + 1, place: this.nextPlace(), next: this.peek(), life, out, d });
+        if (left <= 1) { const w = A.find(p => life[p.id] > 0); if (w) out[w.id] = 1; return this.send('end', { life, out }) } return this.send('round', { r: this.r + 1, place: this.place, life, out, d });
       }
     }
     // จับคู่ไม่ให้เจอคนเดิมติดกัน เหลือเศษสู้กับเงาของทีมอื่น
     pair(A) {
       let best = null; for (let i = 0; i < 12; i++) { const L = mix(A.map(p => p.id)), f = []; let bad = 0; while (L.length > 1) { const a = L.pop(), b = L.pop(); if (this.last[a] === b || this.last[b] === a) bad++; f.push({ a, b }) } if (L.length) { const o = mix(A.filter(p => p.id !== L[0]))[0]; f.push({ a: L[0], b: o.id, ghost: 1 }) } if (!best || bad < best.bad) best = { f, bad }; if (!bad) break } return best.f.map(f => ({ ...f, seed: Math.floor(Math.random() * 1e9) }));
     }
-    peek() { const p = this.bag[this.bag.length - 1]; if (!p) this.fill(); return this.bag[this.bag.length - 1] }
-    nextPlace() { if (!this.bag.length) this.fill(); return this.now = this.bag.pop() }
-    fill() { { this.bag = mix(Object.keys(FV.PLACES)); if (this.bag[this.bag.length - 1] === (this.now || this.place)) this.bag.reverse() } }
   }
   FV.Party = Party;
 })();

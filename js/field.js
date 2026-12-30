@@ -31,43 +31,32 @@
 
   FV.Field = {
     // ---------- ข้อมูลช่อง
-    layout() { return LAYOUT[this.map] || LAYOUT.station },
-    terrOf(c, l) { const k = this.layout()[l][c]; return k === 'H' || k === 'W' || k === 'E' ? k : '' },
-    // เมืองครึ่งสนามของฝั่งนั้นตอนเริ่มแมตช์ พังแล้วพังเลย
-    city() { const r = []; this.layout().forEach((s, l) => [...s].forEach((k, c) => { const n = { B: 'house', C: 'car', o: 'oil' }[k]; if (n) r.push(this.newBlock(n, c, l, true)) })); return r },
-    newBlock(k, c, l, city, up) { const q = KIND[k], hp = Math.round(q.hp * (city ? 1 : 1 + .06 * Math.max(0, (this.round || 1) - 1)) * (up || 1) / 100) * 100; return { id: bid++, k, c, l, w: q.w, h: q.h, hp, max: hp, city: !!city, r: this.round || 0, a: [0, 0, 0] } },
-    blockAt(S, c, l) { return S.blocks.find(b => b.hp > 0 && c >= b.c && c < b.c + b.w && l >= b.l && l < b.l + b.h) || null },
+    // ของทั้งหมดที่ติดมากับแมปของครึ่งสนามนี้ รวมพื้นพิเศษ พังแล้วพังเลยจนจบสเตจ
+    city() { return this.pieces().map(([k, c, l, w, h]) => this.newBlock(k, c, l, true, 1, w ? [w, h] : null)) },
+    newBlock(k, c, l, city, up, s) { const q = KIND[k], [w, h] = s || [q.w, q.h], hp = Math.round(q.hp * (city ? 1 : 1 + .06 * Math.max(0, (this.round || 1) - 1)) * (up || 1) / 100) * 100; return { id: bid++, k, c, l, w, h, s, hp, max: hp, city: !!city, r: this.round || 0, a: [0, 0, 0] } },
+    blockAt(S, c, l) { return S.blocks.find(b => b.hp > 0 && !KIND[b.k].land && c >= b.c && c < b.c + b.w && l >= b.l && l < b.l + b.h) || null },
     built(S) { return S.blocks.filter(b => !b.city) },
     // วางยูนิตบนช่องนี้ได้ไหม คืนเหตุผลถ้าไม่ได้
-    slotWhy(S, u, i) { const c = i % COLS, l = Math.floor(i / COLS); if (this.blockAt(S, c, l)) return 'ช่องนี้มีสิ่งกีดขวาง'; if (this.terrOf(c, l) === 'H' && u.role !== 'R' && u.role !== 'S') return 'ที่สูงวางได้เฉพาะแครี่กับซัพพอร์ต'; return null },
+    slotWhy(S, u, i) { const c = i % COLS, l = Math.floor(i / COLS); if (this.blockAt(S, c, l)) return 'ช่องนี้มีสิ่งกีดขวาง'; if (this.terrOf(S, c, l) === 'H' && u.role !== 'R' && u.role !== 'S') return 'ที่สูงวางได้เฉพาะแครี่กับซัพพอร์ต'; return null },
 
     // ---------- วางของในช่วงเตรียมทีม
     buildWhy(S, k, c, l, self) {
       if (this.phase !== 'prep') return 'วางของได้เฉพาะก่อนเริ่มสู้'; if (c < 0 || c >= COLS || l < 0 || l >= LANES) return 'อยู่นอกสนามฝั่งเรา'; if (!self && !S.offer.includes(k)) return 'ชิ้นนี้ใช้ไปแล้ว รอบหน้ามีของชุดใหม่'; if (!self && S.bp < KIND[k].cost) return 'แต้มก่อสร้างไม่พอ'; if (!self && this.built(S).length >= BUILD.max) return `วางได้ไม่เกิน ${BUILD.max} ชิ้น`;
-      const q = KIND[k]; for (let j = l; j < l + q.h; j++) for (let i = c; i < c + q.w; i++) { if (i >= COLS || j >= LANES) return 'ของชิ้นนี้ยาว 2 ช่อง ที่ไม่พอ'; const o = this.blockAt(S, i, j); if (o && o !== self) return 'ช่องนี้มีสิ่งกีดขวางแล้ว'; const t = this.terrOf(i, j); if (t === 'H') return 'วางของบนที่สูงไม่ได้'; if (t === 'E') return 'วางบนรางไฟฟ้าหรือท่อไอน้ำไม่ได้'; if (S.field[j * COLS + i]) return 'มียูนิตยืนอยู่' } return null;
+      const q = KIND[k]; for (let j = l; j < l + q.h; j++) for (let i = c; i < c + q.w; i++) { if (i >= COLS || j >= LANES) return 'ของชิ้นนี้ยาว 2 ช่อง ที่ไม่พอ'; const o = this.blockAt(S, i, j); if (o && o !== self) return 'ช่องนี้มีสิ่งกีดขวางแล้ว'; const t = this.terrOf(S, i, j); if (t === 'H') return 'วางของบนที่สูงไม่ได้'; if (t === 'E') return 'วางบนรางไฟฟ้าหรือท่อไอน้ำไม่ได้'; if (S.field[j * COLS + i]) return 'มียูนิตยืนอยู่' } return null;
     },
     build(S, k, c, l) { const e = this.buildWhy(S, k, c, l); if (e) return e; S.bp -= KIND[k].cost; S.offer[S.offer.indexOf(k)] = null; const b = this.newBlock(k, c, l, false, this.has(S, 'builder') ? 1.4 : 1); S.blocks.push(b); this.ev('build', { S, b }); return null },
-    // ย้ายได้ทุกชิ้นฝั่งเรา รวมของที่ติดมากับแมป ชนกับชิ้นขนาดเท่ากันจะสลับที่กัน
-    moveWhy(S, b, c, l) {
-      if (this.phase !== 'prep') return 'ย้ายของได้เฉพาะก่อนเริ่มสู้'; if (b.hp <= 0) return 'พังไปแล้ว ย้ายไม่ได้'; if (c < 0 || c + b.w > COLS || l < 0 || l + b.h > LANES) return 'อยู่นอกสนามฝั่งเรา'; const sw = this.swapOf(S, b, c, l);
-      for (let j = l; j < l + b.h; j++) for (let i = c; i < c + b.w; i++) { const o = this.blockAt(S, i, j), t = this.terrOf(i, j); if (o && o !== b && o !== sw) return 'ช่องนี้มีสิ่งกีดขวางแล้ว'; if (t === 'H') return 'วางของบนที่สูงไม่ได้'; if (t === 'E') return 'วางบนรางไฟฟ้าหรือท่อไอน้ำไม่ได้'; if (S.field[j * COLS + i]) return 'มียูนิตยืนอยู่' } return null;
-    },
-    // หันได้ 4 ทิศ เก็บเป็นองศารอบแกนตั้ง b.a[1] ของยาว 2 ช่องหันข้างแล้วช่องที่กินสลับด้าน
-    foot(b) { const q = KIND[b.k]; return b.a[1] / 90 % 2 ? [q.h, q.w] : [q.w, q.h] },
-    turnBlock(S, b, deg) {
-      if (this.phase !== 'prep') return 'หมุนของได้เฉพาะก่อนเริ่มสู้'; if (b.hp <= 0) return 'พังไปแล้ว หมุนไม่ได้'; deg = ((Math.round(deg / 90) * 90 + 180) % 360 + 360) % 360 - 180; if (deg === -180) deg = 180; if (b.a[1] === deg) return null; const o = { a: b.a, w: b.w, h: b.h }; b.a = [0, deg, 0]; const [w, h] = this.foot(b);
-      if (w !== o.w || h !== o.h) { b.w = w; b.h = h; const L = [], cx = b.c + o.w / 2, cz = b.l + o.h / 2; for (let l = b.l - h + 1; l < b.l + o.h; l++) for (let c = b.c - w + 1; c < b.c + o.w; c++) L.push([Math.abs(c + w / 2 - cx) + Math.abs(l + h / 2 - cz), c, l]); L.sort((p, q) => p[0] - q[0] || p[2] - q[2] || p[1] - q[1]); const f = L.find(q => !this.swapOf(S, b, q[1], q[2]) && !this.moveWhy(S, b, q[1], q[2])); if (!f) { Object.assign(b, o); return 'ที่รอบข้างแคบไป หมุนไม่ได้' } b.c = f[1]; b.l = f[2] }
-      this.ev('build', { S, b, moved: true }); return null;
-    },
-    swapOf(S, b, c, l) { const o = this.blockAt(S, c, l); return o && o !== b && o.c === c && o.l === l && o.w === b.w && o.h === b.h ? o : null },
-    moveBlock(S, b, c, l) { const e = this.moveWhy(S, b, c, l); if (e) return e; const o = this.swapOf(S, b, c, l); if (o) { o.c = b.c; o.l = b.l } b.c = c; b.l = l; this.ev('build', { S, b, o, moved: true }); return null },
     scrap(S, b) { if (b.city || this.phase !== 'prep') return 0; const p = Math.floor(KIND[b.k].cost * b.hp / b.max); S.blocks = S.blocks.filter(x => x !== b); S.bp = Math.min(BUILD.cap, S.bp + p); this.ev('scrap', { S, b, p }); return p },
     fix(S, b) { if (this.phase !== 'prep') return 'ซ่อมได้เฉพาะก่อนเริ่มสู้'; if (b.hp <= 0) return 'พังไปแล้ว ซ่อมไม่ได้'; if (b.hp >= b.max) return 'ยังไม่เสียหาย'; if (S.bp < BUILD.fix) return 'แต้มก่อสร้างไม่พอ'; S.bp -= BUILD.fix; b.hp = b.city ? Math.min(b.max, b.hp + Math.round(b.max / 2)) : b.max; this.ev('fix', { S, b }); return null },
 
     // ---------- ตารางตอนสู้ 20 × 10
     makeGrid() {
       this.grid = Array(LEN * LANES).fill(null); this.terr = Array(LEN * LANES).fill(''); this.traps = Array(LEN * LANES).fill(null); this.gear = []; this.bq = []; this.mapv = 1; this.booms = []; this.pulse = 0; this.zapT = 0;
-      for (const S of this.sides) { const g = c => S.dir > 0 ? c : LEN - 1 - c; for (let l = 0; l < LANES; l++) for (let c = 0; c < COLS; c++) this.terr[l * LEN + g(c)] = this.terrOf(c, l); for (const b of S.blocks) { b.S = S; b.t = b.z = 0; if (b.hp <= 0) continue; if (KIND[b.k].act) this.gear.push(b); const G = KIND[b.k].walk ? this.traps : this.grid; for (let i = 0; i < b.w; i++) for (let j = 0; j < b.h; j++) G[(b.l + j) * LEN + g(b.c + i)] = b; b.x0 = S.dir > 0 ? b.c : LEN - b.c - b.w; b.z0 = b.l - .5; b.x = b.x0 + b.w / 2; b.z = b.z0 + b.h / 2 } }
+      this.gridOf(this.sides, true);
+    },
+    // ทาพื้น สิ่งกีดขวาง และกับดักลงตาราง ใช้ทั้งตอนสู้จริงและตอนคาดเส้นทาง
+    gridOf(sides, live) {
+      const n = LEN * LANES; this.grid = Array(n).fill(null); this.terr = Array(n).fill(''); this.traps = Array(n).fill(null);
+      for (const S of sides) for (const b of S.blocks) { if (live) { b.S = S; b.t = b.z = 0 } else b.S = S; const x0 = S.dir > 0 ? b.c : LEN - b.c - b.w; b.x0 = x0; b.z0 = b.l - .5; b.x = x0 + b.w / 2; b.z = b.z0 + b.h / 2; if (b.hp <= 0) continue; const q = KIND[b.k], G = q.land ? this.terr : q.walk ? this.traps : this.grid; if (live && q.act) this.gear.push(b); for (let i = 0; i < b.w; i++) for (let j = 0; j < b.h; j++) G[(b.l + j) * LEN + x0 + i] = q.land || b }
     },
     gi(x, z) { return Math.max(0, Math.min(LANES - 1, Math.round(z))) * LEN + Math.max(0, Math.min(LEN - 1, Math.floor(x))) },
     at(x, z) { return this.terr[this.gi(x, z)] },
@@ -88,7 +77,7 @@
     dps(u) { const R = this.rl(u); return Math.max(300, this.power(u) * R.atk / R.int) },
     // หาทางเดินที่ใช้เวลาน้อยที่สุด ชั่งใจเองว่าจะอ้อมหรือพังทะลุ
     route(u, goal) {
-      const n = LEN * LANES, D = new Float64Array(n).fill(1e9), P = new Int16Array(n).fill(-1), done = new Uint8Array(n), src = this.gi(u.x, u.z), heap = [[0, src]], dps = this.dps(u), sp = this.rl(u).sp * this.SPD, hot = this.pulse > 0;
+      const n = LEN * LANES, D = new Float64Array(n).fill(1e9), P = new Int16Array(n).fill(-1), done = new Uint8Array(n), src = this.gi(u.x, u.z), heap = [[0, src]], dps = u.dps || this.dps(u), sp = this.rl(u).sp * this.SPD, hot = this.pulse > 0;
       const push = q => { let i = heap.push(q) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break;[heap[p], heap[i]] = [heap[i], heap[p]]; i = p } }, pop = () => { const t = heap[0], e = heap.pop(); if (heap.length) { heap[0] = e; let i = 0; for (; ;) { let c = i * 2 + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= heap[i][0]) break;[heap[c], heap[i]] = [heap[i], heap[c]]; i = c } } return t };
       D[src] = 0; while (heap.length) {
         const [d, i] = pop(); if (done[i]) continue; done[i] = 1; if (i === goal) break; const x = i % LEN, z = (i - x) / LEN;

@@ -121,7 +121,7 @@
     get VIEWS() { return { battle: { p: V(0, 27.6, 21.6), l: V(0, 0, -.3), f: 32.5 }, prep: { p: V(-5.2, 32.4, 19.2), l: V(-5.2, 0, 2.9), f: 32 } } }
     get props() { return this.arena.cur && this.arena.cur.props }
     // สิ่งกีดขวางบนฉากให้ตรงกับกติกา ฝั่งที่ยังไม่รู้คู่ต่อสู้ใช้เมืองสภาพเดิม
-    syncBlocks() { const p = this.props, E = this.E; if (!p || !E || !E.sides) return; const L = E.sides.map(S => ({ side: this.vs(S), blocks: S.blocks })); if (L.length < 2) { if (this.fk !== p) { this.fk = p; this.fake = E.city() } L.push({ side: 1 - L[0].side, blocks: this.fake }) } p.sync(L) }
+    syncBlocks() { const p = this.props, E = this.E; if (!p || !E || !E.sides) return; const L = E.sides.map(S => ({ side: this.vs(S), blocks: S.blocks })); const id = E.mapId(); if (this.mk !== id) { this.mk = id; this.fk = null; p.clean() } if (L.length < 2) { if (this.fk !== p) { this.fk = p; this.fake = E.city() } L.push({ side: 1 - L[0].side, blocks: this.fake }) } p.sync(L) }
     // ---------- ซูมและเลื่อนมุมมองด้วยมือ
     zoomAt(k, x = .5, y = .5) { this.zt = Math.max(.86, Math.min(4, this.zt * k)); this.zp = [x, y] }
     panBy(dx, dy) { const a = this.at(.5, .5), b = this.at(.5 - dx, .5 - dy); if (a && b) { this.pan.x += b.x - a.x; this.pan.z += b.z - a.z; this.clampPan() } }

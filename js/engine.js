@@ -40,7 +40,7 @@
 
   class Side {
     constructor(E, team, name, ai) {
-      Object.assign(this, { E, team, name, ai, field: Array(LANES * COLS).fill(null), live: [], bench: Array(CFG.benchSize).fill(null), hand: [], drop: [], soul: [], dmg: [], gold: CFG.startGold, xp: 0, lv: CFG.lv0, shop: [], lock: false, count: 0, mate: null, sown: 0, fallen: [], blocks: E.city(), bp: FV.BUILD.start, perks: [], offer: [], pick: null, prize: 0, frees: 0, boss: null, plan: null, hold: false, call: null, vgOut: false, loot: { coin: 0, box: 0 }, stats: { hit: 0, guard: 0, retire: 0 } });
+      Object.assign(this, { E, team, name, ai, field: Array(LANES * COLS).fill(null), live: [], bench: Array(CFG.benchSize).fill(null), hand: [], drop: [], soul: [], dmg: [], gold: CFG.startGold, xp: 0, lv: CFG.lv0, shop: [], lock: false, count: 0, mate: null, sown: 0, fallen: [], blocks: E.city(), bp: FV.BUILD.start, perks: [], offer: [], pick: null, prize: 0, frees: 0, ms: 1, way: null, boss: null, plan: null, hold: false, call: null, vgOut: false, loot: { coin: 0, box: 0 }, stats: { hit: 0, guard: 0, retire: 0 } });
       this.deck = shuffle(Array.from({ length: 50 }, (_, i) => FV.id(team, i + 1)));
       this.line = FV.RIDE[team].map(n => FV.id(team, n));
       this.vg = E.unit(this, this.line[0], 1); this.vg.vg = true;
@@ -133,7 +133,7 @@
     prepSide(S, round) {
       S.live = []; S.fallen = []; S.sown = 0; S.vgOut = S.hold = false; if (round > 1) S.bp = Math.min(FV.BUILD.cap, S.bp + FV.BUILD.per);
       for (const u of S.all().concat(S.mate || [])) { Object.assign(u, { gone: false, lock: 0, trip: null, r: {}, hurt: 0, tgt: null, on: null, next: 0, cd: 0, role: u.c.role, hi: false, wall: null }); u.buffs = u.buffs.filter(b => b.keep) }
-      S.rideUsed = false; S.freeRivet = false; S.fernUp = false; S.count = 0;
+      S.rideUsed = false; S.freeRivet = false; S.fernUp = false; S.count = 0; if (!this.o.plain && S.ms !== this.stageNo()) this.newMap(S);
       if (round > 1) {
         let extra = Math.min(3, Math.floor(S.gold / (this.o.wait || 10))); if (S.active) for (const u of S.rears) if (u.id === 'TI-03' || (u.id === 'EC-01' && S.didLock)) extra += u.star;
         for (const u of S.rears) if (u.c.num === 8) extra++;
@@ -223,7 +223,7 @@
       }
       for (const S of this.sides) for (const u of S.live.slice()) this.arrive(S, u, true);
       // ตัดสินใจครั้งเดียวตอนเริ่ม: ฝั่งที่แนวรับแน่นกว่าชัดเจนตั้งรับ อีกฝั่งบุก ไม่มีทางยืนรอกันทั้งคู่
-      const [ga, gb] = this.sides.map(S => this.guardLine(S)); if (Math.abs(ga - gb) > 3.5) this.sides[ga > gb ? 0 : 1].hold = true;
+      const [ga, gb] = this.sides.map(S => this.guardLine(S)); if (Math.abs(ga - gb) > 3.5) { const S = this.sides[ga > gb ? 0 : 1]; S.hold = !S.way }
       this.ev('battle');
       // บทพูดกลางแมตช์ของเนื้อเรื่อง ครั้งเดียว
       if (this.o.mid && !this.told && (this.round >= 5 || this.sides.some(s => s.dmg.length >= 3))) { this.told = true; this.busy = true; this.current = this.H.stage('mid', {}).then(() => { this.busy = false }) }
@@ -236,7 +236,7 @@
       const u = S.mate; if (!u || u.lead || this.over) return; u.lead = true; u.star = this.o.mateStar || 1; await this.H.stage('mate', { S, u, why }); if (this.phase !== 'battle') return;
       this.mateIn(S); this.ev('deploy', { S, u }); this.buff(u, 5000);
     }
-    enter(S, u, x, z) { Object.assign(u, { x, z, hi: false, jx: undefined, jt: 0, ghost: 0, turn: 0, wall: null, wallT: 0, post: null, path: null, back: 0, dry: 0, hurt: 0, tgt: null, on: null, think: 0, look: 1, next: 0, full: 0, ld: null, mp: Math.min((ROLE[u.role].mp || 0) - 1, ROLE[u.role].mp0 + (S.tr ? MANA.start[S.tr.S] : 0) + (this.has(S, 'battery') ? 20 : 0)), sh: 0, shT: 0, bait: null, baitT: 0, n: this.seq++, r: {}, cd: .3 + this.R() * .4, trip: null, lock: 0, boostT: 1.2, gone: false, last: this.clock, stick: 0, rush: u.c.num === 23, hits: 0, kills: 0, met: false, stun: 0, snag: 0, lit: 0, lured: null, hush: 0, dash: null }); S.live.push(u) }
+    enter(S, u, x, z) { Object.assign(u, { x, z, hi: false, jx: undefined, jt: 0, ghost: 0, turn: 0, wall: null, wallT: 0, post: null, path: null, back: 0, dry: 0, hurt: 0, tgt: null, on: null, think: 0, look: 1, next: 0, full: 0, ld: null, mp: Math.min((ROLE[u.role].mp || 0) - 1, ROLE[u.role].mp0 + (S.tr ? MANA.start[S.tr.S] : 0) + (this.has(S, 'battery') ? 20 : 0)), sh: 0, shT: 0, bait: null, baitT: 0, n: this.seq++, r: {}, cd: .3 + this.R() * .4, trip: null, lock: 0, boostT: 1.2, gone: false, last: this.clock, stick: 0, rush: u.c.num === 23, hits: 0, kills: 0, met: false, stun: 0, via: false, hitAt: 0, snag: 0, lit: 0, lured: null, hush: 0, dash: null }); S.live.push(u) }
     // สกิลตอนลงสนามในช่วงสู้
     arrive(S, u, start) {
       const n = u.c.num;
@@ -359,6 +359,7 @@
       if (Math.abs(u.x - u.jx) + Math.abs(u.z - u.jz) > .22 || u.jx === undefined) { u.jx = u.x; u.jz = u.z; u.jt = 0 } else if ((u.jt += d) > .55) { u.jt = 0; u.ghost = this.clock + .9; u.turn = (u.turn || 0) + 1; u.path = null; if (u.turn % 3 === 0) u.think = 0 }
       let w = null;
       if (u.role === 'S') { const e = this.threat(u, 1.9); if (e) return this.flee(u, e, m); const o = this.lead(u); if (o && !(t && o.on && this.clock - u.last > 2)) { const x = Math.max(.3, Math.min(LEN - .3, o.x - dir * 1.4)); if (this.dist(u, { x, z: o.z }) > .4) w = this.go(u, x, o.z, m * 1.15); if (w) { u.wall = w; u.wallT = 0 } return } }
+      if (S.way && !u.via && !u.rad && !u.vg) { if (this.viaDone(u, t)) u.via = true; else { const q = this.viaPt(u); w = this.go(u, q.x, q.z, m * (R.rg ? .82 : 1)); if (w) { u.wall = w; u.wallT = 0; this.ev('smash', { u, b: w }) } return } }
       if (t) {
         const s = this.gap(u, t) >= 0 ? 1 : -1; u.look = s;
         // แครี่ไม่เดินล้ำหน้าตัวชนของทีม
@@ -585,7 +586,7 @@
         // เลเวลก่อนเมื่อมีตัวรอลง ใกล้แพ้ทุ่มหมด ทีมเต็มแล้วเก็บทองไว้กินดอก
         if (n > S.cap && S.gold >= 4 && this.buyXp(S)) continue; const keep = need() || low ? 0 : this.round > 4 ? 10 : 4; if (S.gold >= keep + 2 + (low ? 1 : 2)) { this.reroll(S); continue } break;
       }
-      this.arrange(S); this.aiBuild(S);
+      this.arrange(S); this.aiShape(S); this.aiBuild(S);
       for (const u of S.rears) { const p = this.placeSkill(S, u); if (p && (p.cost !== 'CB1' || S.cb > 2)) p.run() }
       const spare = S.bench.filter(u => u && this.copies(S, u.id, u.star).length < 2 && !S.goal.includes(u.c.num) && u.c.g < S.vg.c.g).sort((a, b) => a.c.g - b.c.g); if (S.bench.filter(Boolean).length > 4) for (const u of spare.slice(0, 2)) this.sell(S, u);
     }
@@ -596,7 +597,7 @@
       while (use.length < S.cap && use.length < can.length) { const n = r => new Set(use.filter(u => u.role === r).map(u => u.id)).size, v = u => { const k = n(u.role), dup = use.some(o => o.id === u.id); return w(u) + (dup ? -2500 : k === 0 ? 3000 : k === 1 || k === 3 ? 1500 : 0) }; use.push(can.filter(u => !use.includes(u)).sort((a, b) => v(b) - v(a))[0]) } for (const u of use) names.add(u.id);
       for (const u of can.filter(u => !use.includes(u))) { if (names.size + 1 >= FV.TEAM[S.team].need) break; if (!names.has(u.id)) { use[use.length - 1] = u; names.add(u.id) } }
       // แทงก์กับนักสู้ยืนเรียงหน้าใกล้กัน แครี่ขึ้นที่สูงก่อนถ้าอยู่ใกล้แนว ซัพพอร์ตอยู่หลังแนว
-      const mid = S.mid === undefined ? S.mid = 2 + rnd(6) : S.mid, open = (u, c, l) => c >= 0 && c < COLS && l >= 0 && l < LANES && !S.field[l * COLS + c] && !this.slotWhy(S, u, l * COLS + c), put = (u, c, l) => { let b = null, bs = 1e9; for (let i = 0; i < LANES * COLS; i++) { const x = i % COLS, z = Math.floor(i / COLS); if (!open(u, x, z)) continue; const t = this.terrOf(x, z); let v = Math.abs(x - c) * 1.1 + Math.abs(z - l); if (t === 'H') v -= Math.abs(z - mid) < 5 ? 3 : 0; if (t === 'E') v += 4; if (t === 'W') v += 1.5; if (v < bs) { bs = v; b = i } } if (b !== null) S.field[b] = u };
+      const mid = S.mid === undefined ? S.mid = 2 + rnd(6) : S.mid, open = (u, c, l) => c >= 0 && c < COLS && l >= 0 && l < LANES && !S.field[l * COLS + c] && !this.slotWhy(S, u, l * COLS + c), put = (u, c, l) => { let b = null, bs = 1e9; for (let i = 0; i < LANES * COLS; i++) { const x = i % COLS, z = Math.floor(i / COLS); if (!open(u, x, z)) continue; const t = this.terrOf(S, x, z); let v = Math.abs(x - c) * 1.1 + Math.abs(z - l); if (t === 'H') v -= Math.abs(z - mid) < 5 ? 3 : 0; if (t === 'E') v += 4; if (t === 'W') v += 1.5; if (v < bs) { bs = v; b = i } } if (b !== null) S.field[b] = u };
       const main = use.filter(u => u.role === 'T' || u.role === 'F').sort((a, b) => (a.role === 'T' ? 0 : 1) - (b.role === 'T' ? 0 : 1)), back = use.filter(u => !main.includes(u)), O = [0, 1, -1, 2, -2, 3, -3, 4]; main.forEach((u, i) => put(u, u.role === 'T' ? 6 : 5, Math.max(0, Math.min(9, mid + O[i % 8])))); back.forEach((u, i) => put(u, u.role === 'S' ? 4 : 3, Math.max(0, Math.min(9, mid + O[i % 8]))));
       for (const u of use) u.placed = true; let b = 0; for (const u of pool) if (!use.includes(u)) { if (b < CFG.benchSize) S.bench[b++] = u }
     }
@@ -626,11 +627,11 @@
 
   // ---------- เก็บและคืนสภาพทีม ใช้ส่งข้ามเครื่องและเก็บทีมบอต
   const du = u => u && { id: u.id, star: u.star, placed: u.placed, asked: !!u.asked, b: u.buffs.filter(b => b.keepOnce).map(b => b.v) };
-  const KEEP = ['hand', 'deck', 'drop', 'soul', 'shop', 'perks', 'offer'], NUM = ['prize', 'fernUp', 'freeRivet', 'gold', 'xp', 'lv', 'lock', 'didLock', 'income', 'ai', 'name', 'team', 'bp', 'plan', 'goal', 'mid'];
-  FV.dump = S => { const o = { vg: du(S.vg), field: S.field.map(du), bench: S.bench.map(du), dmg: S.dmg.map(d => [d.id, d.up ? 1 : 0]), stats: { ...S.stats }, blocks: S.blocks.map(b => [b.k, b.c, b.l, b.hp, b.max, b.city ? 1 : 0, b.r, b.a]) }; for (const k of KEEP) o[k] = S[k].slice(); for (const k of NUM) o[k] = S[k]; return o };
+  const KEEP = ['hand', 'deck', 'drop', 'soul', 'shop', 'perks', 'offer'], NUM = ['prize', 'fernUp', 'freeRivet', 'gold', 'xp', 'lv', 'lock', 'didLock', 'income', 'ai', 'name', 'team', 'bp', 'plan', 'goal', 'mid', 'ms', 'way'];
+  FV.dump = S => { const o = { vg: du(S.vg), field: S.field.map(du), bench: S.bench.map(du), dmg: S.dmg.map(d => [d.id, d.up ? 1 : 0]), stats: { ...S.stats }, blocks: S.blocks.map(b => [b.k, b.c, b.l, b.hp, b.max, b.city ? 1 : 0, b.r, b.a, b.s || 0]) }; for (const k of KEEP) o[k] = S[k].slice(); for (const k of NUM) o[k] = S[k]; return o };
   FV.undump = (E, o) => {
     const S = new Side(E, o.team, o.name, !!o.ai), mk = d => { if (!d) return null; const u = E.unit(S, d.id, d.star); u.placed = d.placed; u.asked = d.asked; u.buffs = d.b.map(v => ({ v, crit: 0, until: 0, keepOnce: true })); return u };
-    for (const k of KEEP) S[k] = o[k].slice(); for (const k of NUM) S[k] = o[k]; S.dmg = o.dmg.map(([id, up]) => ({ id, up: !!up })); S.field = o.field.map(mk); S.bench = o.bench.map(mk); S.vg = mk(o.vg); S.vg.vg = true; S.stats = { ...o.stats }; if (o.blocks) S.blocks = o.blocks.map(([k, c, l, hp, max, city, r, a]) => { const b = Object.assign(E.newBlock(k, c, l, !!city), { hp, max, r, gone: hp <= 0 }); if (a) { b.a = a.slice(); [b.w, b.h] = E.foot(b) } return b }); return S;
+    for (const k of KEEP) S[k] = o[k].slice(); for (const k of NUM) S[k] = o[k]; S.dmg = o.dmg.map(([id, up]) => ({ id, up: !!up })); S.field = o.field.map(mk); S.bench = o.bench.map(mk); S.vg = mk(o.vg); S.vg.vg = true; S.stats = { ...o.stats }; if (o.blocks) S.blocks = o.blocks.map(([k, c, l, hp, max, city, r, a, s]) => { const b = Object.assign(E.newBlock(k, c, l, !!city, 1, s || null), { hp, max, r, gone: hp <= 0 }); if (a) { b.a = a.slice(); [b.w, b.h] = E.foot(b) } return b }); return S;
   };
   // ฝั่งของบอส: ตัวเดียวบนสนาม ไม่มีป้อมให้บุก แรงขึ้นตามรอบ
   FV.bossSide = (E, k, round) => { const q = FV.BOSS[k], S = new Side(E, 'CI', q.en, false), u = E.unit(S, 'BOSS-' + k, 1); u.vg = true; u.c = { ...u.c, hpk: q.hp, atkk: q.atk }; u.pow = FV.bossPow(round); S.vg = u; S.boss = k; S.bp = 0; E.boss = S; return S };

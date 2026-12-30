@@ -20,6 +20,7 @@
       ['กด RIDE ขึ้นเกรด 1', 'ยูนิตลงสนามได้เมื่อเกรดไม่เกินแวนการ์ด ไรด์ได้รอบละครั้ง', RIDE, TOP, ['ride'], S => S.rideUsed],
       ['ลากยูนิตจากที่นั่งสำรองลงสนามให้ครบ 3 ตัว', 'แทงก์ไว้หน้า แครี่กับซัพพอร์ตไว้หลัง ช่องที่เหมาะจะสว่างขึ้น', BENCH, TOP, ['place'], S => S.rears.length >= 3],
       ['กด BUILD แล้ววางของขวางทาง 1 ชิ้น', 'ศัตรูต้องเดินอ้อมหรือพังก่อน ถึงจะไปถึงแวนการ์ดเรา', [1476, 830, 262, 68], TOP, ['build', 'place'], S => S.blocks.some(b => !b.city)],
+      ['ลากรถหรืออาคารบนสนามไปขวางเส้นแดง', 'เส้นแดงคือทางที่ศัตรูจะเดินมา ทุกชิ้นฝั่งเราย้ายได้ไม่จำกัด', M => M.tutBox(0), TOP, ['build', 'place'], (S, t) => t.M.moved > t.mv0],
       ['พร้อมแล้วกด READY', 'ยูนิตสู้เอง หลอดฟ้าคือมานา เต็มแล้วปล่อยสกิลเอง', GO, TOP, ['ready', 'place'], () => false],
     ],
     2: [
@@ -28,6 +29,7 @@
       ['ซื้อช่างหมุดอีก 2 ใบ และต้นเสียง 1 ใบ', 'ครบ 3 ใบแล้วตัวที่อยู่บนสนามจะอัปดาวให้ทันที', SHOP, TOP, ['buy'], S => star(S, 'CI-12', 2) && own(S) >= 4, ['CI-12', 'CI-15']],
       ['กด RIDE ขึ้นเกรด 2', 'แวนการ์ดเกรดสูงบุกป้อมแรงขึ้น', RIDE, TOP, ['ride'], S => S.rideUsed],
       ['วางตัวที่เหลือลงสนาม', 'บทบาทเดียวกันครบ 2 ตัวได้โบนัส ดูที่ไอคอนด้านซ้าย', BENCH, TOP, ['place'], S => S.rears.length >= 4],
+      ['ลากธงไปทางที่อยากให้ทีมบุก', 'เส้นฟ้าคือทางบุกของเรา ทีมเดินผ่านธงก่อน แตะธงเพื่อยกเลิก', M => M.tutBox(1), TOP, ['flag', 'build', 'place'], S => !!S.way],
       ['กด READY', 'รอบนี้ Mira แรงกว่า ดูว่าป้อมกันยังไง', GO, TOP, ['ready', 'place'], () => false],
     ],
     3: [
@@ -36,7 +38,7 @@
     ],
   };
   // ทีมของ Mira ในแต่ละรอบ [การ์ด, ดาว, คอลัมน์, แถว] ถ้าช่องนั้นไม่ว่างจะขยับไปช่องใกล้สุด
-  const FOE = { 1: [['TI-01', 1, 6, 4]], 2: [['TI-12', 3, 6, 3], ['TI-26', 3, 6, 5], ['TI-23', 3, 7, 6], ['TI-09', 3, 3, 4], ['TI-30', 2, 4, 2]], 3: [['TI-12', 1, 6, 3], ['TI-26', 1, 6, 5], ['TI-23', 1, 7, 6], ['TI-09', 1, 3, 4]] };
+  const FOE = { 1: [['TI-01', 1, 6, 4]], 2: [['TI-12', 3, 6, 3], ['TI-26', 3, 6, 5], ['TI-23', 3, 7, 6], ['TI-09', 3, 3, 4], ['TI-30', 2, 4, 2]], 3: [['TI-12', 2, 6, 3], ['TI-26', 2, 6, 5], ['TI-23', 1, 7, 6], ['TI-09', 1, 3, 4]] };
 
   FV.Tutor = class {
     constructor(M) {
@@ -47,7 +49,8 @@
       wrap(E, 'buy', (g, S, i) => { if (S !== me) return g(S, i); const s = this.step(), w = s && s[6]; return !this.can('buy') || (w && S.shop[i] && !w.includes(S.shop[i])) ? no : g(S, i) });
       wrap(E, 'ride', (g, S) => S !== me || this.can('ride') ? g(S) : deny()); wrap(E, 'sell', (g, S, u) => S !== me || this.can('sell') ? g(S, u) : deny());
       wrap(E, 'place', (g, S, u, w) => S !== me || this.can(w.vg ? 'ridewith' : 'place') ? g(S, u, w) : no);
-      wrap(M, 'keyR', (g, ...a) => this.can('build') ? g(...a) : false); wrap(M, 'grabB', (g, ...a) => this.can('build') ? g(...a) : false); wrap(M, 'openBuild', (g, on, ...a) => on && !this.can('build') ? deny() : g(on, ...a)); wrap(M, 'xp', g => { if (!this.can('xp')) return deny(); const n = me.gold; g(); if (me.gold < n) this.done.xp = 1 }); wrap(M, 'reroll', g => { if (!this.can('roll')) return deny(); const n = me.gold; g(); if (me.gold < n) { this.done.roll = 1; if (E.round === 2) this.stock(['CI-12', 'CI-15', 'CI-12', 'CI-08', 'CI-03']) } });
+      M.tutBox = k => { const O = M.pathO, pr = M.st.props; if (k) { const b = O && O.flag.box(); return b ? [b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0] : [900, 300, 120, 140] } const L = me.blocks.filter(b => b.hp > 0 && (b.k === 'house' || b.k === 'car')).map(b => pr.of(b)).filter(Boolean).sort((a, b) => Math.abs(a.z) - Math.abs(b.z)), o = L[0]; if (!o) return [600, 300, 200, 200]; const p = M.st.project(FV.V(o.x - o.b.w * .7, 2, o.z - o.b.h * .7)), q = M.st.project(FV.V(o.x + o.b.w * .7, .1, o.z + o.b.h * .7)); return [p.x, p.y, q.x - p.x, q.y - p.y] };
+      wrap(M, 'hitF', (g, ...a) => this.can('flag') ? g(...a) : false); wrap(M, 'keyR', (g, ...a) => this.can('build') ? g(...a) : false); wrap(M, 'grabB', (g, ...a) => this.can('build') ? g(...a) : false); wrap(M, 'openBuild', (g, on, ...a) => on && !this.can('build') ? deny() : g(on, ...a)); wrap(M, 'xp', g => { if (!this.can('xp')) return deny(); const n = me.gold; g(); if (me.gold < n) this.done.xp = 1 }); wrap(M, 'reroll', g => { if (!this.can('roll')) return deny(); const n = me.gold; g(); if (me.gold < n) { this.done.roll = 1; if (E.round === 2) this.stock(['CI-12', 'CI-15', 'CI-12', 'CI-08', 'CI-03']) } });
       wrap(M, 'ready', g => { if (M.mode === 'prep' && !M.hold && !this.can('ready')) return deny(); if (M.mode === 'prep' && !M.hold && me.rears.length < (E.round < 3 ? 3 : 1)) { M.err('วางยูนิตลงสนามก่อนนะ'); return } return g() });
       wrap(M, 'prep', g => { g(); this.free(); const r = E.round; this.talk(TALK[r] || TALK.more) });
       wrap(M, 'battle', (g, s) => { g(s); if (E.round >= 3) me.dmg[0].up = true });
@@ -62,7 +65,7 @@
     free() { this.M.free = true }
     stock(a) { this.me.shop = a.slice(); this.M.redraw() }
     setup(r) {
-      const { me, op, E } = this; this.i = 0; this.thaw(); op.hand = []; op.field.fill(null); op.bench.fill(null); for (const [id, st, c, l] of FOE[Math.min(3, r)]) { const u = E.unit(op, id, st), at = [...op.field.keys()].filter(i => !op.field[i] && !E.slotWhy(op, u, i) && E.terrOf(i % 10, i / 10 | 0) !== 'E').sort((a, b) => Math.hypot(a % 10 - c, (a / 10 | 0) - l) - Math.hypot(b % 10 - c, (b / 10 | 0) - l))[0]; u.placed = true; op.field[at] = u }
+      const { me, op, E } = this; this.i = 0; this.mv0 = this.M.moved || 0; this.thaw(); op.hand = []; op.field.fill(null); op.bench.fill(null); for (const [id, st, c, l] of FOE[Math.min(3, r)]) { const u = E.unit(op, id, st), at = [...op.field.keys()].filter(i => !op.field[i] && !E.slotWhy(op, u, i) && E.terrOf(op, i % 10, i / 10 | 0) !== 'E').sort((a, b) => Math.hypot(a % 10 - c, (a / 10 | 0) - l) - Math.hypot(b % 10 - c, (b / 10 | 0) - l))[0]; u.placed = true; op.field[at] = u }
       if (r === 1) { me.gold = 8; this.stock(['CI-01', 'CI-01', 'CI-01', 'CI-12', 'CI-09']) } if (r === 2) { me.gold = Math.max(me.gold, 14); this.stock(['CI-03', 'CI-16', 'CI-08', 'CI-03', 'CI-16']); me.hand.push('CI-35', 'CI-07', 'CI-10') }
       if (r >= 3) { me.gold = Math.max(me.gold, 10); this.stock(['CI-05', 'CI-15', 'CI-23', 'CI-09', 'CI-29']); while (me.dmg.length > 2) me.dmg.pop() }
     }
@@ -80,7 +83,7 @@
     box(o, x, y, a, b, w = 640) { poly(o, [x + 16, y, x + w, y, x + w - 16, y + 92, x, y + 92], 'yellow'); T(o, a, { f: 'TH', s: 26, c: 'ink', x: x + 34, y: y + 7 }); T(o, b, { f: 'BB', s: 20, lh: 28, c: 'ink', x: x + 32, y: y + 50, w: w - 50 }) }
     draw() {
       const { M, me } = this, s = M.coachL; if (M.mode !== 'prep') return; s.innerHTML = ''; let q = this.step(); while (q && q[5](me, this)) { this.i++; q = this.step(); FV.Sfx.ui(1); M.dirty.ride = M.dirty.bench = M.dirty.shop = M.dirty.econ = M.dirty.build = true } if (!q || M.hold) return;
-      const [a, b, r, p] = q, n = STEPS[Math.min(3, this.E.round)].length, g = D.layer(s, 'in-f'); this.ring(g, ...(q[4].includes('build') && M.bOn ? [456, 760, 820, 312] : r)); this.box(g, p[0], p[1], a, b); poly(g, [p[0] + 20, p[1] - 34, p[0] + 190, p[1] - 34, p[0] + 184, p[1], p[0] + 14, p[1]], 'ink'); T(g, `LESSON ${Math.min(3, this.E.round)}   ${this.i + 1}/${n}`, { s: 26, x: p[0] + 34, y: p[1] - 33 });
+      const [a, b, r, p] = q, n = STEPS[Math.min(3, this.E.round)].length, g = D.layer(s, 'in-f'); this.ring(g, ...(q[4].includes('build') && M.bOn ? [456, 760, 820, 312] : typeof r === 'function' ? r(M) : r)); this.box(g, p[0], p[1], a, b); poly(g, [p[0] + 20, p[1] - 34, p[0] + 190, p[1] - 34, p[0] + 184, p[1], p[0] + 14, p[1]], 'ink'); T(g, `LESSON ${Math.min(3, this.E.round)}   ${this.i + 1}/${n}`, { s: 26, x: p[0] + 34, y: p[1] - 33 });
     }
   };
 })();

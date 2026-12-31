@@ -31,9 +31,9 @@
       { look: 1, t: 'ป้อมของเรา', b: 'ตัวเลขคือเลือดป้อม แพ้หนึ่งรอบเสียเลือด 1', d: 'อย่าให้เลขนี้หมดก่อนคู่แข่ง', at: H.FORT },
       { look: 1, t: 'ป้อมของ Mira', b: 'ชนะหนึ่งรอบ แวนการ์ดของเราจะบุกไปตีป้อมนี้', d: 'ตีให้หมดก่อนเรา แค่นี้ก็ชนะ', at: H.FOE },
       { look: 1, t: 'ทอง', b: 'ใช้ซื้อการ์ด ได้เพิ่มรอบละ 5 ทอง เลขบนการ์ดคือราคา', d: 'รอบนี้มี 8 ทอง มาซื้อทีมชุดแรกกัน', at: H.GOLD, face: 'calm' },
-      buy(PIP, 'ซื้อ Pip', 'คลิกการ์ดที่มือชี้ ตัวที่ซื้อจะไปรอที่แถวที่นั่งด้านบน'),
+      buy(PIP, 'ซื้อ Pip', 'คลิกการ์ดที่มือชี้ ตัวที่ซื้อจะไปรอที่แถวที่นั่งด้านล่าง'),
       buy(PIP, 'ซื้อ Pip อีก 2 ใบ', 'ชื่อเดียวกันครบ 3 ใบจะรวมร่างเป็นตัวเดียวที่แข็งขึ้น', { done: S => cp(S, PIP) >= 3, n: S => [cp(S, PIP) - 1, 2], yes: 'รวมดาวแล้ว' }),
-      { look: 1, t: 'Pip 2 ดาว', b: 'ได้คอมโบแรกแล้ว คือรวมดาว ยิ่งดาวเยอะ เลือดยิ่งเยอะและตียิ่งแรง', d: 'เห็นชื่อซ้ำในร้านให้เก็บไว้รวม', at: box('seat', PIP), fig: num(PIP, q => [['พลัง 1 ดาว', N(q.p - FV.CFG.starPow), '#6b6f7a'], ['พลัง 2 ดาว', N(q.p)]]) },
+      { look: 1, t: 'Pip 2 ดาว', b: 'ได้คอมโบแรกแล้ว คือรวมดาว ยิ่งดาวเยอะ เลือดยิ่งเยอะและตียิ่งแรง', d: 'เห็นชื่อซ้ำในร้านให้เก็บไว้รวม', at: box('seat', PIP), fig: num(PIP, q => [['พลัง 1 ดาว', N(q.p - FV.CFG.starPow), '#7C89A6'], ['พลัง 2 ดาว', N(q.p)]]) },
       buy(PIN, 'ซื้อช่างหมุด', 'ไอคอนรูปโล่คือแทงก์ เลือดเยอะ ไว้ยืนรับแทนเพื่อน'),
       buy(SIG, 'ซื้อผู้ให้สัญญาณ', 'ไอคอนเป้าเล็งคือแครี่ ยิงไกล เป็นตัวทำดาเมจหลัก'),
       { t: 'กด RIDE ขึ้นเกรด 1', b: 'แวนการ์ดคือหัวหน้าทีม ต้องเกรด 1 ก่อน ยูนิตเกรด 1 จึงลงสนามได้', at: H.RIDE, ok: ['ride'], done: S => S.rideUsed },
@@ -43,7 +43,7 @@
       { look: 1, t: 'โบนัสเด็ค CINDER', b: 'คอมโบที่สอง มีตัวชื่อไม่ซ้ำกันบนสนามครบ 3 ชื่อ บรรทัดโบนัสบนการ์ดทุกใบเริ่มทำงาน', d: 'วางให้ครบ 3 ชื่อทุกรอบ', at: box('chip', 'ทีม') },
       { t: 'คลิกขวาที่ช่างหมุด', b: 'เปิดการ์ดใบใหญ่ ดูได้ทุกตัวทุกเวลา จอสัมผัสใช้กดค้าง', at: box('unit', 'T'), ok: [], hand: 'right', done: () => FV.UI.zoomed(), yes: 'มาอ่านทีละส่วนกัน' },
       card(PIN, 'grade', 'เกรด', 'ลงสนามได้เมื่อเกรดไม่เกินแวนการ์ด เกรดสูงพลังมากกว่า', 'แวนการ์ดเราเกรด 1 จึงใช้ใบเกรด 0 และ 1 ได้'),
-      card(PIN, 'power', 'พลัง', 'เลขสำคัญที่สุดบนการ์ด ใช้คิดทั้งเลือดและแรงตี ตัวนี้เป็นแทงก์ พลังจึงไปที่เลือดมากกว่า', 'เทียบสองตัวให้ดูเลขนี้ก่อน', { fig: num(PIN, q => [['พลัง', N(q.p), '#6b6f7a'], ['เลือด', N(q.hp), '#1E9E57'], ['ตีครั้งละ', N(q.hit), '#E23B22']]) }),
+      card(PIN, 'power', 'พลัง', 'เลขสำคัญที่สุดบนการ์ด ใช้คิดทั้งเลือดและแรงตี ตัวนี้เป็นแทงก์ พลังจึงไปที่เลือดมากกว่า', 'เทียบสองตัวให้ดูเลขนี้ก่อน', { fig: num(PIN, q => [['พลัง', N(q.p), '#7C89A6'], ['เลือด', N(q.hp), '#1E9E57'], ['ตีครั้งละ', N(q.hit), '#E23B22']]) }),
       card(PIN, 'role', 'สกิลประจำบทบาท', 'ตีหรือโดนตีจะได้มานา คือหลอดฟ้าใต้หลอดเลือด เต็มแล้วใช้สกิลนี้เอง', 'ไม่ต้องกด แค่วางให้ถูกที่', { book: 'power', after: 'skill' }),
       card(PIN, 'skill', 'ความสามารถเฉพาะใบ', 'บอกว่าใบนี้ทำอะไรได้ และทำเมื่อไร อ่านคำว่า เมื่อ ก่อน แล้วค่อยดูผล', 'ใบชื่อเดียวกันมีข้อความเหมือนกันทุกใบ', { face: 'calm' }),
       card(PIN, 'bonus', 'บรรทัดโบนัส', 'ทำงานเมื่อโบนัสเด็คเปิด ตอนนี้ครบ 3 ชื่อแล้ว ตัวเลขสามค่าคือของ 1, 2 และ 3 ดาว', 'เลือกตัวที่บรรทัดนี้ช่วยกันได้'),
@@ -65,10 +65,10 @@
       { look: 1, t: 'โบนัสบทบาท', b: 'คอมโบที่สาม ซัพพอร์ตครบ 2 ตัว ทั้งทีมเริ่มสู้พร้อมมานา 15 ใช้สกิลได้เร็วขึ้นทุกตัว', d: 'บทบาทเดียวกันครบ 2 หรือ 4 ตัว ไอคอนจะสว่าง', at: box('chip', 'ซัพพอร์ต'), book: 'roles' },
       order(SIG, 'hold', 'สั่งผู้ให้สัญญาณให้ HOLD', 'คลิกขวาที่ตัว แล้วกด HOLD เขาจะยิงจากแท่นสูง ไม่เดินลงมา แลกกับตีเบาลง 25%', { yes: 'เฝ้าแท่นสูงแล้ว' }),
       order(PIN, 'die', 'สั่งช่างหมุดให้ ALL IN', 'คลิกขวาที่ตัว แล้วกด ALL IN เขาจะพุ่งไปรับหน้าก่อน เลือดต่ำกว่าครึ่งแล้วตีแรงขึ้น', { yes: 'พร้อมพุ่งแล้ว' }),
-      { t: 'หมุนล้อเมาส์ซูมสนาม', b: 'ลากพื้นว่างเพื่อเลื่อนมุม กด 0 กลับมุมเดิม จอสัมผัสใช้สองนิ้ว', ok: ['zoom'], hand: 'wheel', at: () => null, done: (S, t) => t.M.st.zt > 1.08 || t.M.st.zt < .95, out: M => M.st.zoomOff() },
+      { t: 'หมุนล้อเมาส์ซูมสนาม', b: 'กด W A S D หรือลากพื้นว่างเพื่อเลื่อนกล้อง กด 0 กลับมุมเดิม จอสัมผัสใช้สองนิ้ว', ok: ['zoom'], hand: 'wheel', at: () => null, done: (S, t) => t.M.st.zt > 1.08 || t.M.st.zt < .95, out: M => M.st.zoomOff() },
       { t: 'กด HAND', b: 'เปิดดูการ์ดในมือ รอบนี้ได้มา 3 ใบ', at: H.HAND, ok: [], done: (S, t) => t.M.handOpen },
       { look: 1, t: 'การ์ดในมือ', b: 'ไว้กันตอนป้อมโดนบุก ใช้แล้วหมดไป โซลกับ CB ข้างบนไว้จ่ายค่าสกิล', d: 'อย่าใช้หมดในรอบเดียว', at: box('hand') },
-      card('CI-07', 'shield', 'โล่', 'เลขนี้ใช้ตอนกันป้อม รวมโล่หลายใบให้ถึงพลังที่บุกมา ป้อมจึงไม่เสียเลือด', 'รอบนี้ Mira จะบุกแรง เตรียมใช้ได้เลย', { face: 'angry', fig: () => [['ถูกบุก', '15,000', '#E23B22'], ['ใช้โล่ 3 ใบ', '15,000', '#1F7BFF'], ['ผล', 'กันได้', '#1E9E57']], out: M => { M.handOpen = false; M.dirty.ride = M.dirty.hand = true } }),
+      card('CI-07', 'shield', 'โล่', 'เลขนี้ใช้ตอนกันป้อม รวมโล่หลายใบให้ถึงพลังที่บุกมา ป้อมจึงไม่เสียเลือด', 'รอบนี้ Mira จะบุกแรง เตรียมใช้ได้เลย', { face: 'angry', fig: () => [['ถูกบุก', '15,000', '#E23B22'], ['ใช้โล่ 3 ใบ', '15,000', '#1F7BFF'], ['ผล', 'กันได้', '#1E9E57']], out: M => { M.handOpen = false; M.syncShop(); M.dirty.ride = M.dirty.hand = true } }),
       { t: 'กด READY', b: 'ดูช่างหมุดพุ่งไปรับหน้า ส่วนผู้ให้สัญญาณยิงจากแท่นสูง', at: H.READY, ok: ['ready', 'order'] },
     ],
     // ---------- รอบ 3: สนาม ของวาง และสกิลแวนการ์ด
@@ -102,7 +102,7 @@
       card(HORN, 'bonus', 'โดมิโนตัวที่ 2: เขาทะลวง', 'จ่าย SB 1 คือใช้โซล 1 ใบ แล้วฟื้นเลือดเต็ม กลายเป็นแทงก์ใหม่ทั้งตัว', 'ให้ตัวนี้ยืนหน้า รับจนเกือบล้มแล้วค่อยกด R'),
       card(KNIFE, 'bonus', 'โดมิโนตัวที่ 3: มีดคู่', 'เพิ่มพลังให้แวนการ์ด ตอนบุกป้อมคู่แข่งต้องใช้โล่เยอะขึ้นถึงจะกันได้', 'ยิ่งดาวเยอะ ยิ่งบุกป้อมแรง'),
       { t: 'ซื้อการ์ด 1 ใบ', b: 'เลือกเองได้เลย ลองดูใบที่มีป้าย COMBO หรือชื่อซ้ำกับที่มี', at: H.SHOP, ok: ['buy'], done: (S, t) => t.done.buy },
-      { t: 'ลากยูนิตมาขาย 1 ตัว', b: 'ปล่อยที่แถบร้าน หรือชี้ที่ตัวแล้วกด E ได้ทองคืน ใช้ตอนที่นั่งเต็ม', at: box('any'), hand: 'sell', ok: ['sell'], done: (S, t) => t.done.sell, yes: 'ได้ทองคืนแล้ว' },
+      { t: 'ลากยูนิตมาขาย 1 ตัว', b: 'ลากไปปล่อยที่มุมขวาล่าง หรือชี้ที่ตัวแล้วกด E ได้ทองคืน ใช้ตอนที่นั่งเต็ม', at: box('any'), hand: 'sell', ok: ['sell'], done: (S, t) => t.done.sell, yes: 'ได้ทองคืนแล้ว' },
       { t: 'จัดทีมเอง แล้วกด READY', b: 'ใช้ได้ทุกอย่างที่เรียนมา ตอนสู้รอเพื่อนล้มแล้วกด R ดูคอมโบทำงาน', at: H.READY, ok: ['all'] },
     ],
     more: [{ t: 'จัดทีมเอง แล้วกด READY', b: 'ลองเติมตัวที่ยังขาดในแผน COMBO ให้ครบ', at: H.READY, ok: ['all'] }],
@@ -135,7 +135,7 @@
       wrap(M, 'autoBuild', g => this.step() && this.step().dev ? deny() : g());
       wrap(E, 'build', (g, S, k, c, l) => { const q = this.step(); if (S !== me || !q || !q.dev) return g(S, k, c, l); if (k !== q.dev || l * 10 + c !== this.slot(q)) return 'ลากแบริเออร์ไปที่ช่องเหลืองที่มือชี้นะ'; const r = g(S, k, c, l); if (!r) this.done.built = 1; return r });
       delete M.st.hiCells; wrap(M, 'dispose', g => { delete M.st.hiCells; g() });
-      wrap(M.st, 'hiCells', (g, f) => { const q = this.step(), h = M.mode === 'prep' && !M.hold && !M.dead && this.hot; g(h && h.size ? i => h.has(i) ? [.75, '#FFE92E'] : f && q && !q.put ? f(i) : null : f) });
+      wrap(M.st, 'hiCells', (g, f) => { const q = this.step(), h = M.mode === 'prep' && !M.hold && !M.dead && this.hot; g(h && h.size ? i => h.has(i) ? [.75, '#FFC63D'] : f && q && !q.put ? f(i) : null : f) });
       wrap(M, 'ready', g => { if (M.mode === 'prep' && !M.hold && !this.can('ready')) return deny(); if (M.mode === 'prep' && !M.hold && me.rears.length < (E.round < 3 ? 3 : 1)) { M.err('วางยูนิตลงสนามก่อนนะ'); return } return g() });
       wrap(M, 'prep', g => { g(); this.free(); const r = E.round; this.open(r) });
       wrap(M, 'battle', (g, s) => { g(s); if (E.round >= 3) me.dmg[0].up = true });
@@ -179,10 +179,10 @@
       const { M, me } = this, st = M.st, pr = st.props, B = (a, b, m = 0) => [Math.min(a.x, b.x) - m, Math.min(a.y, b.y) - m, Math.abs(b.x - a.x) + m * 2, Math.abs(b.y - a.y) + m * 2];
       if (k === 'hand') { const n = me.hand.length, w = Math.max(430, 150 + Math.min(112, 760 / Math.max(1, n - 1)) * Math.max(0, n - 1)); return [1702 - w, 306, w + 14, 236] }
       if (k === 'flag') { const O = M.pathO, b = O && O.flag.box(); return b ? [b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0] : null }
-      if (k === 'shop') { const e = M.shop && [...M.shop.querySelectorAll('.shopc')].find(e => e.dataset.card === x); return e ? [e.offsetLeft - 4, e.offsetTop - 4, 208, 152] : FV.HUD.SHOP[0] }
+      if (k === 'shop') { const e = M.shop && [...M.shop.querySelectorAll('.shopc')].find(e => e.dataset.card === x); return e ? [e.offsetLeft - 6, e.offsetTop - 6, 226, 238] : FV.HUD.SHOP[0] }
       if (k === 'chip') { const e = M.left && [...M.left.querySelectorAll('.trait')].find(e => e.getAttribute('aria-label').startsWith(x)); return e ? [0, e.offsetTop - 5, 124, 50] : null }
-      if (k === 'any') { const u = me.bench.find(Boolean), e = u && M.benchEl(u); return e ? [e.offsetLeft - 6, 796, 124, 106] : this.at('unit', 'S') }
-      if (k === 'seat') { const u = me.bench.find(u => u && u.id === x), e = u && M.benchEl(u); return e ? [e.offsetLeft - 6, 796, 124, 106] : FV.HUD.BENCH[0] }
+      if (k === 'any') { const u = me.bench.find(Boolean), e = u && M.benchEl(u); return e ? [e.offsetLeft - 4, 920, 130, 152] : this.at('unit', 'S') }
+      if (k === 'seat') { const u = me.bench.find(u => u && u.id === x), e = u && M.benchEl(u); return e ? [e.offsetLeft - 4, 920, 130, 152] : FV.HUD.BENCH[0] }
       if (k === 'unit') { const u = me.rears.find(u => u.role === x || u.id === x), a = u && st.actor(u); if (!a) return FV.HUD.BENCH[0]; const p = st.head(a), q = st.project(a.pos); return [q.x - 62, p.y - 8, 124, q.y - p.y + 26] }
       if (k === 'car' && this.carB && this.carB.hp > 0) { const o = pr && pr.of(this.carB); if (o) return this.bbox(o, 1.4) }
       const L = me.blocks.filter(b => b.hp > 0 && (k === 'car' ? b.k === 'car' || b.k === 'house' : x === 'oil' ? b.k === 'oil' && b.city : FV.KIND[b.k].land === x)).map(b => pr && pr.of(b)).filter(Boolean).sort((a, b) => (b.b.k === 'car') - (a.b.k === 'car') || b.b.w * b.b.h - a.b.w * a.b.h || Math.abs(a.z) - Math.abs(b.z)), o = L[0]; if (!o) return null; if (k === 'car') this.carB = o.b;
@@ -212,7 +212,7 @@
       else if (q.dev) { const i = this.slot(q); if (i !== null) { hot = [i]; o = { k: 'drag', from: () => mid(a[0]), to: () => foot(i), tag: 'วางตรงนี้' } } }
       else if (q.car) { const c = this.carTo(); if (c) { hot = []; for (let y = c.l; y < c.l + c.h; y++) for (let x = c.c; x < c.c + c.w; x++) hot.push(y * 10 + x); const e = () => { const p = foot(c.l * 10 + c.c), r = foot((c.l + c.h - 1) * 10 + c.c + c.w - 1); return [(p[0] + r[0]) / 2, (p[1] + r[1]) / 2] }; o = { k: 'drag', from: () => mid(live()), to: e, tag: 'ย้ายมาตรงนี้' } } }
       else if (kd === 'flag') { const s = a && mid(a[0]), y = s && (s[1] > 330 ? s[1] - 170 : s[1] + 170); if (s) o = { k: 'drag', from: () => mid(live()), to: () => [s[0] + 20, y] } }
-      else if (kd === 'sell') o = { k: 'drag', from: () => mid(live()), to: () => [960, 1010], tag: null };
+      else if (kd === 'sell') o = { k: 'drag', from: () => mid(live()), to: () => [1700, 930], tag: null };
       else if (kd === 'wheel') o = { k: 'wheel', from: () => [820, 420] };
       else if (kd === 'right') o = { k: 'right', from: () => mid(live()) };
       else if (a && !(q.ok || []).includes('all')) { const r = a[0]; o = { k: 'tap', from: q.ord || q.tray ? () => { const r = live(), k = q.ord ? .84 : .62; return r && [r[0] + r[2] * k, r[1] + r[3] * k] } : () => [r[0] + r[2] * .62, r[1] + r[3] * .62] } }
@@ -231,6 +231,8 @@
       if (q.done && q.done(me, this)) return this.next(q, 1); if (M.paused) return;
       if (q.book && !this.seen[q.book]) { if (!this.fast) return void this.book(q.book); this.seen[q.book] = 1 }
       if (q.tray ? !M.bOn : M.bOn && !(q.ok || []).includes('build') && !(q.ok || []).includes('ready') && !(q.ok || []).includes('all')) { this.force = q.tray; M.openBuild(!!q.tray); this.force = false }
+      // ร้านเปิดเฉพาะขั้นที่ใช้ร้าน ขั้นอื่นซ่อนให้เห็นสนามเต็ม
+      const ks = q.ok || [], H = FV.HUD, sv = ks.some(k => k === 'buy' || k === 'roll') || [H.SHOP, H.ROLL, H.LOCK].includes(q.at); if (!ks.includes('all') && !!M.shopOn !== sv) M.shopOpen(sv, 1);
       const a = this.aim(q), n = this.list().length; if (q.look) { this.unlead(); return this.show(q, a[0], n) } const led = this.lead(q, a); M.tip(s, q.t, q.b, { step: `${this.i + 1}/${n}`, at: led ? null : a && a[0], pt: a && a[1], cnt: q.n && q.n(me, this) });
     }
     // ขั้นแบบส่องดู เกมหยุดรับคำสั่งจนกด NEXT

@@ -1,7 +1,7 @@
 // ฉาก 3D ของสถานีและสไปรต์ 2D (Three.js)
 (function () {
   const FV = window.FV, T = window.THREE;
-  const C = { ink: '#020A26', navy: '#071647', royal: '#0F37A8', cyan: '#12E0FF', yellow: '#FFE92E', white: '#FFFFFF', cinder: '#E23B22', tide: '#1F7BFF' };
+  const C = { ink: '#020A26', navy: '#071647', royal: '#0F37A8', cyan: '#12E0FF', yellow: '#FFC63D', white: '#FFFFFF', cinder: '#E23B22', tide: '#1F7BFF' };
   const V = (x, y, z) => new T.Vector3(x, y, z);
   const MB = o => { const m = new T.MeshBasicMaterial(o); m.toneMapped = false; return m };
   const ease = { out: t => 1 - Math.pow(1 - t, 3), io: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, in: t => t * t * t, back: t => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2), lin: t => t };
@@ -22,21 +22,21 @@
     g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 7000; i++) { g.globalAlpha = .1 + r() * .4; const x = r() * W, y = r() * H, a = 1 + r() * r() * 9; g.beginPath(); g.ellipse(x, y, a * (1 + r() * 2), a, r() * 3, 0, 7); g.fill() }
   });
   // วงเล็งเป้าบนพื้น
-  const aimTex = () => cv(256, 256, g => { g.strokeStyle = '#FFE92E'; g.lineWidth = 16; g.beginPath(); g.arc(128, 128, 92, 0, 7); g.stroke(); g.fillStyle = '#FFE92E'; for (let i = 0; i < 4; i++) { g.save(); g.translate(128, 128); g.rotate(i * Math.PI / 2); g.beginPath(); g.moveTo(0, -62); g.lineTo(-24, -118); g.lineTo(24, -118); g.fill(); g.restore() } });
+  const aimTex = () => cv(256, 256, g => { g.strokeStyle = '#FFC63D'; g.lineWidth = 16; g.beginPath(); g.arc(128, 128, 92, 0, 7); g.stroke(); g.fillStyle = '#FFC63D'; for (let i = 0; i < 4; i++) { g.save(); g.translate(128, 128); g.rotate(i * Math.PI / 2); g.beginPath(); g.moveTo(0, -62); g.lineTo(-24, -118); g.lineTo(24, -118); g.fill(); g.restore() } });
   const beamTex = () => cv(64, 256, g => { const q = g.createLinearGradient(0, 0, 0, 256); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(1, 'rgba(255,255,255,.95)'); g.fillStyle = q; g.fillRect(0, 0, 64, 256) });
 
   // ของตกบนชานชาลา วาดเส้นหมึกแบบเดียวกับสไปรต์
   const coinTex = () => cv(256, 256, g => {
     g.lineJoin = 'round'; const disc = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, r, r * .98, 0, 0, 7); g.fill() };
     disc(136, 142, 104, C.ink); disc(122, 126, 108, C.ink); disc(134, 136, 94, '#C98A00'); disc(122, 126, 96, C.yellow); disc(122, 126, 74, '#F2B705'); disc(126, 130, 68, '#FFD91A');
-    g.save(); g.beginPath(); g.arc(122, 126, 96, 0, 7); g.clip(); g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.moveTo(40, 20); g.lineTo(84, 20); g.lineTo(20, 190); g.lineTo(-24, 190); g.fill(); dots(g, 110, 130, 110, 100, 13, 5.5, 'rgba(12,13,17,.5)'); g.restore();
+    g.save(); g.beginPath(); g.arc(122, 126, 96, 0, 7); g.clip(); g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.moveTo(40, 20); g.lineTo(84, 20); g.lineTo(20, 190); g.lineTo(-24, 190); g.fill(); dots(g, 110, 130, 110, 100, 13, 5.5, 'rgba(18,26,44,.5)'); g.restore();
     g.font = 'italic 900 150px "Sofia Sans Extra Condensed"'; g.textAlign = 'center'; g.lineWidth = 16; g.strokeStyle = '#fff'; g.strokeText('G', 118, 178); g.fillStyle = C.ink; g.fillText('G', 118, 178);
   });
   const boxTex = () => cv(256, 256, g => {
     g.lineJoin = 'round'; const P = (p, c, w = 11) => { g.beginPath(); p.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.fillStyle = c; g.fill(); if (w) { g.lineWidth = w; g.strokeStyle = C.ink; g.stroke() } };
     P([[92, 22], [154, 10], [174, 96], [112, 110]], '#fff'); P([[103, 34], [147, 25], [160, 84], [118, 94]], C.cyan, 0); P([[138, 30], [198, 44], [180, 122], [122, 106]], '#fff'); P([[147, 44], [186, 53], [172, 108], [134, 97]], '#FF2E93', 0);
     P([[20, 106], [168, 92], [236, 116], [90, 134]], '#0A2A86'); P([[20, 106], [90, 134], [96, 240], [30, 204]], '#0F37A8'); P([[90, 134], [236, 116], [228, 216], [96, 240]], '#1F7BFF');
-    g.save(); g.beginPath(); g.moveTo(90, 134); g.lineTo(236, 116); g.lineTo(228, 216); g.lineTo(96, 240); g.clip(); dots(g, 90, 160, 150, 90, 13, 6, 'rgba(12,13,17,.55)'); g.restore();
+    g.save(); g.beginPath(); g.moveTo(90, 134); g.lineTo(236, 116); g.lineTo(228, 216); g.lineTo(96, 240); g.clip(); dots(g, 90, 160, 150, 90, 13, 6, 'rgba(18,26,44,.55)'); g.restore();
     P([[142, 127], [180, 123], [178, 225], [144, 231]], C.yellow, 9); g.font = 'italic 900 58px "Sofia Sans Extra Condensed"'; g.fillStyle = C.ink; g.textAlign = 'center'; g.save(); g.translate(161, 194); g.rotate(-.14); g.fillText('FV', 0, 0); g.restore();
   });
 
@@ -54,7 +54,7 @@
       this.mesh = new T.Mesh(st.geoSprite, m); this.mesh.renderOrder = 20; this.pivot = new T.Group(); this.pivot.add(this.mesh);
       // เงาโปร่งเมื่อถูกอาคารบัง จะได้ไม่คลาดสายตา
       const x = MB({ map: t, transparent: true, depthWrite: false, side: T.DoubleSide, alphaTest: .02, opacity: .55, depthFunc: T.GreaterDepth }); x.color.set(this.side ? '#FF9C8E' : '#8FE9FF'); crisp(x); this.xr = new T.Mesh(st.geoSprite, x); this.xr.renderOrder = 19.5; this.pivot.add(this.xr); st.scene.add(this.pivot);
-      this.blob = new T.Mesh(st.geoBlob, MB({ color: C.ink, transparent: true, opacity: .6, depthWrite: false })); this.blob.rotation.x = -Math.PI / 2; this.blob.renderOrder = 8; st.scene.add(this.blob);
+      this.blob = new T.Mesh(st.geoBlob, MB({ color: u.vg || u.token ? C.ink : FV.mix(FV.sig(u.id), '#121A2C', .4), transparent: true, opacity: .6, depthWrite: false })); this.blob.rotation.x = -Math.PI / 2; this.blob.renderOrder = 8; st.scene.add(this.blob);
       this.ring = new T.Mesh(st.geoRing, MB({ color: this.own, transparent: true, depthWrite: false })); this.ring.rotation.x = -Math.PI / 2; this.ring.renderOrder = 9; st.scene.add(this.ring);
       this.pos = this.goal().clone();
     }
@@ -64,7 +64,7 @@
     play(a) { this.anim = a; this.at = 0 }
     dispose() { for (const m of [this.pivot, this.blob, this.ring]) this.st.scene.remove(m); this.mesh.material.dispose(); this.xr.material.dispose(); this.blob.material.dispose(); this.ring.material.dispose(); this.tex.dispose() }
     update(dt, yaw, pitch) {
-      const u = this.u, lk = !!u.lock; if (lk !== this.lk) { this.lk = lk; this.ring.material.color.set(lk ? '#FF2E93' : this.own) } if (!lk || this.held) this.at += dt * 1000; const k = K * (u.vg ? 1.32 : u.token ? .84 : u.role === 'T' ? 1.1 : 1) * (1 + (u.star - 1) * .08); let walking = false;
+      const u = this.u, lk = !!u.lock; if (lk !== this.lk) { this.lk = lk; this.ring.material.color.set(lk ? '#FF2E93' : this.own) } if (!lk || this.held) this.at += dt * 1000; const k = K * (u.vg ? 1.32 : u.token ? .84 : FV.BODY[u.c.num] || 1) * (1 + (u.star - 1) * .08); let walking = false;
       if (!this.held && !this.dying) { const g = this.goal(), q = Math.min(1, dt * (this.st.view === 'battle' ? 13 : 9)), ox = this.pos.x, oz = this.pos.z; this.pos.lerp(g, q); const m = Math.hypot(this.pos.x - ox, this.pos.z - oz); walking = m > dt * .3; if (u.trip && Math.abs(this.pos.x - ox) > dt * .3) this.face = (this.pos.x - ox) * this.flip > 0 ? 1 : -1; else if (!u.trip) this.face = this.st.E.phase === "battle" && u.look < 0 ? -1 : 1 }
       let sy = 1; const pr = this.st.props, gh = pr && !this.held ? pr.height(this.pos.x, this.pos.z) : 0; this.gy += (gh - this.gy) * Math.min(1, dt * (gh > this.gy ? 16 : 11));
       if (this.anim === 'attack') { let t = this.at, i = 0; while (i < 5 && t > FR[i]) { t -= FR[i]; i++ } if (this.holdAt !== undefined && i > this.holdAt) i = this.holdAt; this.frame(i, 1); if (i === 5 && this.at > 660) this.anim = 'idle' }
@@ -74,14 +74,14 @@
       const p = this.pivot; p.position.set(this.pos.x + this.off.x, this.pos.y + this.off.y + this.lift + this.gy, this.pos.z + this.off.z); p.rotation.set(0, yaw, 0, 'YXZ'); p.rotation.x = -pitch * .55; p.scale.set(k * this.flip * this.face * (1 + this.squash * .1), k * sy, k); this.mesh.renderOrder = 20 + (this.pos.z + 5) * .1;
       if (this.st.gq.aura && !this.dying && !this.held && this.alpha > .9) { const f = this.st.fx; if (walking && this.gy < .3 && (this.fd = (this.fd || 0) - dt) < 0) { this.fd = .2; f.smoke(this.pos.x, .24, this.pos.z + .08, 1, .42, '#c9c1b4', { t: .5, v: .4, up: .35, al: .34 }) } if (u.star > 2 && (this.sd = (this.sd || 0) - dt) < 0) { this.sd = .24; const g = Math.random() * 6.28, E = f.el(u.S); f.p('glint', this.pos.x + Math.cos(g) * .8, .25 + this.gy, this.pos.z + Math.sin(g) * .6, .9, .3, Math.random() < .5 ? E.l : '#FFE27A', { v: V(0, .9, 0), s1: .08, fi: .2 }) } }
       if (lk) this.mesh.material.color.setRGB(1.05 + this.flash * 4, .62 + this.flash * 4, 1.15 + this.flash * 4); else this.mesh.material.color.setScalar(1 + this.flash * 4); this.mesh.material.opacity = this.alpha * (lk ? .62 : 1); p.visible = this.alpha > .01; this.xr.material.opacity = this.alpha * .6; this.xr.visible = !this.held && this.st.view !== 'intro';
-      this.blob.position.set(p.position.x, .14 + this.gy, p.position.z); this.blob.scale.setScalar(k * (1 - Math.min(.5, this.lift * .1))); this.blob.material.opacity = .6 * this.alpha; this.ring.position.set(p.position.x, .145 + this.gy, p.position.z); this.ring.scale.setScalar(k * (this.sel ? 1.18 + Math.sin(this.st.time * 9) * .06 : 1)); this.ring.material.opacity = this.alpha * .95; if (this.sel !== this.sl) { this.sl = this.sel; this.ring.material.color.set(this.sel ? C.yellow : this.own) }
+      this.blob.position.set(p.position.x, .14 + this.gy, p.position.z); this.blob.scale.setScalar(k * (1 - Math.min(.5, this.lift * .1))); this.blob.material.opacity = (u.vg ? .6 : .74) * this.alpha; this.ring.position.set(p.position.x, .145 + this.gy, p.position.z); this.ring.scale.setScalar(k * (this.sel ? 1.18 + Math.sin(this.st.time * 9) * .06 : 1)); this.ring.material.opacity = this.alpha * .95; if (this.sel !== this.sl) { this.sl = this.sel; this.ring.material.color.set(this.sel ? C.yellow : this.own) }
     }
   }
 
   class Stage {
     constructor(canvas) {
       this.canvas = canvas; this.gq = FV.gq(); this.time = 0; this.speed = 1; this.actors = new Map(); this.tw = []; this.shake = 0; this.view = 'intro';
-      const r = this.r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); r.setPixelRatio(FV.sharp()); this.uz = this.zt = 1; this.pan = V(0, 0, 0); this.zp = null; r.outputColorSpace = T.SRGBColorSpace; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
+      const r = this.r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); r.setPixelRatio(FV.sharp()); this.uz = this.zt = 1; this.pan = V(0, 0, 0); this.zp = null; this.go = [0, 0]; this.vel = V(0, 0, 0); this.homing = false; r.outputColorSpace = T.SRGBColorSpace; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
       this.scene = new T.Scene(); this.scene.background = new T.Color('#0B2A86');
       this.cam = new T.PerspectiveCamera(32, 16 / 9, .3, 420); this.cp = V(0, 5.6, 16); this.cl = V(0, 1.6, 0);
       this.geoSprite = new T.PlaneGeometry(SPR, SPR); this.geoSprite.translate(0, SPR / 2 - SPR * 20 / 320, 0);
@@ -118,18 +118,18 @@
     camTo(p, l, ms, e = ease.io, fov) { const a = this.cp.clone(), b = this.cl.clone(), f0 = this.cam.fov, id = this.camId = (this.camId || 0) + 1; return this.tween(ms, t => { if (this.camId !== id) return; this.cp.lerpVectors(a, p, t); this.cl.lerpVectors(b, l, t); if (fov) { this.cam.fov = f0 + (fov - f0) * t; this.cam.updateProjectionMatrix() } }, e) }
     // การหมุนรอบสนามจากมุมเตรียมทีมไปมุมต่อสู้
     orbit(to, ms) { const g = (p, l) => { const d = p.clone().sub(l); return { r: Math.hypot(d.x, d.z), a: Math.atan2(d.x, d.z), y: d.y } }; const A = g(this.cp, this.cl), B = g(to.p, to.l), l0 = this.cl.clone(), f0 = this.cam.fov, id = this.camId = (this.camId || 0) + 1; return this.tween(ms, t => { if (this.camId !== id) return; this.cl.lerpVectors(l0, to.l, t); const r = A.r + (B.r - A.r) * t, a = A.a + (B.a - A.a) * t; this.cp.set(this.cl.x + Math.sin(a) * r, this.cl.y + A.y + (B.y - A.y) * t, this.cl.z + Math.cos(a) * r); this.cam.fov = f0 + (to.f - f0) * t; this.cam.updateProjectionMatrix() }, ease.io) }
-    get VIEWS() { return { battle: { p: V(0, 27.6, 21.6), l: V(0, 0, -.3), f: 32.5 }, prep: { p: V(-5.2, 32.4, 19.2), l: V(-5.2, 0, 2.9), f: 32 } } }
+    get VIEWS() { return { battle: { p: V(0, 27.6, 21.6), l: V(0, 0, -.3), f: 32.5 }, prep: { p: V(-5.2, 33.6, 17.6), l: V(-5.2, 0, .95), f: 32.5 } } }
     get props() { return this.arena.cur && this.arena.cur.props }
     // สิ่งกีดขวางบนฉากให้ตรงกับกติกา ฝั่งที่ยังไม่รู้คู่ต่อสู้ใช้เมืองสภาพเดิม
     syncBlocks() { const p = this.props, E = this.E; if (!p || !E || !E.sides) return; const L = E.sides.map(S => ({ side: this.vs(S), blocks: S.blocks })); const id = E.mapId(); if (this.mk !== id) { this.mk = id; this.fk = null; p.clean() } if (L.length < 2) { if (this.fk !== p) { this.fk = p; this.fake = E.city() } L.push({ side: 1 - L[0].side, blocks: this.fake }) } p.sync(L) }
     // ---------- ซูมและเลื่อนมุมมองด้วยมือ
-    zoomAt(k, x = .5, y = .5) { this.zt = Math.max(.86, Math.min(4, this.zt * k)); this.zp = [x, y] }
-    panBy(dx, dy) { const a = this.at(.5, .5), b = this.at(.5 - dx, .5 - dy); if (a && b) { this.pan.x += b.x - a.x; this.pan.z += b.z - a.z; this.clampPan() } }
-    zoomOff(now) { this.zt = 1; this.zp = null; if (now) { this.uz = 1; this.pan.set(0, 0, 0) } }
-    clampPan() { const k = Math.max(0, 1 - 1 / this.uz), X = 17.5, Z = 8.5; this.pan.x = Math.max((-X - this.cl.x) * k, Math.min((X - this.cl.x) * k, this.pan.x)); this.pan.z = Math.max((-Z - this.cl.z) * k, Math.min((Z - this.cl.z) * k, this.pan.z)) }
+    zoomAt(k, x = .5, y = .5) { this.homing = false; this.zt = Math.max(.86, Math.min(4, this.zt * k)); this.zp = [x, y] }
+    panBy(dx, dy) { this.homing = false; const a = this.at(.5, .5), b = this.at(.5 - dx, .5 - dy); if (a && b) { this.pan.x += b.x - a.x; this.pan.z += b.z - a.z; this.clampPan() } }
+    zoomOff(now) { this.zt = 1; this.zp = null; this.homing = true; this.vel.set(0, 0, 0); if (now) { this.uz = 1; this.pan.set(0, 0, 0) } }
+    clampPan() { const k = Math.max(0, 1 - 1 / this.uz), X = 17.5, Z = 8.5, mx = 9 * (1 - k), mz = 6 * (1 - k); this.pan.x = Math.max((-X - this.cl.x) * k - mx, Math.min((X - this.cl.x) * k + mx, this.pan.x)); this.pan.z = Math.max((-Z - this.cl.z) * k - mz, Math.min((Z - this.cl.z) * k + mz, this.pan.z)) }
     at(nx, ny) { this.ray.setFromCamera(new T.Vector2(nx * 2 - 1, 1 - ny * 2), this.cam); return this.ray.ray.intersectPlane(this.ground || (this.ground = new T.Plane(V(0, 1, 0), -.12)), V(0, 0, 0)) }
     aim() { const z = 1 / this.uz, l = this.cl, p = this.cp; this.cam.position.set(l.x + this.pan.x + (p.x - l.x) * z, l.y + (p.y - l.y) * z, l.z + this.pan.z + (p.z - l.z) * z); this.cam.lookAt(l.x + this.pan.x, l.y, l.z + this.pan.z); this.cam.updateMatrixWorld() }
-    stepZoom(dt) { if (Math.abs(this.zt - this.uz) > .001) { const g = this.zp && this.at(...this.zp); this.uz += (this.zt - this.uz) * Math.min(1, dt * 14); if (Math.abs(this.zt - this.uz) < .002) this.uz = this.zt; if (g) { this.aim(); const h = this.at(...this.zp); if (h) { this.pan.x += g.x - h.x; this.pan.z += g.z - h.z } } } if (!this.zp && this.zt === 1) this.pan.multiplyScalar(1 - Math.min(1, dt * 9)); this.clampPan(); this.aim() }
+    stepZoom(dt) { if (Math.abs(this.zt - this.uz) > .001) { const g = this.zp && this.at(...this.zp); this.uz += (this.zt - this.uz) * Math.min(1, dt * 14); if (Math.abs(this.zt - this.uz) < .002) this.uz = this.zt; if (g) { this.aim(); const h = this.at(...this.zp); if (h) { this.pan.x += g.x - h.x; this.pan.z += g.z - h.z } } } const [gx, gz] = this.go, sp = 15 / Math.sqrt(this.uz), q = 1 - Math.exp(-dt * 11); if (gx || gz) this.homing = false; this.vel.x += (gx * sp - this.vel.x) * q; this.vel.z += (gz * sp - this.vel.z) * q; if (this.vel.lengthSq() > .0004) this.pan.addScaledVector(this.vel, dt); if (this.homing) { this.pan.multiplyScalar(1 - Math.min(1, dt * 9)); if (this.pan.lengthSq() < .0001) { this.pan.set(0, 0, 0); this.homing = false } } this.clampPan(); this.aim() }
     async arrive(ms) { const b = this.ship; if (b) { this.arena.moving = true; b.position.x = -78; this.cp.set(-9.5, 2.3, 7.5); this.cl.set(1.5, 1.7, -7); this.camTo(V(6.5, 2.6, 8.5), V(-1.5, 1.8, -7), ms); await this.tween(ms, t => { b.position.x = -78 * (1 - t) }, ease.out); this.arena.moving = false } else { this.cp.set(-12, 6, 15); this.cl.set(-3, 1, -3); await this.camTo(V(7, 4.6, 13), V(1, 1.2, -4), ms) } }
     async setView(v, ms = 1400) { this.view = v; this.zoomOff(!ms); const c = this.VIEWS[v]; if (ms) await this.orbit(c, ms); else { this.camId = (this.camId || 0) + 1; this.cp.copy(c.p); this.cl.copy(c.l); this.cam.fov = c.f; this.cam.updateProjectionMatrix() } }
 

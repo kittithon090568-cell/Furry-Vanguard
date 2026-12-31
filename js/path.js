@@ -57,7 +57,7 @@
     layTags(O) {
       if (!O.ob || this.st.time - O.obT > .35 || this.st.time < O.obT) { const r = this.root.getBoundingClientRect(), k = 1920 / r.width; O.obT = this.st.time; O.ob = [...this.coachL.querySelectorAll('polygon')].map(e => { const q = e.getBoundingClientRect(); return [(q.left - r.left) * k - 6, (q.top - r.top) * k - 6, (q.right - r.left) * k + 6, (q.bottom - r.top) * k + 6] }).filter(q => q[3] - q[1] > 50 && q[2] - q[0] > 240 && q[2] - q[0] < 1100) }
       const fb = O.flag.box(), done = O.ob.concat([[fb.x0 + 14, fb.y0 + 8, fb.x1, fb.y1 - 12]]), hit = (x, y, w, h) => done.some(q => x < q[2] && x + w > q[0] && y < q[3] && y + h > q[1]);
-      for (const t of O.tags) { const p = this.st.project(t.p()), x = Math.max(300, Math.min(1720 - t.w, p.x - t.w / 2 + t.dx)); let y = 0; for (const d of [0, -44, 44, -88, 88, -132, 132, 176, 220]) { const v = p.y + t.dy + d; if (v < 76 || v > 790) continue; y = v; if (!hit(x, v, t.w, t.h)) break } done.push([x, y, x + t.w, y + t.h]); t.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` }
+      for (const t of O.tags) { const p = this.st.project(t.p()), x = Math.max(300, Math.min(1720 - t.w, p.x - t.w / 2 + t.dx)); let y = 0; for (const d of [0, -44, 44, -88, 88, -132, 132, 176, 220]) { const v = p.y + t.dy + d; if (v < (this.shopV ? 336 : 76) || v > 822) continue; y = v; if (!hit(x, v, t.w, t.h)) break } done.push([x, y, x + t.w, y + t.h]); t.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` }
     },
     // ป้ายบนเส้นทาง: เวลาเดิน เวลาที่โดนยิง และจุดที่จะเกิดเรื่อง
     tagPath() {
@@ -68,7 +68,7 @@
       const d3 = live && (this.bd.fl || this.bd.mv) && diff(b.own.t, r.own.t), brk = r.own.L.filter(q => q.k === 'brk').length, zap = r.own.L.some(q => q.k === 'zap'), o = this.me.way || this.bd && this.bd.fl ? [['เราถึงป้อม ' + sec(r.own.t) + ' วิ', 'ink']] : [['ลากธงเลือกทางบุก', 'ink']]; if (d3) o.push([(b.own.t < r.own.t ? '+' : '−') + sec(Math.abs(b.own.t - r.own.t)), 'ink']); if (this.me.way && brk) o.push([`ต้องทุบ ${brk} จุด`, '#A32318']); if (this.me.way && zap) o.push([NM.zap, '#A32318']); if (!(this.o.tut && this.E.round < 3)) tag(o, OWN, () => this.pathO.flag.g.position.clone().setY(Y0), 0, 22, 20); small();
     },
     // ---------- จับธง
-    hitF(p, el) { const O = this.pathO; if (!O || !this.pathOn() || this.tool || el && el.closest && el.closest('.hit,button') || p.y > 800) return false; const b = O.flag.box(); return p.x > b.x0 && p.x < b.x1 && p.y > b.y0 && p.y < b.y1 },
+    hitF(p, el) { const O = this.pathO; if (!O || !this.pathOn() || this.tool || el && el.closest && el.closest('.hit,button') || FV.LAY.onSeat(p)) return false; const b = O.flag.box(); return p.x > b.x0 && p.x < b.x1 && p.y > b.y0 && p.y < b.y1 },
     grabF(p, el, touch) { if (!this.hitF(p, el)) return false; this.bd = { fl: 1, x: p.x, y: p.y, far: touch ? 12 : 5, on: false, was: this.me.way }; return true },
     dragF(p) {
       const d = this.bd; if (!d.on) { if (Math.hypot(p.x - d.x, p.y - d.y) < d.far) return; d.on = true; const q = this.st.floor(d.x / 1920, d.y / 1080), w = this.pathO.w; d.ox = q ? wx(w.x) - q.x : 0; d.oz = q ? wz(w.z) - q.z : 0; this.pickR(null); this.hintL.innerHTML = ''; Sfx.tick(); this.st.canvas.parentNode.style.cursor = 'grabbing' }

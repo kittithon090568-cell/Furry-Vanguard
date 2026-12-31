@@ -162,7 +162,7 @@
     }
     // แถบความทนเหนือของที่เสียหาย
     bars(show) {
-      for (const o of this.map.values()) { const { b } = o, on = show && b.hp > 0 && b.hp < b.max; if (!on) { if (o.bar) o.bar.visible = false; continue } if (!o.bar) { const c = document.createElement('canvas'); c.width = 128; c.height = 20; const t = ctex(c); o.bar = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, transparent: true })); o.bar.material.toneMapped = false; o.bar.scale.set(1.15, .18, 1); o.bar.renderOrder = 38; o.g.add(o.bar); o.bar.position.y = o.top + .4 } o.bar.visible = true; const f = b.hp / b.max; if (o.bf !== f) { o.bf = f; const c = o.bar.material.map.image, g = c.getContext('2d'); g.fillStyle = '#0C0D11'; g.fillRect(0, 0, 128, 20); g.fillStyle = f > .4 ? '#DDE3EA' : '#FF9A3C'; g.fillRect(4, 4, 120 * f, 12); o.bar.material.map.needsUpdate = true } }
+      for (const o of this.map.values()) { const { b } = o, on = show && b.hp > 0 && b.hp < b.max; if (!on) { if (o.bar) o.bar.visible = false; continue } if (!o.bar) { const c = document.createElement('canvas'); c.width = 128; c.height = 20; const t = ctex(c); o.bar = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false, transparent: true })); o.bar.material.toneMapped = false; o.bar.scale.set(1.15, .18, 1); o.bar.renderOrder = 38; o.g.add(o.bar); o.bar.position.y = o.top + .4 } o.bar.visible = true; const f = b.hp / b.max; if (o.bf !== f) { o.bf = f; const c = o.bar.material.map.image, g = c.getContext('2d'); g.fillStyle = '#121A2C'; g.fillRect(0, 0, 128, 20); g.fillStyle = f > .4 ? '#DDE3EA' : '#FF9A3C'; g.fillRect(4, 4, 120 * f, 12); o.bar.material.map.needsUpdate = true } }
     }
 
     // ---------- เหตุการณ์ตอนสู้

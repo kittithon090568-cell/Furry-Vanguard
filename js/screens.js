@@ -107,7 +107,7 @@
 
   S.result = (E, win, go, o) => {
     const me = E.sides[0], L = win ? E.sides[1] : me, s = FV.UI.screen(), a = D.layer(s), b = D.layer(s, 'in-l'), c = D.layer(s, 'in-l'), d = D.layer(s, 'in-u'), q = win ? 'yellow' : 'cinder', ink = win ? 'ink' : 'white'; c.style.animationDelay = '.2s';
-    poly(a, [0, 0, 1920, 0, 1920, 1080, 0, 1080], 'navy'); clipImg(a, win ? 'hero' : o.loseImg || o.lose, 860, 0, 1060, 1000, '26% 0,100% 0,100% 100%,0 100%', win ? '50% 20%' : '60% 50%'); poly(a, [1104, 0, 1136, 0, 860, 1000, 828, 1000], 'white'); D.foot(a);
+    poly(a, [0, 0, 1920, 0, 1920, 1080, 0, 1080], 'navy'); if (win) poly(a, [1136, 0, 1920, 0, 1920, 1000, 860, 1000], 'yellow'); clipImg(a, win ? 'hero' : o.loseImg || o.lose, 860, 0, 1060, 1000, '26% 0,100% 0,100% 100%,0 100%', win ? '50% 20%' : '60% 50%'); poly(a, [1104, 0, 1136, 0, 860, 1000, 828, 1000], 'white'); D.foot(a);
     poly(b, [0, 130, 900, 96, 852, 300, 0, 328], q); T(b, win ? 'VICTORY' : 'DEFEAT', { s: 200, c: ink, x: 74, y: 100, r: 2 }); T(b, win ? o.won : o.lost, { f: 'TH', s: 34, x: 78, y: 372 });
     [[E.round, 'รอบ'], [me.stats.hit, 'ตีป้อมสำเร็จ'], [me.stats.retire, 'ชนะศัตรู'], [me.stats.guard, 'ใช้การ์ดกัน']].forEach(([n, t], i) => { T(c, n, { s: 84, c: 'yellow', x: 78 + i * 182, y: 452 }); T(c, t, { f: 'BB', s: 22, x: 80 + i * 182, y: 552 }) });
     T(c, `การ์ดดาเมจของ ${L.name}  ${L.dmg.length}/${E.life}`, { f: 'TH', s: 26, x: 78, y: 646 }); L.dmg.forEach((q, i) => card(c, q.id, 78 + i * Math.min(136, 600 / Math.max(1, L.dmg.length - 1)), 700, .54, 1, 0, { k: 'hit' }));

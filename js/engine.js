@@ -25,6 +25,12 @@
   // เวลาคิด Guard: 18 วินาที บวก 1 วินาทีต่อการ์ดในมือใบที่ 6 ขึ้นไป บวก 5 เมื่อป้อมเหลือไม่เกิน 3 ไม่เกิน 30
   FV.guardTime = S => Math.min(30, 18 + Math.max(0, S.hand.length - 5) + (S.life <= 3 ? 5 : 0));
   const XP = FV.XP = lv => ({ 3: 4, 4: 6, 5: 10, 6: 14, 7: 18 })[lv] || 0;   // XP ที่ต้องใช้ขึ้นเลเวลถัดไป
+  // คำสั่งประจำตัวยูนิต ผู้เล่นตั้งก่อนเริ่มสู้ มีได้มีเสียทุกแบบ
+  const ORD = FV.ORD = {
+    roam: { en: 'ROAM', th: 'เดินอิสระ', tip: 'เดินหาศัตรูเอง ตามธง ถอยเมื่อโดนประชิด', col: '#fff' },
+    hold: { en: 'HOLD', th: 'อยู่กับที่', tip: 'เฝ้าจุดที่วาง ให้ศัตรูเดินเข้ามาหา แต่ตีเบาลง 25% และไม่เก็บของ', col: '#8FD8FF', post: 2.2, atk: .75 },
+    die: { en: 'ALL IN', th: 'สู้จนตาย', tip: 'พุ่งใส่ทันที ไม่ถอย เลือดต่ำกว่าครึ่งตีแรงขึ้น 15%', col: '#FF6A3D', up: 1.15, sp: 1.12 },
+  };
   let uid = 1;
   const rnd = n => Math.floor(Math.random() * n);
   const shuffle = (a, R = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
@@ -254,6 +260,10 @@
     fern(S, u) { if (!S.soul.length) return; u.r.fern = true; this.paySB(S, 1); this.sowBy(S, u, 0); if (S.fernUp && S.teamOn) this.sowBy(S, u, 0) }
     prog(u) { return u.S.dir > 0 ? u.x : LEN - u.x }
     gap(u, w) { return (w.x - u.x) * u.S.dir }
+    // คำสั่งที่มีผลตอนนี้: 20 วินาทีสุดท้ายตัวที่เฝ้าจุดออกเดินด้วย รอบจะได้จบ
+    ordOf(u) { const k = u.ord || 'roam'; return u.vg || u.token || u.mate || k === 'hold' && this.rush ? 'roam' : k }
+    order(S, u, k) { if (this.phase !== 'prep' || !ORD[k] || u.vg || u.mate || u.token) return 'ตั้งคำสั่งได้เฉพาะก่อนเริ่มสู้'; u.ord = k; this.ev('order', { S, u, k }); return null }
+    atPost(u) { return !!u.post && this.dist(u, u.post) < .9 }
     // เพื่อนที่ใกล้ที่สุดในระยะ
     pal(u, r = 99, ok) { return u.S.alive.filter(w => w !== u && this.near(u, w, r) && (!ok || ok(w))).sort((a, b) => this.dist(u, a) - this.dist(u, b))[0] || null }
     // เพื่อนที่ซัพพอร์ตเกาะอยู่ข้างหลัง: ใกล้ เจ็บ หรือกำลังโดนรุม
@@ -263,7 +273,7 @@
     // ศัตรูระยะประชิดที่กำลังไล่ตีตัวนี้
     threat(u, r) { let b = null, bd = r; for (const e of u.S.foe.live) { if (e.lock || e.trip || e.tgt !== u || ROLE[e.role].rg || ROLE[e.role].sp <= 0) continue; const d = this.dist(u, e); if (d < bd) { bd = d; b = e } } return b }
     // ถอยออกจากศัตรูไปทางฐานเรา ชนขอบแล้วเลี่ยงไปด้านข้าง
-    flee(u, e, m) { if (u.hi) return; const S = u.S, home = this.prog(u); let dx = u.x - e.x, dz = u.z - e.z; const D = Math.max(.1, Math.sqrt(dx * dx + dz * dz)); dx = dx / D - S.dir * .6; dz = dz / D + (ZC - u.z) * .05; if (home < .8) { dx = S.dir * .1; dz += u.z >= e.z ? 1 : -1 } const x = u.x, z = u.z; this.stepTo(u, u.x + dx * 2, Math.max(0, Math.min(9, u.z + dz * 2)), m * this.slow(u)); if (Math.abs(u.x - x) + Math.abs(u.z - z) < m * .3) this.stepTo(u, u.x, u.z + (u.z >= e.z ? 1 : -1), m) }
+    flee(u, e, m) { if (u.hi || this.ordOf(u) !== 'roam') return; const S = u.S, home = this.prog(u); let dx = u.x - e.x, dz = u.z - e.z; const D = Math.max(.1, Math.sqrt(dx * dx + dz * dz)); dx = dx / D - S.dir * .6; dz = dz / D + (ZC - u.z) * .05; if (home < .8) { dx = S.dir * .1; dz += u.z >= e.z ? 1 : -1 } const x = u.x, z = u.z; this.stepTo(u, u.x + dx * 2, Math.max(0, Math.min(9, u.z + dz * 2)), m * this.slow(u)); if (Math.abs(u.x - x) + Math.abs(u.z - z) < m * .3) this.stepTo(u, u.x, u.z + (u.z >= e.z ? 1 : -1), m) }
     // มีฝ่ายตรงข้ามสู้กับตัวนี้อยู่หรือไม่
     held(e) { return e.S.foe.live.some(w => w.on === e) }
     fighting(u) { return !!u.on || this.held(u) }
@@ -282,9 +292,9 @@
     close(u) { const r = this.reach(u); let b = null, bd = 1e9; for (const e of u.S.foe.live) { const d = this.dist(u, e) + (e.lock ? 1 : 0); if (d < bd && this.dist(u, e) - (e.rad || 0) <= r && (!ROLE[u.role].rg || this.sight(u, e))) { bd = d; b = e } } return b }
     // เลือกแล้วลุยต่อจนจบ เปลี่ยนเป้าเฉพาะเมื่อเป้าใหม่ดีกว่าชัดเจน
     seek(u) {
-      const S = u.S, R = ROLE[u.role]; if (u.bait) { if (u.baitT > this.clock && S.foe.live.includes(u.bait)) return u.bait; u.bait = null } if (u.stick > this.clock && u.tgt && S.foe.live.includes(u.tgt) && this.can(u, u.tgt)) return u.tgt; let best = null, bs = 1e9; const hit = this.power(u) * R.atk, rc = this.reach(u);
+      const S = u.S, R = ROLE[u.role]; if (u.bait) { if (u.baitT > this.clock && S.foe.live.includes(u.bait)) return u.bait; u.bait = null } if (u.stick > this.clock && u.tgt && S.foe.live.includes(u.tgt) && this.can(u, u.tgt)) return u.tgt; let best = null, bs = 1e9; const hit = this.power(u) * R.atk, rc = this.reach(u), O = this.ordOf(u);
       for (const e of S.foe.live) {
-        const d = this.dist(u, e) - (e.rad || 0), can = d <= rc && (!R.rg || this.sight(u, e)); if (R.sp <= 0 && d > R.see) continue; if (u.role === 'S' && d > R.see && this.lead(u)) continue;
+        const d = this.dist(u, e) - (e.rad || 0), can = d <= rc && (!R.rg || this.sight(u, e)); if (R.sp <= 0 && d > R.see) continue; if (O === 'hold' && !can && (R.rg || !u.post || this.dist(e, u.post) > ORD.hold.post)) continue; if (u.role === 'S' && O !== 'die' && d > R.see && this.lead(u)) continue;
         let v = d - (e === u.tgt ? 1.5 : 0) + (e.lock ? 1.6 : 0) + (e.token ? .8 : 0) - (e === S.call && d < rc + 2 ? 1.6 : 0); if (this.doomed(e)) v += 2.5; if (e.hi && !R.rg) v += 1.5;
         if (u.role === 'R') { if (can) v = v * .35 - 2 + this.hp(e) / this.max(e) * 1.6 - (this.hp(e) + e.sh <= hit * 2 ? 1.5 : 0); for (const w of S.live) if (w !== u && w.on === e) v -= .25 }
         else {
@@ -321,7 +331,7 @@
       if (u.rush) { u.rush = false; p += 5000; this.say(u, 'พุ่งชน +5000') }
       if (u.c.num === 9 && u.S.live.some(w => w !== u && w.on === t)) p += 3000;
       if (u.c.num === 29 && u.hits % 3 === 0) { k = 2; this.say(u, 'ตีคู่ ×2') } if (this.rush) k *= 1 + (CFG.rush - this.t) / 10;
-      if (u.hi) k *= 1.15; const v = Math.max(100, Math.round((p * R.atk * k * this.hard(u) * (u.c.atkk || 1) + u.next) / 100) * 100), D = this.dist(u, t), far = R.rg && D > 1.1 ? D * .1 : 0, heavy = u.next > 0 || k >= 2; u.next = 0;
+      if (u.hi) k *= 1.15; if (this.ordOf(u) === 'die' && this.hp(u) < this.max(u) * .5) k *= ORD.die.up; if (this.ordOf(u) === 'hold' && this.atPost(u)) k *= ORD.hold.atk; const v = Math.max(100, Math.round((p * R.atk * k * this.hard(u) * (u.c.atkk || 1) + u.next) / 100) * 100), D = this.dist(u, t), far = R.rg && D > 1.1 ? D * .1 : 0, heavy = u.next > 0 || k >= 2; u.next = 0;
       const pl = R.rg && this.screen(u, t); if (pl) { this.shots.push({ at: this.clock + CFG.delay + far, u, b: pl, v }); this.ev('swing', { u, b: pl, v, far, heavy }); return }
       if (u.rad) for (const e of u.S.foe.live) if (e !== t && this.can(u, e)) this.shots.push({ at: this.clock + CFG.delay, u, t: e, v: Math.round(v * .6 / 100) * 100 });
       this.shots.push({ at: this.clock + CFG.delay + far, u, t, v }); this.ev('swing', { u, t, v, far, heavy });
@@ -329,8 +339,8 @@
     stepHits() { const now = this.shots.filter(s => s.at <= this.clock); if (!now.length) return; this.shots = this.shots.filter(s => s.at > this.clock); for (const s of now) {
         if (s.by) { if (s.t.S.live.includes(s.t)) this.wound(s.by.S, null, s.t, s.v); continue }
         const far = !!ROLE[s.u.role].rg; if (s.b) { this.hitBlock(s.b, s.v, s.u, far); continue } if (!s.t.S.live.includes(s.t)) continue; const t = s.t; this.wound(s.u.S, s.u, t, far && this.cover(t) ? s.v * .7 : s.v);
-        // แรงตีที่พลาดไปโดนอาคารและสิ่งกีดขวางรอบเป้า
-        for (let k = 0; k < 4; k++) { const b = this.grid[this.gi(t.x + [1, -1, 0, 0][k], t.z + [0, 0, 1, -1][k])]; if (b && (b.city || b.S !== s.u.S) && b.k !== 'oil') { this.hitBlock(b, s.v * .3, s.u, far); break } }
+        // แรงตีที่พลาดไปโดนอาคารและสิ่งกีดขวางฝั่งตรงข้ามรอบเป้า
+        for (let k = 0; k < 4; k++) { const b = this.grid[this.gi(t.x + [1, -1, 0, 0][k], t.z + [0, 0, 1, -1][k])]; if (b && b.S !== s.u.S && b.k !== 'oil') { this.hitBlock(b, s.v * .3, s.u, far); break } }
       } }
     // เกราะรับแทนเลือดก่อน แล้วจึงคิดดูดเลือดและมานา
     wound(S, a, t, v) {
@@ -341,13 +351,13 @@
     walk(u, x, z, m) { this.go(u, x, z, m); return Math.abs(u.x - x) + Math.abs(u.z - z) < .12 }
     // เดินหาศัตรูจนกว่าฝั่งหนึ่งจะหมดสนาม
     stepUnit(u, d) {
-      const S = u.S, R = ROLE[u.role], dir = S.dir; if (u.stun > this.clock || u.hush > this.clock || u.dash) { u.on = null; return } u.cd = Math.max(0, u.cd - d); u.think -= d; if (u.tgt && !S.foe.live.includes(u.tgt)) u.tgt = null; if (u.think <= 0 || !u.tgt) { u.think = .45 + this.R() * .1; u.tgt = this.seek(u) } if (u.bait && u.baitT > this.clock && S.foe.live.includes(u.bait)) u.tgt = u.bait;
+      const S = u.S, R = ROLE[u.role], dir = S.dir, O = this.ordOf(u); if (u.stun > this.clock || u.hush > this.clock || u.dash) { u.on = null; return } u.cd = Math.max(0, u.cd - d); u.think -= d; if (u.tgt && !S.foe.live.includes(u.tgt)) u.tgt = null; if (u.think <= 0 || !u.tgt) { u.think = .45 + this.R() * .1; u.tgt = this.seek(u) } if (u.bait && u.baitT > this.clock && S.foe.live.includes(u.bait)) u.tgt = u.bait;
       this.stepBoost(u, d); if (u.role === 'S') { this.addMp(u, MANA.regen * d); if (u.mp >= R.mp && this.mend(u)) return } let t = u.tgt; const reach = this.reach(u); let ok = !!t && this.can(u, t);
       // เป้าที่เลือกไว้เดินไปไม่ถึงแต่มีศัตรูอยู่ในระยะ ให้ตีตัวที่ตีถึงก่อน ไม่ยืนเฉย
       if (!ok && this.clock - u.last > .5) { const e = this.close(u); if (e) { t = u.tgt = e; ok = true; u.stick = this.clock + 1.6 } }
-      const m = R.sp * SPD * this.pace(u) * (u.rad ? FV.BOSS[u.c.boss].sp : 1) * (u.rush ? 1.45 : 1) * (this.rush ? 1.25 : 1) * d; u.on = ok ? t : null;
+      const m = R.sp * SPD * this.pace(u) * (u.rad ? FV.BOSS[u.c.boss].sp : 1) * (u.rush ? 1.45 : 1) * (this.rush ? 1.25 : 1) * (O === 'die' ? ORD.die.sp : 1) * d; u.on = ok ? t : null;
       // หลบรางไฟฟ้าและท่อไอน้ำตั้งแต่สัญญาณเตือน แทงก์ที่เลือดยังเยอะยอมยืนแลก
-      if (this.pulse && R.sp > 0 && this.at(u.x, u.z) === 'E' && !(u.role === 'T' && this.hp(u) > this.max(u) * .6)) { const s = t && this.gap(u, t) > 0 && !R.rg ? 1 : -1; this.stepTo(u, u.x + dir * s, u.z, m * 1.25); u.path = null; u.look = s; if (u.cd > 0 || !u.on) return }
+      if (this.pulse && R.sp > 0 && O !== 'die' && this.at(u.x, u.z) === 'E' && !(u.role === 'T' && this.hp(u) > this.max(u) * .6)) { const s = t && this.gap(u, t) > 0 && !R.rg ? 1 : -1; this.stepTo(u, u.x + dir * s, u.z, m * 1.25); u.path = null; u.look = s; if (u.cd > 0 || !u.on) return }
       if (u.on) {
         u.last = this.clock; u.dry = 0; u.wall = null; u.path = null; u.look = this.gap(u, t) >= 0 ? 1 : -1; this.meet(u, t); if (!S.live.includes(u) || !u.on) return;
         if (u.cd <= 0) { const b = u.role === 'R' && this.drum(u); if (b) return this.swingAt(u, b); if (!(R.mp && u.role !== 'S' && u.mp >= R.mp && this.ripe(u, d) && this.cast(u, t))) this.swing(u, t); return }
@@ -356,19 +366,21 @@
       }
       if (R.sp <= 0) return; u.look = 1;
       // อยู่บนที่สูง: ยิงต่อจนไม่มีเป้าจริง ๆ แล้วจึงลงมาเดินตาม
-      if (u.hi) { u.dry += d; if (u.cd <= 0) { const b = this.drum(u); if (b) return this.swingAt(u, b) } if (u.dry < (S.hold ? 99 : S.foe.live.some(e => this.dist(u, e) < reach + 3) ? 5 : 2.4)) return }
-      if (S.hold && u.post) { const e = t && this.dist(u, t) < 3.4 ? t : null; if (!e) { if (this.dist(u, u.post) > .3) this.walk(u, u.post.x, u.post.z, m); return } }
+      if (u.hi) { u.dry += d; if (u.cd <= 0) { const b = this.drum(u); if (b) return this.swingAt(u, b) } if (u.dry < (O === 'hold' ? 99 : O === 'die' ? .5 : S.hold ? 99 : S.foe.live.some(e => this.dist(u, e) < reach + 3) ? 5 : 2.4)) return }
+      // อยู่กับที่: ตัวประชิดก้าวออกไปรับได้นิดเดียวแล้วกลับจุดเดิม ตัวยิงไม่ขยับ
+      if (O === 'hold') { if (!u.post) u.post = { x: u.x, z: u.z }; if (!t || R.rg) { u.wall = null; if (this.dist(u, u.post) > .3) this.walk(u, u.post.x, u.post.z, m); return } }
+      if (S.hold && u.post && O !== 'die') { const e = t && this.dist(u, t) < 3.4 ? t : null; if (!e) { if (this.dist(u, u.post) > .3) this.walk(u, u.post.x, u.post.z, m); return } }
       // ตัดสินใจพังแล้วพังให้จบ เว้นแต่มีศัตรูเข้ามาถึงตัว
       if (u.wall) { const b = u.wall; if (b.hp <= 0) { u.wall = null; u.path = null } else if (this.bd(u, b) <= (R.rg ? R.rg : .95)) { u.last = this.clock; u.look = (b.x - u.x) * dir >= 0 ? 1 : -1; if (u.cd <= 0) this.swingAt(u, b); return } else { const X = Math.max(b.x0, Math.min(b.x0 + b.w, u.x)), Z = Math.max(b.z0, Math.min(b.z0 + b.h, u.z)); if (!this.stepTo(u, X, Z, m * this.slow(u)) && (u.wallT += d) > 2.5) { u.wall = null; u.path = null; u.wallT = 0 } return } }
       // ติดเพื่อนอยู่กับที่: เบียดผ่านและเปลี่ยนมุมเข้าตี ไม่ยืนรอคิว
       if (Math.abs(u.x - u.jx) + Math.abs(u.z - u.jz) > .22 || u.jx === undefined) { u.jx = u.x; u.jz = u.z; u.jt = 0 } else if ((u.jt += d) > .55) { u.jt = 0; u.ghost = this.clock + .9; u.turn = (u.turn || 0) + 1; u.path = null; if (u.turn % 3 === 0) u.think = 0 }
       let w = null;
-      if (u.role === 'S') { const e = this.threat(u, 1.9); if (e) return this.flee(u, e, m); const o = this.lead(u); if (o && !(t && o.on && this.clock - u.last > 2)) { const x = Math.max(.3, Math.min(LEN - .3, o.x - dir * 1.4)); if (this.dist(u, { x, z: o.z }) > .4) w = this.go(u, x, o.z, m * 1.15); if (w) { u.wall = w; u.wallT = 0 } return } }
-      if (S.way && !u.via && !u.rad && !u.vg) { if (this.viaDone(u, t)) u.via = true; else { const q = this.viaPt(u); w = this.go(u, q.x, q.z, m * (R.rg ? .82 : 1)); if (w) { u.wall = w; u.wallT = 0; this.ev('smash', { u, b: w }) } return } }
+      if (u.role === 'S' && O !== 'die') { const e = this.threat(u, 1.9); if (e) return this.flee(u, e, m); const o = this.lead(u); if (o && !(t && o.on && this.clock - u.last > 2)) { const x = Math.max(.3, Math.min(LEN - .3, o.x - dir * 1.4)); if (this.dist(u, { x, z: o.z }) > .4) w = this.go(u, x, o.z, m * 1.15); if (w) { u.wall = w; u.wallT = 0 } return } }
+      if (S.way && !u.via && !u.rad && !u.vg && O === 'roam') { if (this.viaDone(u, t)) u.via = true; else { const q = this.viaPt(u); w = this.go(u, q.x, q.z, m * (R.rg ? .82 : 1)); if (w) { u.wall = w; u.wallT = 0; this.ev('smash', { u, b: w }) } return } }
       if (t) {
         const s = this.gap(u, t) >= 0 ? 1 : -1; u.look = s;
         // แครี่ไม่เดินล้ำหน้าตัวชนของทีม
-        if (R.rg) { const f = S.live.some(w => (w.role === 'T' || w.role === 'F') && !w.trip), k = f && this.clock - u.last < 3 && !S.live.some(w => (w.role === 'T' || w.role === 'F') && this.gap(u, w) > .8) ? .2 : 1; w = this.go(u, t.x, t.z, m * k) }
+        if (R.rg) { const f = S.live.some(w => (w.role === 'T' || w.role === 'F') && !w.trip), k = f && O !== 'die' && this.clock - u.last < 3 && !S.live.some(w => (w.role === 'T' || w.role === 'F') && this.gap(u, w) > .8) ? .2 : 1; w = this.go(u, t.x, t.z, m * k) }
         else { const a = this.around(u, t), q = 1.4 + (t.rad || 0) + (u.rad || 0), x = t.x - dir * s * Math.cos(a) * q, z = t.z + Math.sin(a) * q, i = this.gi(x, z), f = z > ZMIN && z < ZMAX && this.wallFor(u, i) < 2; w = this.go(u, f ? x : t.x, f ? z : t.z, m) }
         if (w) { u.wall = w; u.wallT = 0; this.ev('smash', { u, b: w }) }
       }
@@ -385,7 +397,7 @@
     cast(u, t) {
       if (u.rad) return this.bossCast(u, t); const S = u.S, R = ROLE[u.role], p = this.power(u) * this.hard(u); let hit = [];
       if (u.role === 'T') { hit = S.foe.live.filter(e => !e.lock && this.near(u, e, MANA.tauntR)); for (const e of hit) { e.bait = u; e.baitT = this.clock + MANA.taunt; e.tgt = u } this.shield(u, this.max(u) * MANA.shield); u.cd = .5 }
-      else if (u.role === 'F' || u.vg) { hit = S.foe.live.filter(e => this.near(u, e, MANA.spinR)); const v = Math.round(p * R.atk * MANA.spin / 100) * 100; for (const e of hit) this.shots.push({ at: this.clock + CFG.delay, u, t: e, v }); for (const b of new Set(this.grid)) if (b && (b.city || b.S !== S) && b.k !== 'oil' && this.bd(u, b) < 1.4) this.shots.push({ at: this.clock + CFG.delay, u, b, v }); u.cd = R.int }
+      else if (u.role === 'F' || u.vg) { hit = S.foe.live.filter(e => this.near(u, e, MANA.spinR)); const v = Math.round(p * R.atk * MANA.spin / 100) * 100; for (const e of hit) this.shots.push({ at: this.clock + CFG.delay, u, t: e, v }); for (const b of new Set(this.grid)) if (b && b.S !== S && b.k !== 'oil' && this.bd(u, b) < 1.4) this.shots.push({ at: this.clock + CFG.delay, u, b, v }); u.cd = R.int }
       else { const e = S.foe.live.filter(e => this.dist(u, e) <= this.reach(u) + .4 && this.sight(u, e)).sort((a, b) => this.hp(a) - this.hp(b) || a.n - b.n)[0] || t, v = Math.round(p * R.atk * MANA.snipe / 100) * 100, far = Math.max(.12, this.dist(u, e) * .06); hit = [e]; this.shots.push({ at: this.clock + CFG.delay + far, u, t: e, v }); u.cd = R.int; this.ev('cast', { u, hit, far }); u.mp = 0; return true }
       u.mp = 0; this.ev('cast', { u, hit }); return true;
     }
@@ -483,7 +495,7 @@
       const it = { id: uid++, kind: this.R() < LOOT.coin ? 'coin' : 'box', x, z, at: this.clock, left: LOOT.life, wait: .4 + this.R() * 1.2, seen: [], done: false }; this.items.push(it); this.ev('drop', { it }); return it;
     }
     comer(S, it) { return S.live.find(u => u.trip && u.trip.it === it) || null }
-    canFetch(S, u) { return !!u && u.S === S && this.canShift(S, u) }
+    canFetch(S, u) { return !!u && u.S === S && this.ordOf(u) !== 'hold' && this.canShift(S, u) }
     fetcher(S, it) { const v = u => this.dist(u, it) + (this.fighting(u) ? 5 : 0) + (u.hi ? 9 : 0) + (u.vg ? 9 : 0) + (u.role === 'T' ? 1.5 : u.role === 'S' ? -.8 : 0); return S.live.filter(u => this.canFetch(S, u)).sort((a, b) => v(a) - v(b))[0] || null }
     fetch(S, it, u) { if (!it || it.done || this.comer(S, it)) return null; u = u || this.fetcher(S, it); if (!this.canFetch(S, u)) return null; u.trip = { it, leg: 'go', p: 0 }; u.tgt = u.on = null; this.ev('fetch', { S, u, it }); return u }
     recall(u) { if (!u || !u.trip) return false; u.trip = null; return true }
@@ -592,6 +604,8 @@
         if (n > S.cap && S.gold >= 4 && this.buyXp(S)) continue; const keep = need() || low ? 0 : this.round > 4 ? 10 : 4; if (S.gold >= keep + 2 + (low ? 1 : 2)) { this.reroll(S); continue } break;
       }
       this.arrange(S); this.aiShape(S); this.aiBuild(S);
+      // บอตบางฝั่งให้แครี่เฝ้าจุด นักสู้พุ่งใส่ บางฝั่งปล่อยเดินอิสระทั้งทีม
+      { const b = rnd(2); for (const u of S.rears) u.ord = !b ? 'roam' : u.role === 'R' ? 'hold' : u.role === 'F' ? 'die' : 'roam' }
       for (const u of S.rears) { const p = this.placeSkill(S, u); if (p && (p.cost !== 'CB1' || S.cb > 2)) p.run() }
       const spare = S.bench.filter(u => u && this.copies(S, u.id, u.star).length < 2 && !S.goal.includes(u.c.num) && u.c.g < S.vg.c.g).sort((a, b) => a.c.g - b.c.g); if (S.bench.filter(Boolean).length > 4) for (const u of spare.slice(0, 2)) this.sell(S, u);
     }
@@ -612,7 +626,7 @@
     }
     // Tide วิ่งไปรุมจุดที่เพื่อนกำลังสู้อยู่เอง ไม่ต้องสั่ง
     tactics(S) {
-      if (S.team !== 'TI' || this.clock < S.moveAt) return; const o = S.alive.find(w => w.on && w.role !== 'S'), u = o && S.alive.filter(w => w !== o && w.role !== 'S' && !this.fighting(w) && this.canShift(S, w) && !w.hi && !this.near(w, o, 2.6)).sort((a, b) => this.dist(a, o) - this.dist(b, o))[0];
+      if (S.team !== 'TI' || this.clock < S.moveAt) return; const o = S.alive.find(w => w.on && w.role !== 'S'), u = o && S.alive.filter(w => w !== o && w.role !== 'S' && !this.fighting(w) && this.canShift(S, w) && !w.hi && this.ordOf(w) !== 'hold' && !this.near(w, o, 2.6)).sort((a, b) => this.dist(a, o) - this.dist(b, o))[0];
       if (u) { S.moveAt = this.clock + 4; this.shift(S, u, o.x - S.dir * .3, o.z + (o.z > ZC ? -.8 : .8)) }
     }
     // บอตเลือกจังหวะใช้สกิลแวนการ์ด
@@ -631,11 +645,11 @@
   FV.Engine = Engine;
 
   // ---------- เก็บและคืนสภาพทีม ใช้ส่งข้ามเครื่องและเก็บทีมบอต
-  const du = u => u && { id: u.id, star: u.star, placed: u.placed, asked: !!u.asked, b: u.buffs.filter(b => b.keepOnce).map(b => b.v) };
+  const du = u => u && { id: u.id, star: u.star, placed: u.placed, asked: !!u.asked, o: u.ord || '', b: u.buffs.filter(b => b.keepOnce).map(b => b.v) };
   const KEEP = ['hand', 'deck', 'drop', 'soul', 'shop', 'perks', 'offer'], NUM = ['prize', 'fernUp', 'freeRivet', 'gold', 'xp', 'lv', 'lock', 'didLock', 'income', 'ai', 'name', 'team', 'bp', 'plan', 'goal', 'mid', 'ms', 'way'];
   FV.dump = S => { const o = { vg: du(S.vg), field: S.field.map(du), bench: S.bench.map(du), dmg: S.dmg.map(d => [d.id, d.up ? 1 : 0]), stats: { ...S.stats }, blocks: S.blocks.map(b => [b.k, b.c, b.l, b.hp, b.max, b.city ? 1 : 0, b.r, b.a, b.s || 0]) }; for (const k of KEEP) o[k] = S[k].slice(); for (const k of NUM) o[k] = S[k]; return o };
   FV.undump = (E, o) => {
-    const S = new Side(E, o.team, o.name, !!o.ai), mk = d => { if (!d) return null; const u = E.unit(S, d.id, d.star); u.placed = d.placed; u.asked = d.asked; u.buffs = d.b.map(v => ({ v, crit: 0, until: 0, keepOnce: true })); return u };
+    const S = new Side(E, o.team, o.name, !!o.ai), mk = d => { if (!d) return null; const u = E.unit(S, d.id, d.star); u.placed = d.placed; u.asked = d.asked; if (ORD[d.o]) u.ord = d.o; u.buffs = d.b.map(v => ({ v, crit: 0, until: 0, keepOnce: true })); return u };
     for (const k of KEEP) S[k] = o[k].slice(); for (const k of NUM) S[k] = o[k]; S.dmg = o.dmg.map(([id, up]) => ({ id, up: !!up })); S.field = o.field.map(mk); S.bench = o.bench.map(mk); S.vg = mk(o.vg); S.vg.vg = true; S.stats = { ...o.stats }; if (o.blocks) S.blocks = o.blocks.map(([k, c, l, hp, max, city, r, a, s]) => { const b = Object.assign(E.newBlock(k, c, l, !!city, 1, s || null), { hp, max, r, gone: hp <= 0 }); if (a) { b.a = a.slice(); [b.w, b.h] = E.foot(b) } return b }); return S;
   };
   // ฝั่งของบอส: ตัวเดียวบนสนาม ไม่มีป้อมให้บุก แรงขึ้นตามรอบ

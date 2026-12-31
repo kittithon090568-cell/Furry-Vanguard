@@ -124,7 +124,7 @@
     stepBoss(d) {
       if (this.bq.length) { const n = this.bq.filter(q => q.at <= this.clock); if (n.length) { this.bq = this.bq.filter(q => q.at > this.clock); for (const q of n) if (this.boss.live.includes(this.boss.vg)) q.f() } }
       const u = this.boss.vg, h = u.dash; if (!this.boss.live.includes(u)) return; this.addMp(u, 9 * d); if (!h) return; const m = Math.min(h.left, 10 * d); h.left -= m; u.look = h.dx * u.S.dir >= 0 ? 1 : -1; const x = u.x + h.dx * m, z = u.z + h.dz * m; if (x < .6 || x > LEN - .6 || z < 0 || z > LANES - 1) h.left = 0; else { u.x = x; u.z = z }
-      for (const b of new Set(this.grid)) if (b && !h.hit.has(b) && this.bd(u, b) < .7) { h.hit.add(b); this.hitBlock(b, 26000, u); if (b.hp > 0) h.left = Math.min(h.left, .4) }
+      for (const b of new Set(this.grid)) if (b && b.S !== u.S && !h.hit.has(b) && this.bd(u, b) < .7) { h.hit.add(b); this.hitBlock(b, 26000, u); if (b.hp > 0) h.left = Math.min(h.left, .4) }
       for (const e of u.S.foe.live.slice()) if (!h.hit.has(e) && this.dist(u, e) < 1.55) { h.hit.add(e); this.wound(u.S, u, e, h.v); if (u.S.foe.live.includes(e)) this.mv(e, e.x - h.dz * 1.1 * (((e.z - u.z) * h.dx - (e.x - u.x) * h.dz) >= 0 ? 1 : -1), e.z + h.dx * 1.1 * (((e.z - u.z) * h.dx - (e.x - u.x) * h.dz) >= 0 ? 1 : -1)) }
       if (h.left <= 0) { const p = this.free(u.x, u.z); u.x = p.x; u.z = p.z; u.dash = null; u.hush = this.clock + .5 }
     },

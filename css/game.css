@@ -102,3 +102,4 @@ button .ic{transition:fill .12s}button:hover:not(.dis):not(.on) .ic,button:focus
 .srow{cursor:default!important}.srow>svg:first-child{transition:opacity .12s}.srow.off1{opacity:.45}
 .tad{animation:tad .5s ease-in-out infinite alternate}.tar{animation:tar .5s ease-in-out infinite alternate}@keyframes tad{to{transform:translateY(-10px)}}@keyframes tar{to{transform:translateX(-10px)}}
 @media (prefers-reduced-motion:reduce){.tad,.tar,.tring{animation:none}}
+.ordr{outline:none}.ordr .bg{transition:fill .1s}.ordr:not(.on):hover .bg,.ordr:not(.on):focus-visible .bg{fill:#3A3F4C}.pk{cursor:help}

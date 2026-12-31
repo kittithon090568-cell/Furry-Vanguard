@@ -62,8 +62,10 @@
     at(x, z) { return this.terr[this.gi(x, z)] },
     // ระยะจากจุดถึงขอบสิ่งกีดขวาง
     bd(p, b) { const dx = Math.max(b.x0 - p.x, 0, p.x - b.x0 - b.w), dz = Math.max(b.z0 - p.z, 0, p.z - b.z0 - b.h); return Math.sqrt(dx * dx + dz * dz) },
-    // 0 เดินได้  1 ข้ามได้ (ของฝั่งตัวเอง)  2 ต้องพังก่อน  3 ปีนไม่ได้
-    wallFor(u, i) { if (this.terr[i] === 'H') return u.hi && this.gi(u.x, u.z) === i ? 0 : 3; const b = this.grid[i]; return !b ? 0 : b.S === u.S && !b.city ? 1 : 2 },
+    // อาคารหรือรถฝั่งตัวเอง ไม่ตี ให้เดินอ้อม
+    ours(u, i) { const b = this.grid[i]; return b && b.city && b.S === u.S ? b : null },
+    // 0 เดินได้  1 ข้ามได้ (ของที่ฝั่งตัวเองวาง)  2 ของฝั่งตรงข้าม ต้องพังก่อน  3 ผ่านไม่ได้
+    wallFor(u, i) { if (this.terr[i] === 'H') return u.hi && this.gi(u.x, u.z) === i ? 0 : 3; const b = this.grid[i]; return !b ? 0 : b.S !== u.S ? 2 : !b.city || u.sq === b || this.grid[this.gi(u.x, u.z)] === b ? 1 : 3 },
     // ขยับโดยไม่ทะลุของแข็ง ชนแล้วไถลไปตามขอบ
     mv(u, x, z) {
       x = Math.max(.05, Math.min(LEN - .05, x)); z = Math.max(ZMIN, Math.min(ZMAX, z)); const here = this.gi(u.x, u.z), ok = (a, b) => { const i = this.gi(a, b); return i === here || this.wallFor(u, i) < 2 };
@@ -82,37 +84,38 @@
       D[src] = 0; while (heap.length) {
         const [d, i] = pop(); if (done[i]) continue; done[i] = 1; if (i === goal) break; const x = i % LEN, z = (i - x) / LEN;
         for (const [a, b, w] of N8) {
-          const nx = x + a, nz = z + b; if (nx < 0 || nx >= LEN || nz < 0 || nz >= LANES) continue; const j = nz * LEN + nx; if (done[j]) continue; const f = this.wallFor(u, j); if (f === 3 && j !== goal) continue;
+          const nx = x + a, nz = z + b; if (nx < 0 || nx >= LEN || nz < 0 || nz >= LANES) continue; const j = nz * LEN + nx; if (done[j]) continue; const f = this.wallFor(u, j), own = this.ours(u, j); if (f === 3 && !own && j !== goal) continue;
           if (a && b && (this.wallFor(u, z * LEN + nx) > 1 || this.wallFor(u, nz * LEN + x) > 1)) continue;
-          let c = w; const t = this.terr[j]; if (t === 'W') c *= 1.8; if (t === 'E') c += hot ? 7 : 2.5; if (f === 1) c += 2; if (this.traps[j] && this.traps[j].k === 'wire' && this.traps[j].S !== u.S && this.traps[j].hp > 0) c += 1.6; if (f === 2) c += 1 + this.grid[j].hp / dps * sp * .55;
+          let c = w; const t = this.terr[j]; if (t === 'W') c *= 1.8; if (t === 'E') c += hot ? 7 : 2.5; if (own) c += 60; else if (f === 1) c += 2; if (this.traps[j] && this.traps[j].k === 'wire' && this.traps[j].S !== u.S && this.traps[j].hp > 0) c += 1.6; if (f === 2) c += 1 + this.grid[j].hp / dps * sp * .55;
           if (d + c < D[j]) { D[j] = d + c; P[j] = i; push([D[j], j]) }
         }
       }
       if (P[goal] < 0) return []; const r = []; for (let i = goal; i !== src && i >= 0; i = P[i]) r.push(i); return r.reverse();
     },
-    // เดินไปยังจุดหมายแบบอ้อมสิ่งกีดขวาง คืนสิ่งกีดขวางที่ต้องพังถ้าทางตัน
+    // เดินไปยังจุดหมายแบบอ้อมสิ่งกีดขวาง คืนของฝั่งตรงข้ามที่ต้องพังถ้าทางตัน
+    // ถ้าอาคารฝั่งเราปิดล้อมจนไม่มีทางอื่นเลย ให้ปีนข้าม (u.sq) แทนการพังของตัวเอง
     go(u, x, z, m) {
-      m *= this.slow(u); if (this.clear(u, x, z)) { u.path = null; this.stepTo(u, x, z, m); return null }
+      m *= this.slow(u); if (this.ours(u, this.gi(x, z))) { const q = this.free(x, z); x = q.x; z = q.z } if (this.clear(u, x, z)) { u.path = null; u.sq = null; this.stepTo(u, x, z, m); return null }
       const k = this.gi(x, z); if (!u.path || u.pk !== k || u.pv !== this.mapv || u.pt < this.clock) { u.path = this.route(u, k); u.pk = k; u.pv = this.mapv; u.pt = this.clock + 1.1 + (u.n % 5) * .1 }
       const p = u.path, X = i => i % LEN + .5, Z = i => Math.floor(i / LEN); while (p.length && Math.abs(X(p[0]) - u.x) + Math.abs(Z(p[0]) - u.z) < .4) p.shift(); while (p.length > 1 && this.clear(u, X(p[1]), Z(p[1]))) p.shift();
-      if (!p.length) { this.stepTo(u, x, z, m); return null } if (this.pulse && this.terr[p[0]] === 'E' && this.at(u.x, u.z) !== 'E' && !(u.role === 'T' && this.hp(u) > this.max(u) * .6)) return null; const b = this.grid[p[0]]; if (b && this.wallFor(u, p[0]) === 2) return b; this.stepTo(u, X(p[0]), Z(p[0]), m); return null;
+      u.sq = p.length ? this.ours(u, p[0]) : null; if (!p.length) { this.stepTo(u, x, z, m); return null } if (this.pulse && this.terr[p[0]] === 'E' && this.at(u.x, u.z) !== 'E' && !(u.role === 'T' && this.hp(u) > this.max(u) * .6)) return null; const b = this.grid[p[0]]; if (b && this.wallFor(u, p[0]) === 2) return b; this.stepTo(u, X(p[0]), Z(p[0]), m); return null;
     },
     stepTo(u, x, z, m) { const dx = x - u.x, dz = z - u.z, D = Math.sqrt(dx * dx + dz * dz); if (D <= m) { this.mv(u, x, z); return true } this.mv(u, u.x + dx / D * m, u.z + dz / D * m); return false },
     // จุดว่างใกล้จุดที่ขอ
     free(x, z) { const f = (a, b) => { const i = this.gi(a, b); return !this.grid[i] && this.terr[i] !== 'H' }; if (f(x, z)) return { x, z }; for (let r = 1; r < 5; r++) for (const [a, b] of N8) { const p = { x: Math.max(.4, Math.min(LEN - .4, x + a * r)), z: Math.max(0, Math.min(9, z + b * r)) }; if (f(p.x, p.z)) return p } return { x, z } },
 
     // ---------- ความเสียหายของสิ่งกีดขวาง
-    hitBlock(b, v, a, far) { if (!b || b.hp <= 0) return; if (far && b.k === 'tyre') v *= .5; v = Math.round(v / 100) * 100; if (v <= 0) return; b.hp = Math.max(0, b.hp - v); this.ev('chip', { b, v, a }); if (!b.hp) this.crumble(b, a) },
+    hitBlock(b, v, a, far) { if (!b || b.hp <= 0 || a && a.S === b.S) return; if (far && b.k === 'tyre') v *= .5; v = Math.round(v / 100) * 100; if (v <= 0) return; b.hp = Math.max(0, b.hp - v); this.ev('chip', { b, v, a }); if (!b.hp) this.crumble(b, a) },
     crumble(b, a) {
       if (b.gone) return; b.gone = true; b.hp = 0; for (let i = 0; i < this.grid.length; i++) if (this.grid[i] === b) this.grid[i] = null; this.mapv++; if (!b.city) b.S.blocks = b.S.blocks.filter(x => x !== b);
-      if (a && a.S) a.S.stats.broke = (a.S.stats.broke || 0) + 1; if (b.k === 'oil' || b.k === 'mine') this.booms.push({ at: this.clock + .14, b }); if (b.k === 'hydrant') this.flood(b); this.ev('break', { b, a });
+      if (a && a.S) a.S.stats.broke = (a.S.stats.broke || 0) + 1; if (b.k === 'oil' || b.k === 'mine') this.booms.push({ at: this.clock + .14, b, by: a && a.S }); if (b.k === 'hydrant') this.flood(b); this.ev('break', { b, a });
     },
     stepBooms() {
       const now = this.booms.filter(q => q.at <= this.clock); if (!now.length) return; this.booms = this.booms.filter(q => q.at > this.clock);
-      for (const { b } of now) {
+      for (const { b, by } of now) {
         this.ev('boom', { b, x: b.x, z: b.z }); const mine = b.k === 'mine', blast = mine ? FV.GEAR.mine : BUILD.blast, v0 = (BUILD.unit + BUILD.unitUp * this.round) * (mine ? .85 : 1), p = { x: b.x, z: b.z };
         for (const S of this.sides) for (const u of S.live.slice()) { if (mine && S === b.S) continue; const d = Math.max(0, this.dist(u, p) - (u.rad || 0)); if (d <= blast && S.live.includes(u)) this.wound(S.foe, null, u, v0 * (1 - .4 * d / blast)) }
-        for (const o of new Set(this.grid.filter(Boolean))) if (o !== b && !(mine && o.S === b.S) && this.bd(p, o) <= blast - .5) this.hitBlock(o, BUILD.block, null);
+        for (const o of new Set(this.grid.filter(Boolean))) if (o !== b && o.S !== by && !(mine && o.S === b.S) && this.bd(p, o) <= blast - .5) this.hitBlock(o, BUILD.block, null);
       }
     },
     // รางไฟฟ้าหรือท่อไอน้ำ: พัก เตือน แล้วทำงาน
@@ -122,9 +125,9 @@
     },
     // กระสอบทรายข้างตัวช่วยกันกระสุน
     cover(u) { const i = this.gi(u.x, u.z), x = i % LEN, z = Math.floor(i / LEN); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const X = x + a, Z = z + b; if (X < 0 || X >= LEN || Z < 0 || Z >= LANES) continue; const o = this.grid[Z * LEN + X]; if (o && o.k === 'bag' && o.S === u.S) return true } return false },
-    // ถังน้ำมันที่ยิงแล้วคุ้ม: โดนศัตรูหลายตัวและไม่โดนพวกเรา
+    // ถังน้ำมันฝั่งตรงข้ามที่ยิงแล้วคุ้ม: โดนศัตรูหลายตัวและไม่โดนพวกเรา
     drum(u) {
-      const r = this.reach(u); let best = null, bs = 1.5; for (const b of new Set(this.grid)) { if (!b || b.k !== 'oil' || this.dist(u, b) > r + .4 || !this.sight(u, b)) continue; const e = u.S.foe.live.filter(w => this.dist(w, b) <= BUILD.blast - .3).length, f = u.S.live.filter(w => this.dist(w, b) <= BUILD.blast).length, v = e - f * 1.5; if (v > bs) { bs = v; best = b } } return best;
+      const r = this.reach(u); let best = null, bs = 1.5; for (const b of new Set(this.grid)) { if (!b || b.k !== 'oil' || b.S === u.S || this.dist(u, b) > r + .4 || !this.sight(u, b)) continue; const e = u.S.foe.live.filter(w => this.dist(w, b) <= BUILD.blast - .3).length, f = u.S.live.filter(w => this.dist(w, b) <= BUILD.blast).length, v = e - f * 1.5; if (v > bs) { bs = v; best = b } } return best;
     },
 
     // น้ำหนักของแนวรับ ใช้ตัดสินว่าฝั่งไหนตั้งรับ ฝั่งไหนบุก

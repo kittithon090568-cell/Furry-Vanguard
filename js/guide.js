@@ -1,4 +1,4 @@
-// คำแนะนำทั้งหมดของเกม: แถบบอกทางมุมซ้ายล่าง ลูกศรชี้ปุ่ม ทัวร์หน้าจอ และสมุดภาพสอน
+// คำแนะนำทั้งหมดของเกม: แถบบอกทางมุมซ้ายล่าง ลูกศรชี้ปุ่ม การสอนทีละชิ้น และสมุดภาพสอน
 // กติกาเดียวกันทุกสนาม: ข้อความอยู่นอกพื้นสนาม บนสนามมีได้แค่กรอบกับลูกศรเล็ก
 (function () {
   const FV = window.FV, D = FV.D, S = FV.Screens, P = FV.Match.prototype, { poly, T, btn } = D;
@@ -11,46 +11,31 @@
     if (this.mode !== 'prep') { // ตอนสู้: แถบบางใต้ขอบสนาม ไม่ทับพื้นที่สู้
       const g = D.layer(par, 'in-f tipbar'), t = T(g, a, { f: 'TH', s: 22, lh: 30, c: 'yellow', x: 28, y: 895 }), v = T(g, b, { f: 'BB', s: 20, lh: 28, x: 28, y: 926 }), w = Math.max(t.offsetWidth, v.offsetWidth) + 62; g.prepend(D.svg(g, w, 74, D.pg([0, 0, w, 0, w - 14, 74, 0, 74], 'ink', { op: .92 }) + D.pg([0, 0, 8, 0, 8, 74, 0, 74], 'yellow'), 0, 890)); if (o.at) this.point(g, o.at, o.pt); return g;
     }
-    const g = D.layer(par, 'in-f tipbar'), t = T(g, a, { f: 'TH', s: 24, lh: 34, x: 30, y: 0, w: W - (o.step ? 104 : 56) }), v = T(g, b, { f: 'BB', s: 20, lh: 29, op: .9, x: 30, y: 0, w: W - 56 }), h = 26 + t.offsetHeight + v.offsetHeight, y = (o.y || (this.bOn ? 752 : END)) - h;
-    t.style.top = y + 9 + 'px'; v.style.top = y + 13 + t.offsetHeight + 'px'; g.prepend(D.svg(g, W, h, D.pg([0, 0, W, 0, W - 14, h, 0, h], 'ink', { op: .94 }) + D.pg([0, 0, 8, 0, 8, h, 0, h], 'yellow'), 0, y)); if (o.step) T(g, o.step, { s: 28, c: 'yellow', x: W - 74, y: y + 9 }); if (o.at) this.point(g, o.at, o.pt); return g;
+    const g = D.layer(par, 'in-f tipbar'), t = T(g, a, { f: 'TH', s: 24, lh: 34, x: 30, y: 0, w: W - (o.step ? 122 : 56) }), v = T(g, b, { f: 'BB', s: 20, lh: 29, op: .9, x: 30, y: 0, w: W - 56 }), n = o.cnt && o.cnt[1] > 1 ? 30 : 0, h = 26 + n + t.offsetHeight + v.offsetHeight, y = (o.y || (this.bOn ? 752 : END)) - h;
+    t.style.top = y + 9 + 'px'; v.style.top = y + 13 + t.offsetHeight + 'px'; g.prepend(D.svg(g, W, h, D.pg([0, 0, W, 0, W - 14, h, 0, h], 'ink', { op: .94 }) + D.pg([0, 0, 8, 0, 8, h, 0, h], 'yellow'), 0, y)); if (n) D.svg(g, 300, 16, Array.from({ length: o.cnt[1] }, (_, i) => `<polygon points="${i * 44 + 6} 0 ${i * 44 + 40} 0 ${i * 44 + 34} 14 ${i * 44} 14" fill="${i < o.cnt[0] ? Y : '#fff'}" fill-opacity="${i < o.cnt[0] ? 1 : .28}"/>`).join(''), 30, y + h - 32); if (o.step) T(g, o.step, { s: 28, c: 'yellow', x: W - 24 - o.step.length * 11, y: y + 9 }); if (o.at) this.point(g, o.at, o.pt); return g;
   };
   // กรอบกับลูกศรเล็กชี้ของที่ต้องกด: อยู่ขอบขวาชี้จากซ้าย นอกนั้นชี้จากบน
   P.point = function (g, [x, y, w, h], pt) {
     const e = D.svg(g, w + 20, h + 20, `<polygon points="22 8 ${w + 12} 8 ${w - 2} ${h + 10} 8 ${h + 10}" fill="none" stroke="${Y}" stroke-width="5" stroke-linejoin="round"/>`, x - 10, y - 10); e.classList.add('tring'); const [px, py, d] = pt || (x > 1600 && y < 700 ? [x - 6, y + h / 2, 'r'] : [x + w / 2, y - 6, 'd']);
-    const V = { d: ["M14 4V20H4L22 42L40 20H30V4Z", px - 22, py - 44], r: ["M4 14H20V4L42 22L20 40V30H4Z", px - 44, py - 22], l: ["M40 14H24V4L2 22L24 40V30H40Z", px - 44, py - 22] }[d]; D.svg(g, 44, 44, `<path d="${V[0]}" fill="${Y}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`, V[1], V[2]).classList.add(d === "d" ? "tad" : "tar");
+    const V = { d: ["M14 4V20H4L22 42L40 20H30V4Z", px - 22, py - 44], r: ["M4 14H20V4L42 22L20 40V30H4Z", px - 44, py - 22], l: ["M40 14H24V4L2 22L24 40V30H40Z", px, py - 22], u: ["M14 40V24H4L22 2L40 24H30V40Z", px - 22, py] }[d]; D.svg(g, 44, 44, `<path d="${V[0]}" fill="${Y}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`, V[1], V[2]).classList.add("du".includes(d) ? "tad" : "tar");
   };
   // กฎพิเศษของด่าน: บรรทัดเดียวใต้นาฬิกา ที่เดียวกับป้ายเหตุการณ์
   P.ruleBar = function (s, a, b) { const g = D.layer(s, 'in-f'), t = T(g, a, { f: 'TH', s: 22, c: 'yellow', x: 0, y: 73 }), v = T(g, b, { f: 'BB', s: 20, x: 0, y: 75 }), w = t.offsetWidth + v.offsetWidth + 62, L = 960 - w / 2; t.style.left = L + 24 + 'px'; v.style.left = L + 40 + t.offsetWidth + 'px'; g.prepend(poly(g, [L + 8, 72, L + w + 8, 72, L + w - 2, 108, L - 2, 108], 'ink', { op: .92 })) };
 
-  // ---------- ทัวร์หน้าจอจริง: ฉากมืดลง เหลือของที่อธิบายสว่าง มีลูกศรจากป้ายไปหาของ
-  // [กรอบของ, ป้าย x, y, กว้าง, หัวข้อ, คำอธิบาย, เส้นลูกศร]
-  const TOUR = [
-    ['แถบล่าง ใช้ทองซื้อทุกอย่าง', [
-      [[14, 994, 186, 74], 44, 640, 330, 'BUY XP', 'จ่าย 4 ทองได้ 4 XP\nเลเวลคือจำนวนยูนิตที่วางได้', [110, 772, 110, 988]],
-      [[196, 994, 184, 74], 300, 452, 330, 'REFRESH', 'จ่าย 2 ทอง\nสุ่มการ์ดชุดใหม่ 5 ใบ', [389, 584, 389, 850, 290, 880, 290, 988]],
-      [[380, 994, 78, 74], 404, 640, 300, 'LOCK', 'เก็บการ์ดชุดนี้ไว้\nถึงรอบหน้า ไม่เสียทอง', [420, 772, 420, 988]],
-      [[464, 912, 1064, 158], 790, 640, 420, 'ร้านค้า', 'คลิกเพื่อซื้อ ชื่อเดียวกัน 3 ใบรวมดาว\nชี้ค้างเพื่ออ่านสกิล', [1000, 772, 1000, 906]],
-      [[1552, 910, 352, 78], 1360, 600, 460, 'ทองและดอกเบี้ย', 'ได้รอบละ 5 ทอง\nเหลือข้ามรอบทุก 10 ได้เพิ่มอีก 1\nช่องเหลืองคือดอกเบี้ยที่ได้แล้ว', [1700, 764, 1700, 904]]]],
-    ['ข้อมูลรอบตัวและทีม', [
-      [[0, 0, 250, 66], 190, 130, 340, 'เลือดป้อมเรา', 'แพ้หนึ่งรอบป้อมเสีย 1\nหมดแล้วแพ้ทั้งแมตช์', [240, 124, 170, 72]],
-      [[700, 0, 520, 70], 790, 130, 360, 'รอบและเวลา', 'หมดเวลาแล้วทีมจะล็อก\nบทเรียนนี้ไม่จับเวลา', [960, 124, 960, 76]],
-      [[0, 84, 116, 46], 190, 296, 380, 'โบนัสทีม', 'บทบาทเดียวกันครบ 2 หรือ 4 ตัว\nได้โบนัส ชี้เพื่ออ่าน', [184, 330, 60, 330, 60, 136]],
-      [[1742, 78, 172, 238], 1270, 210, 380, 'แวนการ์ด', 'กด RIDE เพิ่มเกรดได้รอบละครั้ง\nยูนิตเกรดสูงกว่าแวนการ์ดวางไม่ได้', [1660, 270, 1736, 270]],
-      [[1742, 318, 172, 52], 1270, 400, 380, 'การ์ดในมือ', 'ไว้กันตอนป้อมโดนบุก', [1660, 440, 1700, 440, 1700, 344, 1736, 344]],
-      [[430, 794, 1044, 108], 640, 560, 400, 'ที่นั่งสำรอง', 'ตัวที่ซื้อมารอตรงนี้\nลากลงสนามฝั่งเรา', [840, 692, 840, 788]],
-      [[1476, 828, 266, 70], 1090, 560, 380, 'BUILD', 'วางของกั้นทางศัตรู\nใช้แต้มก่อสร้าง ไม่ใช้ทอง', [1430, 692, 1430, 740, 1600, 780, 1600, 822]],
-      [[1550, 986, 356, 80], 1530, 560, 360, 'READY', 'จัดทีมเสร็จแล้วกดเพื่อเริ่มสู้\nพอเริ่มแล้วย้ายตัวไม่ได้', [1800, 692, 1800, 980]]]],
-  ];
-  P.tour = function () {
-    return new Promise(done => {
-      this.hold++; let i = 0; const o = D.layer(this.over, 'in-f tour'), end = () => { this.keys = null; o.remove(); this.hold--; this.redraw(); done() }, go = () => { if (++i >= TOUR.length) end(); else draw() };
-      const draw = () => {
-        const [head, L] = TOUR[i]; o.innerHTML = ''; const h = D.svg(o, 1920, 1080, `<path fill="${K}" fill-opacity=".8" fill-rule="evenodd" d="M0 0H1920V1080H0Z${L.map(([[x, y, w, h]]) => `M${x} ${y}V${y + h}H${x + w}V${y}Z`).join('')}"/>` + L.map(([[x, y, w, h]]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>`).join('')); const z = D.layer(o); z.classList.add('hit'); z.style.cursor = 'default'; z.onclick = go;
-        for (const [, x, y, w, a, b, q] of L) { const n = q.length, ax = q[n - 2], ay = q[n - 1], an = Math.atan2(ay - q[n - 3], ax - q[n - 4]) * 180 / Math.PI, bx = ax - Math.cos(an * Math.PI / 180) * 18, by = ay - Math.sin(an * Math.PI / 180) * 18; D.svg(o, 1920, 1080, `<polyline points="${q.slice(0, n - 2).join(' ')} ${bx} ${by}" fill="none" stroke="${Y}" stroke-width="5" stroke-linejoin="round"/><path d="M0 0L-26 -14V14Z" fill="${Y}" transform="translate(${ax} ${ay}) rotate(${an})"/>`); const g = D.layer(o), lines = b.split('\n').length, H = 54 + lines * 30 + 14; poly(g, [x + 12, y, x + w, y, x + w - 12, y + H, x, y + H], 'white'); T(g, a, { f: /[ก-๙]/.test(a) ? 'TH' : 'L', s: /[ก-๙]/.test(a) ? 26 : 36, c: 'ink', x: x + 28, y: y + 7 }); T(g, b, { f: 'BB', s: 20, lh: 30, c: 'ink', x: x + 27, y: y + 51, w: w - 44 }) }
-        if (i) T(o, head, { f: 'TH', s: 34, c: 'yellow', cx: 960, y: 960 }); else T(o, head, { f: 'TH', s: 34, c: 'yellow', cx: 960, y: 130 }); const by = i ? 1010 : 200; btn(o, 800, by, 200, 52, i < TOUR.length - 1 ? 'NEXT' : 'START', { on: 1, s: 38, sub: `${i + 1}/${TOUR.length}`, go }); btn(o, 1020, by, 130, 52, 'SKIP', { s: 34, go: end }); FV.Sfx.ui(1);
-      }; this.keys = e => { if (e.code === 'Space' || e.code === 'Enter') go(); else if (e.code === 'Escape') end() }; draw();
-    });
+  // ---------- ส่องทีละชิ้น: ฉากมืดลง เหลือของชิ้นเดียวที่กำลังสอน กับการ์ดบอกว่าคืออะไรและต้องทำอะไร
+  // o.at = กรอบของชิ้นนั้น, o.a = ชื่อ, o.b = คืออะไร, o.d = ต้องทำอะไร, o.i กับ o.n = ขั้นที่, o.go กับ o.skip = ปุ่ม
+  P.spotOn = function (par, o) {
+    const g = D.layer(par, 'in-f spot'), [x, y, w, h] = o.at, z = D.svg(g, 1920, 1080, `<path fill="${K}" fill-opacity=".74" fill-rule="evenodd" d="M0 0H1920V1080H0ZM${x} ${y}V${y + h}H${x + w}V${y}Z"/>`); z.style.pointerEvents = 'none'; const bg = D.layer(g); bg.classList.add('hit'); bg.style.cursor = 'default';
+    const CW = 620, IN = 150, c = D.layer(g), t = T(c, o.a, { f: /[ก-๙]/.test(o.a) ? 'TH' : 'L', s: /[ก-๙]/.test(o.a) ? 32 : 46, c: 'ink', x: 0, y: 0 }), b = T(c, o.b, { f: 'BB', s: 23, lh: 34, c: 'ink', x: 0, y: 0, w: CW - IN - 40 }), d = o.d && T(c, o.d, { f: 'TH', s: 22, lh: 32, c: 'white', x: 0, y: 0, w: CW - IN - 124 }), hb = 66 + b.offsetHeight + 18, hd = d ? Math.max(32, d.offsetHeight) + 22 : 0, H = Math.max(168, hb + hd), A = H + 74;
+    let X, Y, pt; const cx = x + w / 2, mid = v => Math.max(40, Math.min(1880 - CW, v));
+    if (y < 200 && h < 200) { X = mid(cx - CW / 2); Y = y + h + 66; pt = [cx, y + h + 8, 'u'] } else if (y > 560) { X = mid(cx - CW / 2); Y = y - A - 58; pt = [cx, y - 8, 'd'] } else { const L = cx > 960; X = L ? x - CW - 66 : x + w + 66; Y = Math.max(90, Math.min(1040 - A, y + h / 2 - H / 2)); pt = L ? [x - 8, y + h / 2, 'r'] : [x + w + 8, y + h / 2, 'l'] }
+    c.prepend(D.svg(c, CW, H, D.pg([14, 0, CW, 0, CW - 14, H, 0, H], 'white') + D.pg([14, 0, IN - 12, 0, IN - 26, H, 0, H], 'tide') + (d ? D.pg([IN - 26 + 12 * hd / H, H - hd, CW - 14 + 14 * hd / H, H - hd, CW - 14, H, IN - 26, H], 'ink') : ''), X, Y));
+    const m = document.createElement('div'); m.style.cssText = `position:absolute;left:${X}px;top:${Y - 34}px;width:${IN}px;height:${H + 34}px;clip-path:polygon(10% 0,100% 0,${(IN - 26) / IN * 100}% 100%,0 100%);overflow:hidden`; c.appendChild(m); const im = FV.Screens.img(m, 'mira-' + (o.face || 'happy'), -42, 0, 230, 282, 'contain'); im.style.objectPosition = '50% 0';
+    const at = (e, l, p) => { e.style.left = l + 'px'; e.style.top = p + 'px'; c.appendChild(e) }; at(t, X + IN, Y + (/[ก-๙]/.test(o.a) ? 12 : 6)); at(b, X + IN, Y + 64); if (d) { const q = Y + H - hd; at(d, X + IN + 84, q + 10); T(c, 'ต้องทำ', { f: 'TH', s: 20, c: 'yellow', x: X + IN, y: q + 12 }) } T(c, `${o.i}/${o.n}`, { s: 30, c: 'ink', op: .6, x: X + CW - 92, y: Y + 10 });
+    btn(g, X + CW - 226, Y + H + 14, 200, 52, 'NEXT', { on: 1, s: 38, key: 'Space', go: o.go }); btn(g, X + CW - 448, Y + H + 14, 196, 52, 'SKIP', { s: 32, sub: 'ข้ามคำอธิบาย', ss: 17, gap: 8, go: o.skip }); this.point(g, o.at, pt); return g;
   };
+  // ทำขั้นนั้นสำเร็จ: แถบเหลืองสั้น ๆ ก่อนไปขั้นต่อไป
+  P.good = function (par, a) { const g = D.layer(par, 'in-l tipbar'), y = (this.bOn ? 752 : END) - 74, t = T(g, a, { f: 'TH', s: 24, c: 'ink', x: 74, y: y + 18, w: 300 }); g.prepend(D.svg(g, W, 74, D.pg([0, 0, W, 0, W - 14, 74, 0, 74], 'yellow') + `<path d="M24 38L38 52L60 22" fill="none" stroke="${K}" stroke-width="8"/>`, 0, y)); if (t.offsetHeight > 40) t.style.top = y + 6 + 'px'; return g };
 
   // ---------- สมุดภาพสอน
   const TH = /[ก-๙]/, CO = { T: 8, F: 7, S: 6, R: 5 }, ROW = { 1: [2], 2: [1, 4], 3: [1, 2, 4], 4: [0, 2, 3, 5] };
@@ -80,7 +65,7 @@
         arrow(p, [x + 8 * C + 36, at(9, 1)[1], at(...at0[bad ? 0 : 1])[0] + 50, at(...at0[bad ? 0 : 1])[1]], '#FF4B3A', 8); U.forEach((id, i) => unit(p, id, at(...at0[i]), 100, 0, bad && i === 0)); L.forEach(([a, b], i) => { const y = BY + 440 + i * 62; D.svg(p, 32, 32, bad ? '<path d="M5 5L27 27M27 5L5 27" stroke="#FF4B3A" stroke-width="7"/>' : `<path d="M3 17L12 26L29 6" fill="none" stroke="${Y}" stroke-width="7"/>`, x, y + 8); T(p, a, { f: 'TH', s: 22, x: x + 46, y: y - 1 }); T(p, b, { f: 'BB', s: 20, op: .85, x: x + 46, y: y + 28 }) })
       };
       side(BX, 1, [[8, 1], [6, 2], [2, 0], [6, 1]], [7, 2], [['แครี่อยู่หน้าสุด', 'เลือดน้อยที่สุดในทีม ล้มก่อนได้ยิง'], ['ยืนชิดถังน้ำมัน', 'ถังแตกแล้วระเบิดโดนพร้อมกันหลายตัว'], ['ซัพพอร์ตอยู่คนเดียวข้างหลัง', 'ช่วยใครไม่ถึง โบนัสบูสต์ก็ไม่ทำงาน']]);
-      side(BX + 826, 0, [[4, 1], [7, 1], [5, 2], [7, 2]], [9, 3], [['แครี่หลังแทงก์ 3 ช่อง บนแท่นสูง', 'ยิงถึงศัตรูที่กำลังตีแทงก์อยู่'], ['ห่างถังน้ำมันเกิน 2 ช่อง', 'รอศัตรูเดินเข้าไปใกล้แล้วให้แครี่ยิงถัง'], ['ซัพพอร์ตอยู่กลาง ทุกคนไม่เกิน 3 ช่อง', 'ฟื้นเลือดแทงก์และเติมมานาแครี่ได้ทั้งคู่']]);
+      side(BX + 826, 0, [[4, 1], [7, 1], [5, 2], [7, 2]], [9, 3], [['แครี่หลังแทงก์ 3 ช่อง บนแท่นสูง', 'ยิงถึงศัตรูที่กำลังตีแทงก์อยู่'], ['ห่างถังน้ำมันเกิน 2 ช่อง', 'แครี่ยิงถังฝั่งศัตรูเองเมื่อศัตรูยืนใกล้'], ['ซัพพอร์ตอยู่กลาง ทุกคนไม่เกิน 3 ช่อง', 'ฟื้นเลือดแทงก์และเติมมานาแครี่ได้ทั้งคู่']]);
     }],
     star: ['STARS', 'รวมดาว', 'การ์ดชื่อเดียวกัน 3 ใบรวมเป็นตัวที่แข็งขึ้นเอง', (p, k) => {
       const id = FV.combo(k).find(i => FV.CARDS[i].role === 'T') || pick(k, 'T'), y = BY + 60; for (let i = 0; i < 3; i++) D.card(p, id, BX + i * 96, y + i * 14, .86, 1, 0); arrow(p, [BX + 430, y + 160, BX + 560, y + 160], Y, 8); T(p, '1 ดาว 3 ใบ', { f: 'TH', s: 26, x: BX + 100, y: y + 336 });
@@ -117,4 +102,6 @@
   S.guide.pages = Object.keys(PAGE);
 })();
 // กรอบของปุ่มบนจอเตรียมทีม กับจุดที่ลูกศรชี้ [กรอบ, [ปลาย x, y, ทิศ]]
-window.FV.HUD = { SHOP: [[464, 914, 1064, 158], [546, 906, 'd']], RIDE: [[1742, 256, 168, 60], [1888, 256, 'd']], BENCH: [[558, 796, 912, 106], [620, 792, 'd']], BUILD: [[1476, 830, 262, 68]], READY: [[1550, 988, 356, 78], [1552, 1027, 'r']], XP: [[14, 996, 190, 70], [109, 1002, 'd']], ROLL: [[192, 996, 196, 70], [288, 1002, 'd']], COMBO: [[0, 398, 172, 50], [218, 423, 'l']] };
+window.FV.HUD = { SHOP: [[464, 914, 1064, 158], [546, 906, 'd']], RIDE: [[1742, 256, 168, 60], [1888, 256, 'd']], BENCH: [[558, 796, 912, 106], [620, 792, 'd']], BUILD: [[1476, 830, 262, 68]], READY: [[1550, 988, 356, 78], [1552, 1027, 'r']], XP: [[14, 996, 190, 70], [109, 1002, 'd']], ROLL: [[192, 996, 196, 70], [288, 1002, 'd']], COMBO: [[0, 398, 172, 50], [174, 423, 'l']], FORT: [[0, 0, 300, 66]], FOE: [[1620, 0, 300, 66]], TIME: [[700, 0, 520, 70]], GOLD: [[1552, 910, 352, 78]], LV: [[14, 910, 440, 82]], VG: [[1742, 78, 172, 178]], HAND: [[1742, 318, 172, 52], [1738, 344, 'r']], LOCK: [[380, 994, 78, 74], [420, 988, 'd']], BP: [[316, 770, 144, 140]] };
+// ช่องที่ i ของแท่นวางของ
+window.FV.HUD.dev = i => [[462 + i * 164, 736, 164, 294]];

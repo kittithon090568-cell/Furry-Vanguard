@@ -31,6 +31,10 @@
   D.icon = (k, x, y, z, c = '#fff', op = 1) => `<path transform="translate(${x} ${y}) scale(${z / 40})" d="${IC[k]}" fill="${c}" fill-rule="evenodd" fill-opacity="${op}"/>`;
   D.role = (r, x, y, z, c) => `<g transform="translate(${x} ${y}) scale(${z / 40})"><polygon points="20 0 38 10 38 30 20 40 2 30 2 10" fill="${c || FV.ROLE[r].col}" stroke="#0C0D11" stroke-width="3"/><g fill="#0C0D11">${RI[r]}</g></g>`;
 
+  // ไอคอนคำสั่งยูนิต วาดในช่อง 24 × 24
+  const OI = { hold: 'M9 1H15V9H20L12 18L4 9H9ZM2 20H22V23.500H2Z', roam: 'M12 .5L16.500 6H13.700V10.300H18V7.500L23.500 12L18 16.500V13.700H13.700V18H16.500L12 23.500L7.500 18H10.300V13.700H6V16.500L.5 12L6 7.500V10.300H10.300V6H7.500Z', die: 'M12 1C6 1 2 5 2 10.500C2 14 3.500 16.200 6 17.500V23H18V17.500C20.500 16.200 22 14 22 10.500C22 5 18 1 12 1ZM8 8.500A2.600 2.600 0 1 0 8 13.700A2.600 2.600 0 1 0 8 8.500ZM16 8.500A2.600 2.600 0 1 0 16 13.700A2.600 2.600 0 1 0 16 8.500Z' };
+  D.ord = (k, x, y, z, c, edge) => `<path transform="translate(${x} ${y}) scale(${z / 24})" d="${OI[k]}" fill="${c || FV.ORD[k].col}" fill-rule="evenodd"${edge ? ' stroke="#0C0D11" stroke-width="5" stroke-linejoin="round" paint-order="stroke"' : ''}/>`;
+
   // ---------- การ์ดตั๋วรถไฟ
   const star = (x, y, r, f) => { let p = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .46 : r; p.push((x + Math.cos(a) * q).toFixed(1), (y + Math.sin(a) * q).toFixed(1)) } return `<polygon points="${p.join(' ')}" fill="${f}"/>` };
   D.star = star;

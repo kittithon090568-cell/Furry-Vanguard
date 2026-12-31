@@ -75,13 +75,13 @@
       S.offer = this.offers(); S.pick = null; S.frees = 0; if (this.o.plain) return; const t = this.kindOf(r), e = this.evOf(r); if (r > 1) { if (this.has(S, 'rich')) S.gold += 2; if (this.has(S, 'scholar')) this.addXp(S, 2); if (this.has(S, 'builder')) S.bp = Math.min(FV.BUILD.cap, S.bp + 2) }
       if (t === 'supply') { S.gold += 3; S.bp = Math.min(FV.BUILD.cap + 3, S.bp + 3) } if (e === 'sale') S.frees = 3;
       if (t === 'card') S.pick = { t, L: take(Object.keys(PERK).filter(k => !PERK[k].off && !this.has(S, k)), 3).map(k => 'p:' + k) }; else if (t === 'loot') S.pick = { t, L: this.things(S, 3) };
-      else if (t === 'market') { const g = Math.min(3, S.vg.c.g + 1), P = FV.POOL.map(n => FV.id(S.team, n)).filter(id => FV.CARDS[id].g <= g && FV.CARDS[id].g >= g - 1), n = 3 + (S.life <= 8 ? 1 : 0) + (S.life <= 4 ? 1 : 0); S.pick = { t, L: [...take(P, 2).map(id => 'u:' + id + ':2'), ...this.things(S, n - 2)] } }
+      else if (t === 'market') { const g = Math.min(3, S.vg.c.g + 1), P = FV.POOL.map(n => FV.id(S.team, n)).filter(id => FV.CARDS[id].g <= g && FV.CARDS[id].g >= g - 1), n = 3 + (S.life <= this.lifeAt(.62) ? 1 : 0) + (S.life <= this.lifeAt(.31) ? 1 : 0); S.pick = { t, L: [...take(P, 2).map(id => 'u:' + id + ':2'), ...this.things(S, n - 2)] } }
       else if (S.prize) S.pick = { t: 'prize', L: this.things(S, 3) }; if (S.prize && t !== 'boss') S.prize = 0;
     },
     choose(S, i) { const q = S.pick; if (!q || !q.L[i]) return false; S.pick = null; const [t, k, n] = q.L[i].split(':'); if (t === 'p') S.perks.push(k); else if (t === 'u') this.give(S, k, +n); else ITEM[k].run(this, S); this.ev('pick', { S, id: q.L[i] }); return true },
     // ยูนิตฟรี ที่นั่งเต็มแล้วได้เป็นทองแทน
     give(S, id, star) { const u = this.unit(S, id, star), f = S.bench.indexOf(null); if (f < 0) { S.gold += this.price(u); return null } S.bench[f] = u; this.merge(S, u); return u },
-    aiChoose(S) { const q = S.pick; if (!q) return; const n = {}; for (const u of S.all()) n[u.role] = (n[u.role] || 0) + 1; const v = s => { const [t, k] = s.split(':'); return Math.random() * 2 + (t === 'p' ? (n[PERK[k].r] || 0) * .5 + ({ crowd: 2, edge: 1.5, iron: 1.5 }[k] || 0) : t === 'u' ? 2.4 : { star: 3, heart: S.life < 6 ? 4 : 1.5, crown: 2, gold: 2 }[k] || 1) }; this.choose(S, q.L.map((s, i) => [v(s), i]).sort((a, b) => b[0] - a[0])[0][1]) },
+    aiChoose(S) { const q = S.pick; if (!q) return; const n = {}; for (const u of S.all()) n[u.role] = (n[u.role] || 0) + 1; const v = s => { const [t, k] = s.split(':'); return Math.random() * 2 + (t === 'p' ? (n[PERK[k].r] || 0) * .5 + ({ crowd: 2, edge: 1.5, iron: 1.5 }[k] || 0) : t === 'u' ? 2.4 : { star: 3, heart: S.life <= this.lifeAt(.4) ? 4 : 1.5, crown: 2, gold: 2 }[k] || 1) }; this.choose(S, q.L.map((s, i) => [v(s), i]).sort((a, b) => b[0] - a[0])[0][1]) },
 
     // ---------- ตัวคูณตอนสู้
     hard(u) { const S = u.S; return (this.has(S, 'edge') ? 1.1 : 1) * (u.vg && this.has(S, 'champion') ? 1.25 : 1) * (this.evt === 'rage' ? 1.25 : 1) * (u.lit > this.clock ? 1.12 : 1) },

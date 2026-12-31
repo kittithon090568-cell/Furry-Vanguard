@@ -10,9 +10,9 @@
 
 ## เล่น
 
-- เปิด `index.html` ด้วย Edge หรือ Chrome เล่นได้ทั้ง STORY, TUTORIAL และ MATCH แบบ SOLO (ต้องต่อเน็ตเพื่อโหลด three.js และฟอนต์)
+- เปิด `index.html` ด้วย Edge หรือ Chrome เล่นได้ทั้ง STORY, TUTORIAL และ MATCH กับบอต (NEW ROOM แล้ว FILL BOTS) (ต้องต่อเน็ตเพื่อโหลด three.js และฟอนต์)
 - เล่นกับเพื่อนในห้องเดียวกัน: เปิด `start-server.cmd` (เครื่องเดียว) หรือ `start-server-wifi.cmd` (วง Wi-Fi เดียวกัน) แล้วสร้างห้อง ที่ว่างเติมบอตได้
-- บนเว็บ Vercel: ห้องใช้ `api/room.mjs` (WebSocket) กับฐานข้อมูล Turso ต้องมี `TURSO_DATABASE_URL` และ `TURSO_AUTH_TOKEN` ในโปรเจกต์ ถ้าไม่มี ห้องจะปิดอยู่และเล่น SOLO ได้ตามปกติ
+- บนเว็บ Vercel: ห้องใช้ `api/room.mjs` (WebSocket) กับฐานข้อมูล Turso ต้องมี `TURSO_DATABASE_URL` และ `TURSO_AUTH_TOKEN` ในโปรเจกต์ ถ้าไม่มี NEW ROOM จะเปิดห้อง OFFLINE เล่นกับบอตได้ แต่เพื่อนเข้าไม่ได้
 
 ## ถ้าภาพกระตุก
 

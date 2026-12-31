@@ -3,7 +3,7 @@
 (function () {
   const FV = window.FV;
   const CFG = FV.CFG = {
-    prep: 95, prep1: 120, battle: 75, handMax: 10, starPow: 3000, benchSize: 7, income: 5, startGold: 8, life: 13, lv0: 3, lvMax: 8,
+    prep: 95, prep1: 120, battle: 75, handMax: 10, starPow: 3000, benchSize: 7, income: 5, startGold: 8, life: 13, storyLife: 6, interest: 6, lv0: 3, lvMax: 8,
     dash: 4.2, trig: FV.TRIGGER_SEC, delay: .3, rush: 20, late: 5, lateUp: 4000, help: 1000, open: 8, mateUp: 1000, combo: 4, boost: .38, boostT: 2.6,
   };
   const { LANES, COLS, LEN, ZC } = FV.GEO, NEAR = 2.9, ZMIN = -.3, ZMAX = 9.3, SPD = 1.7, HOLD = 14;
@@ -129,13 +129,18 @@
       for (const S of only || this.sides) this.prepSide(S, this.round);
       this.ev('prep');
     }
+    // ดอกเบี้ย: ทองที่เหลือข้ามรอบทุก 10 ได้ +1 เพดานเริ่มที่ 3 แล้วขึ้นสเตจละ 1 จนถึง 6
+    intCap(r = this.round) { return this.o.plain ? 3 : Math.min(CFG.interest, 2 + FV.stageOf(Math.max(1, r)).s) }
+    interest(g, r) { return Math.min(this.intCap(r), Math.floor(g / (this.o.wait || 10))) }
+    // เลือดป้อมเทียบกับเลือดเต็ม ใช้ตัดสินใจเหมือนกันทั้งแมตช์ 13 และ 6
+    lifeAt(k) { return Math.max(1, Math.round(this.life * k)) }
     // เปิดรอบใหม่ให้ฝั่งเดียว ใช้กับผู้เล่นแต่ละคนในห้อง 6 คนด้วย
     prepSide(S, round) {
       S.live = []; S.fallen = []; S.sown = 0; S.vgOut = S.hold = false; if (round > 1) S.bp = Math.min(FV.BUILD.cap, S.bp + FV.BUILD.per);
       for (const u of S.all().concat(S.mate || [])) { Object.assign(u, { gone: false, lock: 0, trip: null, r: {}, hurt: 0, tgt: null, on: null, next: 0, cd: 0, role: u.c.role, hi: false, wall: null }); u.buffs = u.buffs.filter(b => b.keep) }
       S.rideUsed = false; S.freeRivet = false; S.fernUp = false; S.count = 0; if (!this.o.plain && S.ms !== this.stageNo()) this.newMap(S);
       if (round > 1) {
-        let extra = Math.min(3, Math.floor(S.gold / (this.o.wait || 10))); if (S.active) for (const u of S.rears) if (u.id === 'TI-03' || (u.id === 'EC-01' && S.didLock)) extra += u.star;
+        let extra = this.interest(S.gold, round - 1); if (S.active) for (const u of S.rears) if (u.id === 'TI-03' || (u.id === 'EC-01' && S.didLock)) extra += u.star;
         for (const u of S.rears) if (u.c.num === 8) extra++;
         S.gold += CFG.income + extra; if (S.ai && S === this.sides[1]) S.gold += this.o.foeGold || 0; this.addXp(S, 2); this.draw(S, true); const f = S.dmg.find(d => !d.up); if (f) f.up = true; S.income = CFG.income + extra;
       }
@@ -578,7 +583,7 @@
     // เลือกชุดการ์ดเดียวตั้งแต่ต้นแล้วไล่เก็บจนครบ ไม่เปลี่ยนใจไปมา
     aiPrep(S) {
       this.ride(S); if (!S.goal) { const L = FV.COMBO[S.team]; S.goal = L[rnd(L.length)].ids.slice() }
-      const inGoal = id => S.goal.includes(FV.CARDS[id].num), own = () => S.all().length - 1, need = () => S.all().filter(u => u !== S.vg && u.c.g <= S.vg.c.g).length < S.cap, low = S.life <= 5;
+      const inGoal = id => S.goal.includes(FV.CARDS[id].num), own = () => S.all().length - 1, need = () => S.all().filter(u => u !== S.vg && u.c.g <= S.vg.c.g).length < S.cap, low = S.life <= this.lifeAt(.4);
       const score = id => { const c = FV.CARDS[id], k = this.copies(S, id, 1).length, two = this.copies(S, id, 2).length; return (k >= 2 ? 14 + two * 4 : k ? 5 : 0) + two * 2 + (inGoal(id) ? 5 : 0) + (c.g <= S.vg.c.g ? 3 : c.g === S.vg.c.g + 1 ? 0 : -9) + c.g };
       for (let r = 0; r < 8; r++) {
         for (; ;) { const o = S.shop.map((id, i) => id && FV.CARDS[id].cost <= S.gold ? [score(id), i, id] : null).filter(Boolean).sort((a, b) => b[0] - a[0])[0]; if (!o || o[0] < (need() ? 1 : 6)) break; if (own() >= S.cap + 4 && o[0] < 10) break; if (this.buy(S, o[1])) break }

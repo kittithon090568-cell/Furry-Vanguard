@@ -1,9 +1,11 @@
-// สายส่งข้อความของห้อง: เล่นคนเดียวส่งในเครื่อง เล่นหลายคนส่งผ่านเซิร์ฟเวอร์ห้อง
+// สายส่งข้อความของห้อง: ห้องที่ต่อเซิร์ฟเวอร์ไม่ได้ส่งในเครื่อง ห้องออนไลน์ส่งผ่านเซิร์ฟเวอร์ห้อง
 (function () {
   const FV = window.FV;
   // ข้อความทุกอันมีหน้าตา { f: คนส่ง, t: ชนิด, ... } ทุกเครื่องได้ลำดับเดียวกัน
   class LocalNet {
-    constructor() { this.id = 1; this.host = 1; this.on = [1]; this.onmsg = null; this.solo = true }
+    constructor(info) { this.id = 1; this.host = 1; this.on = [1]; this.onmsg = null; this.solo = true; this.code = 'OFFLINE'; this.info = info }
+    listen(f) { this.onmsg = f; if (this.info) { const info = this.info; this.info = null; f({ t: 'join', id: 1, f: 0, info }) } }
+    lock() { }
     send(t, d) { const m = JSON.parse(JSON.stringify({ ...d, t, f: 1 })); setTimeout(() => this.onmsg && this.onmsg(m), 0) }
     leave() { this.onmsg = null }
   }

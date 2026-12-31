@@ -14,7 +14,7 @@
     const s = FV.UI.screen(), a = D.layer(s), b = D.layer(s, 'in-r'), c = D.layer(s, 'in-l'), e = D.layer(s, 'in-l'); e.style.animationDelay = '.08s';
     poly(a, [0, 0, 1920, 0, 1920, 1080, 0, 1080], 'ink'); poly(b, [1150, 0, 1920, 0, 1920, 1080, 790, 1080], 'yellow'); poly(b, [1116, 0, 1150, 0, 790, 1080, 756, 1080], 'white'); half(b, 1010, 330, 20, 8, 910, 750, 'ink', .9); img(b, 'hero', 860, 70, 1010, 1010, 'contain');
     T(c, 'FURRY', { s: 132, x: 92, y: 92, r: 4 }); poly(c, [84, 236, 620, 199, 604, 330, 62, 368], 'white'); T(c, 'VANGUARD', { s: 132, c: 'ink', x: 96, y: 220, r: 4 });
-    const M = [go.old && ['CONTINUE', 'เล่นเนื้อเรื่องต่อ', go.cont], ['STORY', 'เนื้อเรื่อง 5 ตอน', go.play], ['MATCH', 'แข่ง 6 คน กับเพื่อนหรือบอต', go.quick], ['TUTORIAL', FV.opt.tut ? 'สอนเล่น 3 รอบ' : 'เริ่มที่นี่ถ้าเพิ่งเคยเล่น', go.teach], ['RULES', 'วิธีเล่น', go.rules], ['SETTINGS', 'เสียงและกราฟิก', go.settings]].filter(Boolean); let y = 452;
+    const M = [go.old && ['CONTINUE', 'เล่นเนื้อเรื่องต่อ', go.cont], ['STORY', 'เนื้อเรื่อง 5 ตอน', go.play], ['MATCH', 'แข่ง 6 คน เลือกเด็คแล้วเข้าห้อง', go.quick], ['TUTORIAL', FV.opt.tut ? 'สอนเล่น 3 รอบ' : 'เริ่มที่นี่ถ้าเพิ่งเคยเล่น', go.teach], ['RULES', 'วิธีเล่น', go.rules], ['SETTINGS', 'เนื้อเรื่อง ภาพ จอ เสียง', go.settings]].filter(Boolean); let y = 452;
     M.forEach(([t, sub, f], i) => { btn(e, 84 - (y - 452) * .1, y, i ? 470 : 520, i ? 62 : 78, t, { on: !i, bare: !!i, s: i ? 46 : 60, ss: 22, pad: 22, gap: 18, sub, go: f }); y += i ? 70 : 94 });
   };
 
@@ -38,7 +38,8 @@
   S.sheet = sheet;
   S.rules = () => {
     const X = 300, Y = 190, [o, b] = sheet('RULES', X, Y, 1320, 740), R = [
-      ['เป้าหมาย', 'ทุกคนมีป้อมเลือด 13 แพ้หนึ่งรอบป้อมเสีย 1 ป้อมแตกคือตกรอบ\nแมตช์มี 6 คน ย้ายไปแมปใหม่ทุกสเตจ จับคู่ใหม่ทุกรอบ\nคนสุดท้ายที่เหลือชนะ'],
+      ['เป้าหมาย', 'โหมดแข่งมีป้อมเลือด 13 เนื้อเรื่องมี 6\nแพ้หนึ่งรอบป้อมเสีย 1 ป้อมแตกคือตกรอบ\nโหมดแข่งมี 6 คน ย้ายไปแมปใหม่ทุกสเตจ จับคู่ใหม่ทุกรอบ\nคนสุดท้ายที่เหลือชนะ'],
+      ['ทองและร้านค้า', 'ได้ทองรอบละ 5 บวกดอกเบี้ย ดูที่แถบข้างจำนวนทอง\nดอกเบี้ย: ทองที่เหลือข้ามรอบทุก 10 ได้เพิ่ม 1\nเพดานสเตจ 1 คือ +3 แล้วเพิ่มสเตจละ 1 จนถึง +6 ตั้งแต่สเตจ 4\nBUY XP จ่าย 4 ทอง เลเวลคือจำนวนยูนิตที่วางได้\nREFRESH จ่าย 2 ทอง สุ่มการ์ดชุดใหม่ 5 ใบ\nปุ่มแม่กุญแจข้าง REFRESH เก็บการ์ดชุดนี้ไว้ถึงรอบหน้า'],
       ['เตรียมทีม', 'ซื้อการ์ดจากร้าน แล้วลากจากที่นั่งสำรองลงช่องฝั่งเรา 10 × 10\nการ์ดชื่อเดียวกันครบ 3 ใบรวมดาวเอง\nกด RIDE เพิ่มเกรดแวนการ์ด ยูนิตลงสนามได้เมื่อเกรดไม่เกินแวนการ์ด\nหมดเวลาแล้วทีมจะล็อก วางเพิ่มไม่ได้'],
       ['วางของกั้นทาง', 'กด BUILD แล้วลากของลงช่องฝั่งเรา ใช้แต้มก่อสร้าง ไม่ใช้ทอง\nเริ่มมี 8 แต้ม ได้เพิ่มรอบละ 5 ของที่แข็งแรงใช้แต้มมากกว่า\nแตะชิ้นไหนจะมีลูกศร 4 ทิศ กดเพื่อหันหน้า หลัง ซ้าย ขวา หรือกด Q\nของ 5 ชิ้นสุ่มใหม่ทุกรอบ ไม่ถูกใจกด SHUFFLE จ่าย 1 แต้ม\nลากของที่เราวางลงแถบล่างเพื่อเก็บคืนเป็นแต้ม\nศัตรูต้องเดินอ้อมหรือพังก่อน พังแล้วหายไปจนจบสเตจ\nเริ่มสู้แล้วทุกอย่างล็อก ย้ายไม่ได้'],
       ['แมปและเส้นทาง', 'ทุกชิ้นฝั่งเราลากย้ายได้ไม่จำกัด ทั้งอาคาร รถ ราง น้ำ และแท่นสูง\nคู่แข่งก็ย้ายของฝั่งตัวเองได้เหมือนกัน แต่ย้ายของเราไม่ได้\nเส้นแดงคือทางที่ศัตรูจะเดินมา ลากของค้างไว้จะเห็นผลก่อนปล่อย\nเส้นฟ้าคือทางบุกของเรา ลากธงไปวางเพื่อเลือกทาง แตะธงเพื่อยกเลิก\nยิ่งศัตรูเดินนานและโดนยิงนาน เรายิ่งได้เปรียบ\nขึ้นสเตจใหม่ได้แมปและผังใหม่ ของที่วางไว้คืนเป็นแต้มก่อสร้าง'],
@@ -48,29 +49,58 @@
       ['บทบาท', null],
       ['Guard', 'ตอนป้อมโดนบุก ทิ้งการ์ดจากมือให้โล่รวมถึงพลังที่บุกมา ป้อมจะไม่เสียเลือด\nฝั่งบุกยังเปิด Drive เพิ่มพลังได้อีก กันเผื่อไว้ 10000'],
       ['แวนการ์ด', 'เฝ้าป้อมจนกว่ายูนิตจะหมด แล้วจะออกมาสู้เอง\nล้มศัตรูได้หมดจะบุกไปตีป้อมคู่แข่ง\nยูนิตที่รอดช่วยเพิ่มพลังตัวละ 1000\nเปิด Drive ได้การ์ดเข้ามือ ถ้าเจอทริกเกอร์ได้พลังเพิ่ม 10000'],
-      ['ห้องและบอต', 'สร้างห้องแล้วส่งรหัสให้เพื่อน เพื่อนใส่รหัสที่ JOIN\nที่ว่างเติมบอตได้จนครบ 6 คน\nใครหลุดระหว่างแข่ง ระบบเล่นแทนให้'],
+      ['ห้องและบอต', 'เลือกเด็คและคอมโบก่อน แล้วสร้างห้องหรือใส่รหัสที่ JOIN\nที่ว่างเติมบอตได้จนครบ 6 คน อยากเล่นคนเดียวก็เติมบอตให้เต็ม\nใครหลุดระหว่างแข่ง ระบบเล่นแทนให้'],
       ['คีย์ลัด', [['D', 'รีเฟรชร้าน'], ['F', 'ซื้อ XP'], ['R', 'ไรด์ หรือใช้สกิลแวนการ์ดตอนสู้'], ['E', 'ขายยูนิต หรือเก็บของที่ชี้อยู่'], ['B', 'วางของ เลือกชิ้นด้วย 1-5'], ['Q', 'หันของที่เลือกทีละทิศ'], ['Enter', 'พร้อมสู้'], ['1-9', 'เลือกการ์ดตอน Guard'], ['Space', 'ยืนยัน Guard หรือกด N เพื่อไม่ Guard'], ['+ -', 'ซูม หรือหมุนล้อเมาส์ กด 0 กลับมุมเดิม'], ['P', 'พัก']]],
     ]; let at = 0; const l = D.layer(b), c = D.layer(b), draw = () => {
-      l.innerHTML = c.innerHTML = ''; R.forEach((r, i) => { const y = Y + 70 + i * 53, on = i === at, e = hit(l, X + 36 - i * 1.7, y, 270, 51, r[0], () => { at = i; FV.Sfx.ui(1); draw() }, 'trow' + (on ? ' on' : '')); e.setAttribute('aria-pressed', on); D.svg(e, 270, 51, `<polygon class="bg" points="11 0 270 0 259 51 0 51" fill="${on ? '#FFE92E' : '#fff'}" fill-opacity="${on ? 1 : 0}"/>`); T(e, r[0], { f: 'TH', s: 26, c: on ? 'ink' : 'white', x: 32, y: 6 }) });
+      l.innerHTML = c.innerHTML = ''; R.forEach((r, i) => { const y = Y + 66 + i * 50, on = i === at, e = hit(l, X + 36 - i * 1.7, y, 270, 48, r[0], () => { at = i; FV.Sfx.ui(1); draw() }, 'trow' + (on ? ' on' : '')); e.setAttribute('aria-pressed', on); D.svg(e, 270, 48, `<polygon class="bg" points="11 0 270 0 259 48 0 48" fill="${on ? '#FFE92E' : '#fff'}" fill-opacity="${on ? 1 : 0}"/>`); T(e, r[0], { f: 'TH', s: 26, c: on ? 'ink' : 'white', x: 32, y: 5 }) });
       const x = X + 372, y = Y + 84, q = R[at][1]; T(c, R[at][0], { f: 'TH', s: 44, c: 'yellow', x, y: y - 8 });
       if (typeof q === 'string') T(c, q, { f: 'BB', s: 26, lh: 44, x, y: y + 76, w: 880 });
       else if (q) q.forEach(([k, t], i) => { const Q = y + 80 + i * 46; T(c, k, { f: 'BB key', s: 20, x, y: Q + 4 }); T(c, t, { f: 'BB', s: 24, x: x + 110, y: Q }) });
       else { ['T', 'F', 'R', 'S'].forEach((k, i) => { const V = FV.ROLE[k], Q = y + 78 + i * 104; D.svg(c, 56, 56, D.role(k, 0, 0, 56), x, Q + 6); T(c, V.name, { f: 'TH', s: 28, c: V.col, x: x + 80, y: Q - 4 }); T(c, V.tip, { f: 'BB', s: 22, x: x + 210, y: Q + 1 }); T(c, `ครบ 2 ตัว ${V.team[0]}   ครบ 4 ตัว ${V.team[1]}`, { f: 'BB', s: 20, op: .8, x: x + 80, y: Q + 38 }) }); T(c, 'มานาเต็มแล้วยูนิตใช้สกิลเอง', { f: 'BB', s: 22, x, y: y + 500 }) }
-    }; draw(); btn(b, X + 1130, Y + 662, 150, 54, 'BACK', { on: 1, s: 38, key: 'Esc', go: () => FV.UI.closeModal(o) });
+    }; draw(); btn(b, X + 1130, Y + 662, 150, 54, 'BACK', { on: 1, s: 38, key: 'Esc', go: () => FV.UI.closeModal(o) }); btn(b, X + 870, Y + 662, 230, 54, 'PICTURES', { s: 36, sub: 'ภาพสอน', go: () => S.guide(FV.M ? FV.M.t.key : FV.opt.deck) });
   };
-  // สองหน้า: การเล่น และกราฟิก กดปุ่มไหนมีผลทันที
-  S.settings = (m, tab = 0) => {
-    const X = 380, Y = 150, H = 790, W = 1160, [o, b] = sheet(m ? 'PAUSE' : 'SETTINGS', X, Y, W, H), O = FV.opt, G = O.g, body = D.layer(b), tb = D.layer(b);
-    const row = (i, h, name, note, list, get, set) => { const y = Y + 158 + i * h; if (i) poly(body, [X + 52, y - 9, X + W - 56, y - 9, X + W - 56, y - 8, X + 52, y - 8], 'white', { op: .14 }); T(body, name, { f: 'TH', s: 26, x: X + 56, y: y + (note ? 0 : 12) }); if (note) T(body, note, { f: 'BB', s: 19, op: .72, x: X + 56, y: y + 36 }); const w = 500 / list.length - 8; list.forEach(([t, v], j) => btn(body, X + 596 + j * (w + 8), y + 4, w, 48, t, { on: get() === v && 'w', s: /[ก-๙]/.test(t) ? 24 : 32, go: () => { set(v); draw() } })) };
-    const opt = k => [() => O[k], v => { O[k] = v; FV.saveOpt() }], gfx = k => [() => G[k], v => { G[k] = v; if (k === 'res' || k === 'sh' || k === 'fx') G.man = true; FV.applyG() }], onoff = [['เปิด', true], ['ปิด', false]];
+  // ตั้งค่า: แท็บบนสุดคือหมวด ในแท็บแบ่งเป็นกลุ่มมีหัวข้อ ชี้แถวไหนช่องขวาอธิบายแถวนั้น กดแล้วมีผลทันที
+  // STORY = จังหวะการเล่น ใช้ได้เฉพาะเล่นคนเดียว ห้องแข่งใช้ค่ามาตรฐานเท่ากันทุกคน
+  S.settings = (m, tab) => {
+    const lock = !!(m && m.party), X = 150, Y = 112, H = 880, W = 1620, PX = X + 1096, PW = 476, [o, b] = sheet(m ? 'PAUSE' : 'SETTINGS', X, Y, W, H), O = FV.opt, G = O.g, tb = D.layer(b), body = D.layer(b), info = D.layer(b); if (tab === undefined) tab = lock ? 1 : 0;
+    const opt = k => [() => O[k], v => { O[k] = v; FV.saveOpt() }], gfx = k => [() => G[k], v => { G[k] = v; if (k === 'res' || k === 'sh' || k === 'fx') G.man = true; FV.applyG() }], onoff = (a, b) => [['เปิด', true, a], ['ปิด', false, b]], pre = () => Object.keys(FV.GPRE).find(k => ['res', 'sh', 'fx'].every(i => FV.GPRE[k][i] === G[i]));
+    // [ชื่อ, คำอธิบาย, [ปุ่ม, ค่า, ความหมาย], อ่านค่า, ตั้งค่า]
+    const TABS = [
+      ['STORY', 'โหมดเนื้อเรื่อง', [['จังหวะการเล่น', [
+        ['เวลาตัดสินใจ Guard', 'เวลาเลือกการ์ดกันตอนป้อมโดนบุก ครั้งแรกของแมตช์ไม่จับเวลา', [['เร็ว', 6, '60% ของเวลาปกติ'], ['ปกติ', 12, '18 ถึง 30 วินาที การ์ดในมือเยอะได้เวลาเพิ่ม'], ['ไม่จำกัด', 0, 'คิดได้นานเท่าที่ต้องการ']], ...opt('guard')],
+        ['ความเร็วช่วงต่อสู้', 'เร็วขึ้นทั้งยูนิตและภาพ ผลการสู้เหมือนเดิม', [['1X', 1, 'ความเร็วปกติ'], ['1.5X', 1.5, 'เร็วขึ้นครึ่งหนึ่ง'], ['2X', 2, 'เร็วขึ้นเท่าตัว']], ...opt('speed')]]]]],
+      ['GRAPHICS', 'ภาพ จอ เสียง', [
+        ['ภาพ', [
+          ['คุณภาพรวม', 'ปรับความละเอียด เงา เอฟเฟกต์ในครั้งเดียว', [['ต่ำ', 'low', 'เครื่องเก่าหรือโน้ตบุ๊กทั่วไป'], ['กลาง', 'mid', 'การ์ดจอในตัว'], ['สูง', 'high', 'การ์ดจอแยก'], ['สูงสุด', 'ultra', 'การ์ดจอแยกแรง ๆ']], pre, FV.preset],
+          ['ความละเอียด', 'มีผลกับความลื่นมากที่สุด ภาพกระตุกให้ลดข้อนี้ก่อน', [['70%', .7, 'ลื่นสุด ภาพนุ่มลง'], ['100%', 1, 'เท่าจอ'], ['125%', 1.25, 'ขอบคมขึ้น'], ['160%', 1.6, 'คมสุด ใช้การ์ดจอหนัก']], ...gfx('res')],
+          ['เงา', 'เงาของยูนิต อาคาร และบอส', [['ปิด', 0, 'ไม่มีเงา'], ['ต่ำ', 1, 'เงาหยาบ'], ['กลาง', 2, 'เงาบอสขยับตามตัว'], ['สูง', 3, 'ขอบเงาคม']], ...gfx('sh')],
+          ['เอฟเฟกต์', 'ประกายไฟ ควัน และแสงตอนสู้', [['น้อย', 0, 'เห็นยูนิตชัดสุด'], ['กลาง', 1, 'ลดจำนวนลงเล็กน้อย'], ['เต็ม', 2, 'ครบทุกอย่าง']], ...gfx('fx')]]],
+        ['จอ', [
+          ['จำกัด FPS', 'จำนวนภาพต่อวินาทีสูงสุด', [['30', 30, 'ประหยัดแบตเตอรี่'], ['60', 60, 'พอดีกับจอทั่วไป'], ['ไม่จำกัด', 0, 'ตามความเร็วของจอ']], ...gfx('fps')],
+          ['ปรับอัตโนมัติ', 'เกมลดความละเอียดให้เองเมื่อภาพกระตุก', onoff('ลื่นก่อน ภาพอาจนุ่มลงชั่วคราว', 'คงความละเอียดที่เลือกไว้'), ...gfx('auto')],
+          ['เต็มจอ', 'ซ่อนแถบของเบราว์เซอร์ กด Esc เพื่อออก', onoff('ใช้ทั้งจอ', 'อยู่ในหน้าต่าง'), () => !!document.fullscreenElement, v => { FV.full(v); setTimeout(() => body.isConnected && draw(), 400) }],
+          ['แสดงตัวเลข FPS', 'ตัวเลขมุมขวาล่างระหว่างเล่น', onoff('แสดง', 'ซ่อน'), ...gfx('meter')]]],
+        ['เสียง', [['เสียงในเกม', 'เสียงปุ่ม การสู้ และสัญญาณเตือน', onoff('มีเสียง', 'เงียบทั้งเกม'), ...opt('sound')]]]]],
+    ]; let at = 0, R = [];
+    // ช่องขวา: ข้อที่ชี้อยู่หมายถึงอะไร แต่ละตัวเลือกต่างกันยังไง
+    const show = i => {
+      at = i; R.forEach((r, j) => r.bg.style.opacity = j === i ? 1 : 0); info.innerHTML = ''; const y = Y + 156, r = R[i].r, hh = tab ? 470 : 620; poly(info, [PX + 18, y, PX + PW, y, PX + PW - 18, y + hh, PX, y + hh], 'ink'); T(info, r[0], { f: 'TH', s: 32, c: 'yellow', x: PX + 44, y: y + 18 }); const d = T(info, r[1], { f: 'BB', s: 22, lh: 34, x: PX + 42, y: y + 72, w: PW - 84 }); let q = y + 92 + d.offsetHeight;
+      r[2].forEach(([t, v, tip]) => { const on = r[3]() === v; if (on) poly(info, [PX + 38, q, PX + PW - 26, q, PX + PW - 34, q + 66, PX + 30, q + 66], 'white'); T(info, t, { f: /[ก-๙]/.test(t) ? 'TH' : 'L', s: /[ก-๙]/.test(t) ? 24 : 32, c: on ? 'ink' : 'white', x: PX + 52, y: q + (/[ก-๙]/.test(t) ? 13 : 12) }); const e = T(info, tip, { f: 'BB', s: 19, lh: 26, c: on ? 'ink' : 'white', op: on ? 1 : .8, x: PX + 162, y: q, w: PW - 208 }); e.style.top = q + 33 - e.offsetHeight / 2 + 'px'; q += 74 });
+      if (tab) { const z = y + hh + 18; poly(info, [PX + 10, z, PX + PW - 8, z, PX + PW - 14, z + 130, PX, z + 130], 'royal'); T(info, 'เครื่องนี้', { f: 'TH', s: 22, x: PX + 34, y: z + 10 }); T(info, FV.gpu || 'ไม่ทราบชื่อการ์ดจอ', { f: 'BB', s: 20, x: PX + 34, y: z + 46, w: PW - 80 }); fps = T(info, `${rate || '-'} FPS`, { s: 38, x: PX + 34, y: z + 76 }); const c = FV.st && FV.st.r.domElement; if (c) T(info, `${c.width} × ${c.height}`, { s: 30, op: .8, x: PX + 190, y: z + 82 }) }
+    };
+    let fps = null, rate = 0, cnt = 0, t0 = performance.now(); const tick = n => { if (!b.isConnected) return; cnt++; if (n - t0 > 700) { rate = Math.round(cnt * 1000 / (n - t0)); cnt = 0; t0 = n; if (fps && fps.isConnected) fps.textContent = rate + ' FPS' } requestAnimationFrame(tick) }; requestAnimationFrame(tick);
     const draw = () => {
-      body.innerHTML = tb.innerHTML = ''; ['GAME', 'GRAPHICS'].forEach((t, i) => btn(tb, X + 52 + i * 236, Y + 78, 220, 52, t, { on: tab === i && 'w', s: 38, go: () => { tab = i; draw() } }));
-      if (!tab) { row(0, 104, 'เวลาตัดสินใจ Guard', 'ปกติ 18 ถึง 30 วินาทีตามการ์ดในมือ', [['เร็ว', 6], ['ปกติ', 12], ['ไม่จำกัด', 0]], ...opt('guard')); row(1, 104, 'ความเร็วช่วงต่อสู้', 'เร็วขึ้นทั้งยูนิตและภาพ', [['1X', 1], ['1.5X', 1.5], ['2X', 2]], ...opt('speed')); row(2, 104, 'เสียง', 'เสียงสังเคราะห์ในเกม', onoff, ...opt('sound')); return }
-      const pre = () => Object.keys(FV.GPRE).find(k => ['res', 'sh', 'fx'].every(i => FV.GPRE[k][i] === G[i])); row(0, 68, 'คุณภาพรวม', FV.gpu ? 'กำลังใช้ ' + FV.gpu : 'เครื่องช้าเลือกต่ำ การ์ดจอแยกเลือกสูง', [['ต่ำ', 'low'], ['กลาง', 'mid'], ['สูง', 'high'], ['สูงสุด', 'ultra']], pre, FV.preset);
-      row(1, 68, 'ความละเอียดภาพ', 'มีผลกับความลื่นมากที่สุด', [['70%', .7], ['100%', 1], ['125%', 1.25], ['160%', 1.6]], ...gfx('res')); row(2, 68, 'เงา', '', [['ปิด', 0], ['ต่ำ', 1], ['กลาง', 2], ['สูง', 3]], ...gfx('sh')); row(3, 68, 'เอฟเฟกต์', 'ประกายไฟ ควัน และแสงตอนสู้', [['น้อย', 0], ['กลาง', 1], ['เต็ม', 2]], ...gfx('fx')); row(4, 68, 'จำกัด FPS', '30 ประหยัดแบตเตอรี่', [['30', 30], ['60', 60], ['ไม่จำกัด', 0]], ...gfx('fps'));
-      row(5, 68, 'ปรับอัตโนมัติ', 'ลดความละเอียดเองเมื่อภาพกระตุก', onoff, ...gfx('auto')); row(6, 68, 'เต็มจอ', '', onoff, () => !!document.fullscreenElement, v => { FV.full(v); setTimeout(() => body.isConnected && draw(), 400) }); row(7, 68, 'แสดงตัวเลข FPS', '', onoff, ...gfx('meter'));
+      body.innerHTML = tb.innerHTML = ''; R = []; TABS.forEach(([t, sub], i) => btn(tb, X + 52 + i * 392, Y + 72, 370, 56, t, { on: tab === i && 'w', s: 42, sub, ss: 21, go: () => { tab = i; at = 0; draw() } }));
+      const off = !tab && lock; let y = Y + 156; const h = tab ? 55 : 92, w0 = 994; if (!tab) { const t = off ? 'กำลังแข่งในห้อง ทุกคนใช้ 1X และเวลา Guard ปกติเท่ากัน' : 'ใช้ในเนื้อเรื่องเท่านั้น โหมดแข่งใช้ 1X และเวลา Guard ปกติเท่ากันทุกคน'; T(body, t, { f: 'BB', s: 22, c: off ? 'yellow' : 'white', x: X + 58, y: y + 262 }) }
+      for (const [head, L] of TABS[tab][2]) {
+        const t = T(body, head, { f: 'TH', s: 22, c: 'ink', x: X + 70, y: y + 1 }), w = t.offsetWidth + 40; t.before(poly(body, [X + 58, y, X + 52 + w, y, X + 44 + w, y + 34, X + 50, y + 34], 'white')); poly(body, [X + 52 + w, y + 16, X + 48 + w0, y + 16, X + 48 + w0, y + 18, X + 52 + w, y + 18], 'white', { op: .3 }); y += 43;
+        for (const r of L) {
+          const i = R.length, e = document.createElement('div'); e.className = 'hit srow' + (off ? ' off1' : ''); e.style.cssText = `position:absolute;left:${X + 48}px;top:${y}px;width:${w0}px;height:${h - 3}px`; body.appendChild(e); const bg = D.svg(e, w0, h - 3, D.pg([10, 0, w0, 0, w0 - 10, h - 3, 0, h - 3], '#343843') + D.pg([10, 0, 18, 0, 8, h - 3, 0, h - 3], 'yellow')); T(e, r[0], { f: 'TH', s: tab ? 24 : 28, x: 34, y: tab ? 8 : 23 }); const Q = tab ? 42 : 52, w = 520 / r[2].length - 8, by = (h - 3 - Q) / 2;
+          r[2].forEach(([t, v], j) => { const z = btn(e, 446 + j * (w + 8), by, w - 6, Q, t, { on: r[3]() === v && 'w', s: /[ก-๙]/.test(t) ? 23 : 30, go: () => { r[4](v); at = i; draw() } }); if (off) z.dis(1) }); e.onpointerenter = () => at !== i && show(i); e.addEventListener('focusin', () => at !== i && show(i)); R.push({ r, bg }); y += h;
+        } y += 8;
+      } show(Math.min(at, R.length - 1));
     }; draw();
-    const y = Y + H - 74; if (m) { btn(b, X + 40, y, 180, 54, 'LEAVE', { s: 36, sub: 'ออก', go: () => { FV.UI.closeModal(o); m.leave() } }); btn(b, X + 240, y, 150, 54, 'RULES', { s: 36, go: S.rules }); btn(b, X + W - 316, y, 260, 54, 'RESUME', { on: 1, s: 42, key: 'Esc', go: () => FV.UI.closeModal(o) }) }
+    const y = Y + H - 72; if (m) { btn(b, X + 40, y, 180, 54, 'LEAVE', { s: 36, sub: 'ออก', go: () => { FV.UI.closeModal(o); m.leave() } }); btn(b, X + 240, y, 150, 54, 'RULES', { s: 36, go: S.rules }); btn(b, X + W - 316, y, 260, 54, 'RESUME', { on: 1, s: 42, key: 'Esc', go: () => FV.UI.closeModal(o) }) }
     else btn(b, X + W - 226, y, 170, 54, 'BACK', { on: 1, s: 40, key: 'Esc', go: () => FV.UI.closeModal(o) });
   };
 

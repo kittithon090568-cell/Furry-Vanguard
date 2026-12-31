@@ -1,4 +1,4 @@
-// จอเลือกวิธีเล่น ห้องรอผู้เล่น และจอสรุปอันดับ
+// เมนูแข่ง ห้องรอผู้เล่น และจอสรุปอันดับ
 (function () {
   const FV = window.FV, D = FV.D, S = FV.Screens, { poly, T, half, btn } = D;
   const clean = s => String(s || '').replace(/[^\p{L}\p{M}\p{N} _.-]/gu, '').trim().slice(0, 12), KEYS = ['CI', 'TI', 'GR', 'EC'], deckOk = k => KEYS.includes(k) ? k : 'CI';
@@ -7,23 +7,26 @@
   const base = (s, t, sub) => { const a = D.layer(s); poly(a, [0, 0, 1920, 0, 1920, 1080, 0, 1080], 'navy'); D.foot(a); a.end = D.bar(a, t, sub); return a };
   const latin = t => /^[\x20-\x7e]+$/.test(t), who = (par, t, z, x, y, o = {}) => T(par, t, { ...o, f: latin(t) ? 'L' : 'TH', s: latin(t) ? z : z * .68, x, y: latin(t) ? y : y + z * .06 });
 
-  // ---------- เลือกวิธีเล่น
+  // ---------- เมนูแข่ง: เด็คเลือกมาแล้วก่อนถึงหน้านี้ ที่นี่เหลือแค่สร้างห้องหรือเข้าห้อง
   S.play = (go, pre) => {
     const s = FV.UI.screen(), a = base(s, 'MATCH', '6 คน จับคู่ใหม่ทุกรอบ ป้อมสุดท้ายที่เหลือชนะ'), l = D.layer(s, 'in-l'), c = D.layer(s, 'in-r'), t = D.layer(s);
     T(t, 'ชื่อที่ใช้ในห้อง', { f: 'TH', s: 22, x: 1392, y: 19 }); const nm = input(t, 1566, 13, 290, 46, { s: 26, th: 1, max: 12, ph: 'PLAYER', v: FV.opt.name || '', label: 'ชื่อที่ใช้ในห้อง' }); nm.oninput = () => { FV.opt.name = clean(nm.value); FV.saveOpt() };
-    const msg = T(t, '', { f: 'TH', s: 24, c: 'yellow', x: 260, y: 1021, w: 1590 }), say = m => { msg.textContent = m; const n = s.querySelector('.pnote'); if (n) n.remove() }; let busy = false; const run = async f => { if (busy) return; busy = true; try { await f() } finally { busy = false } };
-    const deck = deckOk(FV.opt.deck); poly(l, [0, 72, 1010, 72, 790, 1000, 0, 1000], FV.TEAM[deck].css); half(l, 860, 300, 20, 8, 0, 700, 'ink', .4).style.clipPath = 'polygon(0 0,100% 0,91.8% 100%,0 100%)'; S.img(l, deck + '-06', 230, 110, 700, 640, 'contain');
-    T(l, 'SOLO', { s: 128, x: 64, y: 700 }); T(l, 'แข่งกับบอต 5 ตัว เริ่มได้ทันที', { f: 'TH', s: 28, x: 66, y: 846 }); btn(l, 64, 908, 260, 60, 'START', { on: 1, s: 46, go: () => go.solo() });
-    const line = (y, h, b) => { T(c, h, { s: 76, x: 1060, y }); T(c, b, { f: 'BB', s: 24, lh: 38, x: 1062, y: y + 98, w: 420 }) };
-    line(236, 'CREATE', 'สร้างห้องแล้วส่งรหัสให้เพื่อน\nที่ว่างเติมบอตกี่ตัวก็ได้'); btn(c, 1560, 338, 270, 60, 'NEW ROOM', { s: 40, go: () => run(async () => { say('กำลังสร้างห้อง'); await go.create(say) }) });
-    poly(c, [1062, 480, 1836, 480, 1836, 481, 1062, 481], 'white', { op: .2 }); line(536, 'JOIN', 'ใส่รหัส 5 ตัวที่เพื่อนส่งให้'); const code = input(c, 1560, 560, 276, 60, { s: 44, max: 5, ph: 'CODE', v: pre || '', ls: .1, label: 'รหัสห้อง' }); code.oninput = () => { code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, '') }; const join = () => run(async () => { if (code.value.length !== 5) return say('รหัสห้องมี 5 ตัว'); say('กำลังเข้าห้อง ' + code.value); await go.join(code.value, say) }); code.onkeydown = e => { if (e.code === 'Enter') join() }; btn(c, 1560, 638, 270, 60, 'ENTER', { s: 40, go: join });
+    const msg = T(t, '', { f: 'TH', s: 24, c: 'yellow', x: 660, y: 1021, w: 1190 }), say = m => { msg.textContent = m; const n = s.querySelector('.pnote'); if (n) n.remove() }; let busy = false; const run = async f => { if (busy) return; busy = true; try { await f() } finally { busy = false } };
+    // ซ้าย: เด็คและคอมโบที่เลือกไว้
+    const deck = deckOk(FV.opt.deck), d = FV.TEAM[deck], C = FV.combo(deck), pc = FV.COMBO[deck].find(q => q.ids.length === C.length && q.ids.every(n => C.includes(FV.id(deck, n)))); poly(l, [0, 72, 1010, 72, 790, 1000, 0, 1000], d.css); half(l, 860, 300, 20, 8, 0, 700, 'ink', .4).style.clipPath = 'polygon(0 0,100% 0,91.8% 100%,0 100%)'; S.img(l, deck + '-06', 300, 96, 640, 560, 'contain');
+    T(l, d.name, { s: 120, x: 64, y: 108 }); T(l, d.how, { f: 'TH', s: 28, x: 66, y: 244 }); poly(l, [0, 668, 832, 668, 780, 886, 0, 886], 'ink', { op: .88 }); T(l, pc ? pc.en : 'MY COMBO', { s: 44, x: 64, y: 676 }); T(l, pc ? pc.th : 'จัดเอง', { f: 'TH', s: 22, op: .85, x: 64, y: 728 }).style.left = '64px';
+    C.forEach((id, i) => { const w = Math.min(100, 690 / C.length), x = 64 + i * w, e = document.createElement('div'); e.className = 'hit'; e.dataset.card = id; e.dataset.star = 1; e.style.cssText = `position:absolute;left:${x}px;top:766px;width:${w - 6}px;height:104px`; l.appendChild(e); D.svg(e, w - 6, 104, D.pg([10, 0, w - 6, 0, w - 16, 104, 0, 104], 'royal')); S.img(e, id, 2, 8, w - 12, 88, 'contain'); D.svg(e, 26, 26, D.role(FV.CARDS[id].role, 0, 0, 25), 4, 2) }); btn(l, 64, 912, 330, 58, 'CHANGE DECK', { s: 40, sub: 'เด็คและคอมโบ', go: go.deck });
+    const line = (y, h, b) => { T(c, h, { s: 76, x: 1060, y }); T(c, b, { f: 'BB', s: 24, lh: 38, x: 1062, y: y + 98, w: 460 }) };
+    line(236, 'CREATE', 'สร้างห้องแล้วส่งรหัสให้เพื่อน\nเล่นคนเดียวก็เติมบอตให้ครบได้'); btn(c, 1560, 338, 270, 60, 'NEW ROOM', { on: !pre, s: 40, go: () => run(async () => { say('กำลังสร้างห้อง'); await go.create(say) }) });
+    poly(c, [1062, 480, 1836, 480, 1836, 481, 1062, 481], 'white', { op: .2 }); line(536, 'JOIN', 'ใส่รหัส 5 ตัวที่เพื่อนส่งให้'); const code = input(c, 1560, 560, 276, 60, { s: 44, max: 5, ph: 'CODE', v: pre || '', ls: .1, label: 'รหัสห้อง' }); code.oninput = () => { code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, '') }; const join = () => run(async () => { if (code.value.length !== 5) return say('รหัสห้องมี 5 ตัว'); say('กำลังเข้าห้อง ' + code.value); await go.join(code.value, say) }); code.onkeydown = e => { if (e.code === 'Enter') join() }; btn(c, 1560, 638, 270, 60, 'ENTER', { on: !!pre, s: 40, go: join });
+    poly(c, [1062, 768, 1836, 768, 1836, 769, 1062, 769], 'white', { op: .2 }); T(c, 'ความเร็ว 1X และเวลา Guard เท่ากันทุกคน\nภาพและเสียงตั้งได้ก่อนเริ่ม', { f: 'BB', s: 22, lh: 36, op: .85, x: 1062, y: 800 }); btn(c, 1560, 806, 270, 56, 'SETTINGS', { s: 38, sub: 'ตั้งค่า', go: () => S.settings(null, 1) });
     btn(t, 64, 1012, 150, 54, 'BACK', { s: 34, key: 'Esc', go: go.back }); S.keys = e => { if (e.code === 'Escape') go.back() };
   };
 
   // ---------- ห้องรอ: ที่นั่ง 6 ที่ เจ้าของห้องเติมบอตและกดเริ่ม
   class Lobby {
     constructor(net, go) {
-      this.net = net; this.go = go; this.seats = []; this.bots = []; this.info = {}; this.s = FV.UI.screen(); base(this.s, 'ROOM'); this.L = D.layer(this.s, 'in-f'); this.note = '';
+      this.net = net; this.go = go; this.seats = []; this.bots = []; this.info = {}; this.s = FV.UI.screen(); base(this.s, 'ROOM'); this.L = D.layer(this.s, 'in-f'); this.note = net.solo ? 'ต่อเซิร์ฟเวอร์ห้องไม่ได้ ห้องนี้เล่นกับบอตได้อย่างเดียว' : '';
       net.listen(m => this.recv(m)); net.onlost = () => this.end('หลุดจากเซิร์ฟเวอร์'); S.keys = e => { if (e.code === 'Escape') this.quit() }; this.iv = setInterval(() => { if (this.h !== this.net.host || this.n !== this.net.on.join()) { this.h = this.net.host; this.n = this.net.on.join(); this.push(); this.draw() } }, 200); this.draw();
     }
     get host() { return this.net.host === this.net.id }
@@ -45,7 +48,7 @@
     quit() { this.end() }
     draw() {
       if (this.dead) return; const s = this.L, P = this.people, seats = [...P, ...this.bots], me = this.net.id, my = P.find(p => p.id === me); s.innerHTML = '';
-      const cd = T(s, this.net.code, { s: 62, c: 'yellow', x: 270, y: -1, ls: 5 }), x1 = 300 + cd.offsetWidth; btn(s, x1, 12, 170, 48, 'COPY LINK', { s: 30, go: async b => { const u = `${location.origin}${location.pathname}?room=${this.net.code}`; try { await navigator.clipboard.writeText(u); b.main.textContent = 'COPIED' } catch (e) { this.note = u; this.draw() } } }); T(s, this.note || 'ส่งรหัสหรือลิงก์นี้ให้เพื่อน', { f: 'BB', s: 22, x: x1 + 206, y: 20 });
+      const cd = T(s, this.net.code, { s: 62, c: 'yellow', x: 270, y: -1, ls: 5 }), x1 = 300 + cd.offsetWidth - (this.net.solo ? 206 : 0); if (!this.net.solo) btn(s, x1, 12, 170, 48, 'COPY LINK', { s: 30, go: async b => { const u = `${location.origin}${location.pathname}?room=${this.net.code}`; try { await navigator.clipboard.writeText(u); b.main.textContent = 'COPIED' } catch (e) { this.note = u; this.draw() } } }); T(s, this.note || 'ส่งรหัสหรือลิงก์นี้ให้เพื่อน', { f: 'BB', s: 22, x: x1 + 206, y: 20 });
       for (let i = 0; i < FV.SEATS; i++) {
         const p = seats[i], x = 64, y = 124 + i * 142, w = 1130, h = 126, mine = p && p.id === me, ink = mine ? 'ink' : 'white'; poly(s, [x + 26, y, x + w, y, x + w - 26, y + h, x, y + h], mine ? 'yellow' : 'ink', p ? {} : { op: .5 });
         if (!p) { T(s, 'OPEN', { s: 50, op: .45, x: x + 224, y: y + 32 }); if (this.host) btn(s, x + 900, y + 36, 160, 54, '+ BOT', { s: 36, go: () => this.addBot() }); else T(s, 'รอผู้เล่น', { f: 'TH', s: 24, op: .7, x: x + 940, y: y + 44 }); continue }
@@ -53,7 +56,7 @@
         if (mine) { btn(s, x + 706, y + 36, 170, 54, 'DECK', { s: 36, sub: 'เปลี่ยน', go: () => { FV.opt.deck = KEYS[(KEYS.indexOf(p.deck) + 1) % 4]; FV.saveOpt(); this.info[me].deck = FV.opt.deck; this.net.send('deck', { d: FV.opt.deck }); this.draw() } }); btn(s, x + 900, y + 36, 160, 54, 'COMBO', { s: 36, go: () => { this.shut = S.combo(p.deck, { modal: true, ok: () => { this.shut = null }, back: () => { this.shut = null } }) } }) } if (p.bot && this.host) btn(s, x + 900, y + 36, 160, 54, 'OUT', { s: 36, go: () => { this.bots = this.bots.filter(b => b !== p); this.push(); this.draw() } });
       }
       if (my) { const d = FV.TEAM[my.deck]; poly(s, [1420, 72, 1920, 72, 1920, 1000, 1200, 1000], d.css); S.img(s, my.deck + '-06', 1240, 220, 680, 560, 'contain'); T(s, d.name, { s: 96, x: 1330, y: 790 }); T(s, d.how, { f: 'TH', s: 28, x: 1330, y: 910 }) }
-      btn(s, 64, 1012, 150, 54, 'LEAVE', { s: 34, key: 'Esc', go: () => this.quit() }); const n = seats.length; if (this.host) { btn(s, 1230, 1012, 300, 54, 'FILL BOTS', { s: 34, sub: n < FV.SEATS ? `เติมให้ครบ ${FV.SEATS}` : 'ครบแล้ว', go: () => this.addBot(FV.SEATS) }).dis(n >= FV.SEATS); btn(s, 1566, 1010, 280, 58, 'START', { on: 1, s: 42, sub: n < 2 ? 'ต้องมี 2 คนขึ้นไป' : `${n} คน`, go: () => this.start() }).dis(n < 2) } else T(s, 'รอเจ้าของห้องกดเริ่ม', { f: 'TH', s: 26, c: 'yellow', x: 1590, y: 1021 });
+      btn(s, 64, 1012, 150, 54, 'LEAVE', { s: 34, key: 'Esc', go: () => this.quit() }); btn(s, 244, 1012, 220, 54, 'SETTINGS', { s: 34, sub: 'ตั้งค่า', go: () => S.settings(null, 1) }); const n = seats.length; if (this.host) { btn(s, 1230, 1012, 300, 54, 'FILL BOTS', { s: 34, sub: n < FV.SEATS ? `เติมให้ครบ ${FV.SEATS}` : 'ครบแล้ว', go: () => this.addBot(FV.SEATS) }).dis(n >= FV.SEATS); btn(s, 1566, 1010, 280, 58, 'START', { on: 1, s: 42, sub: n < 2 ? 'ต้องมี 2 คนขึ้นไป' : `${n} คน`, go: () => this.start() }).dis(n < 2) } else T(s, 'รอเจ้าของห้องกดเริ่ม', { f: 'TH', s: 26, c: 'yellow', x: 1590, y: 1021 });
     }
   }
   FV.Lobby = Lobby;

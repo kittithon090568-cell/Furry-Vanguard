@@ -2,15 +2,28 @@
 (function () {
   const FV = window.FV, D = FV.D, S = FV.Screens, { poly, T, half, btn } = D;
   const clean = s => String(s || '').replace(/[^\p{L}\p{M}\p{N} _.-]/gu, '').trim().slice(0, 12), KEYS = ['CI', 'TI', 'GR', 'EC'], deckOk = k => KEYS.includes(k) ? k : 'CI';
-  FV.cleanName = clean;
+  FV.cleanName = clean; const named = v => /[\p{L}\p{N}]/u.test(clean(v)); FV.hasName = () => named(FV.opt.name);
   const input = (par, x, y, w, h, o) => { const i = document.createElement('input'); i.type = 'text'; i.className = 'field hit ' + (o.th ? 'TH' : 'L'); i.maxLength = o.max; i.placeholder = o.ph || ''; i.value = o.v || ''; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('aria-label', o.label); i.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;font-size:${o.s}px;letter-spacing:${o.ls || 0}em`; par.appendChild(i); return i };
   const base = (s, t, sub) => { const a = D.layer(s); poly(a, [0, 0, 1920, 0, 1920, 1080, 0, 1080], 'navy'); D.foot(a); a.end = D.bar(a, t, sub); return a };
   const latin = t => /^[\x20-\x7e]+$/.test(t), who = (par, t, z, x, y, o = {}) => T(par, t, { ...o, f: latin(t) ? 'L' : 'TH', s: latin(t) ? z : z * .68, x, y: latin(t) ? y : y + z * .06 });
 
+  // ---------- ตั้งชื่อ: ต้องผ่านหน้านี้ก่อนสร้างหรือเข้าห้องเสมอ แถวตัวอย่างคือแถวเดียวกับที่เพื่อนเห็นในห้อง
+  S.name = (go, pre) => {
+    const s = FV.UI.screen(), a = base(s, 'YOUR NAME', pre ? 'ก่อนเข้าห้อง ' + pre : 'ก่อนสร้างหรือเข้าห้อง'), l = D.layer(s, 'in-l'), c = D.layer(s, 'in-r'), t = D.layer(s), k = deckOk(FV.opt.deck), d = FV.TEAM[k];
+    poly(l, [0, 72, 760, 72, 540, 1000, 0, 1000], d.css); half(l, 620, 300, 20, 8, 0, 700, 'ink', .4).style.clipPath = 'polygon(0 0,97% 0,83% 100%,0 100%)'; S.img(l, k + '-06', 0, 200, 720, 640, 'contain');
+    T(c, 'WHO ARE YOU?', { s: 124, x: 800, y: 150 }); T(c, 'ตั้งชื่อให้เพื่อนในห้องรู้ว่าเป็นคุณ', { f: 'TH', s: 30, x: 804, y: 288 });
+    const nm = input(c, 800, 372, 860, 110, { s: 60, th: 1, max: 12, ph: 'พิมพ์ชื่อที่นี่', v: clean(FV.opt.name), label: 'ชื่อผู้เล่น' }), num = T(c, '', { s: 44, x: 1690, y: 400 }), msg = T(c, '', { f: 'TH', s: 24, x: 804, y: 500 });
+    T(c, 'เพื่อนจะเห็นคุณแบบนี้', { f: 'BB', s: 24, x: 804, y: 618 }); const row = D.layer(c);
+    const next = () => { if (!named(nm.value)) { FV.Sfx.ui(0); msg.textContent = 'ต้องใส่ชื่อก่อน ใช้ตัวอักษรหรือตัวเลขอย่างน้อย 1 ตัว'; msg.style.color = '#FFE92E'; return nm.focus() } FV.opt.name = clean(nm.value); FV.saveOpt(); go.ok() };
+    const ok = btn(t, 1566, 1010, 280, 58, 'NEXT', { on: 1, s: 42, sub: pre ? 'ไปเข้าห้อง' : 'ไปหน้าห้อง', go: next }); btn(t, 64, 1012, 150, 54, 'BACK', { s: 34, key: 'Esc', go: go.back });
+    const draw = () => { const v = clean(nm.value), on = named(v), x = 800, y = 662, w = 1000, h = 126; num.textContent = v.length + '/12'; msg.textContent = 'ใช้ได้ทั้งไทยและอังกฤษ ไม่เกิน 12 ตัว'; msg.style.color = '#fff'; row.innerHTML = ''; poly(row, [x + 26, y, x + w, y, x + w - 26, y + h, x, y + h], on ? 'yellow' : 'ink'); poly(row, [x + 26, y, x + 196, y, x + 170, y + h, x, y + h], d.css); S.img(row, k + '-06', x + 8, y - 6, 180, 132, 'contain'); if (on) who(row, v, 48, x + 222, y + 14, { c: 'ink' }); else T(row, 'ยังไม่มีชื่อ', { f: 'TH', s: 32, op: .6, x: x + 222, y: y + 16 }); T(row, d.name + '   PLAYER', { s: 30, c: on ? 'ink' : 'white', op: .85, x: x + 222, y: y + 72 }); ok.dis(!on) };
+    nm.oninput = draw; nm.onkeydown = e => { if (e.isComposing) return; if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); next() } else if (e.code === 'Escape') go.back() }; S.keys = e => { if (e.code === 'Escape') go.back(); else if (e.code === 'Enter') next() }; draw(); setTimeout(() => { if (nm.isConnected) nm.focus() }, 600);
+  };
+
   // ---------- เมนูแข่ง: เด็คเลือกมาแล้วก่อนถึงหน้านี้ ที่นี่เหลือแค่สร้างห้องหรือเข้าห้อง
   S.play = (go, pre) => {
     const s = FV.UI.screen(), a = base(s, 'MATCH', '6 คน จับคู่ใหม่ทุกรอบ ป้อมสุดท้ายที่เหลือชนะ'), l = D.layer(s, 'in-l'), c = D.layer(s, 'in-r'), t = D.layer(s);
-    T(t, 'ชื่อที่ใช้ในห้อง', { f: 'TH', s: 22, x: 1392, y: 19 }); const nm = input(t, 1566, 13, 290, 46, { s: 26, th: 1, max: 12, ph: 'PLAYER', v: FV.opt.name || '', label: 'ชื่อที่ใช้ในห้อง' }); nm.oninput = () => { FV.opt.name = clean(nm.value); FV.saveOpt() };
+    btn(t, 1676, 12, 180, 48, 'NAME', { s: 30, sub: 'เปลี่ยน', go: go.name }); const nw = who(t, clean(FV.opt.name), 40, 0, 12, { c: 'yellow' }); nw.style.left = 1652 - nw.offsetWidth + 'px'; const nl = T(t, 'ชื่อของคุณ', { f: 'TH', s: 22, x: 0, y: 19 }); nl.style.left = 1632 - nw.offsetWidth - nl.offsetWidth + 'px';
     const msg = T(t, '', { f: 'TH', s: 24, c: 'yellow', x: 660, y: 1021, w: 1190 }), say = m => { msg.textContent = m; const n = s.querySelector('.pnote'); if (n) n.remove() }; let busy = false; const run = async f => { if (busy) return; busy = true; try { await f() } finally { busy = false } };
     // ซ้าย: เด็คและคอมโบที่เลือกไว้
     const deck = deckOk(FV.opt.deck), d = FV.TEAM[deck], C = FV.combo(deck), pc = FV.COMBO[deck].find(q => q.ids.length === C.length && q.ids.every(n => C.includes(FV.id(deck, n)))); poly(l, [0, 72, 1010, 72, 790, 1000, 0, 1000], d.css); half(l, 860, 300, 20, 8, 0, 700, 'ink', .4).style.clipPath = 'polygon(0 0,100% 0,91.8% 100%,0 100%)'; S.img(l, deck + '-06', 300, 96, 640, 560, 'contain');

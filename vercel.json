@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["hnd1"],
-  "functions": { "api/room.mjs": { "maxDuration": 300 } }
+  "functions": { "api/room.mjs": { "maxDuration": 300 } },
+  "headers": [
+    { "source": "/art/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] }
+  ]
 }

@@ -2,7 +2,7 @@
 (function () {
   const FV = window.FV, T = window.THREE, V = (x, y, z) => new T.Vector3(x, y, z), { LEN, CW, LZ, ZC } = FV.GEO, TAU = Math.PI * 2, KIT = {}, sm = t => t * t * (3 - 2 * t), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const img = async (u, c) => { if (!u) return null; const im = new Image(); im.src = u; await im.decode(); const t = new T.Texture(im); t.flipY = false; t.anisotropy = FV.an(); t.wrapS = t.wrapT = T.RepeatWrapping; if (c) t.colorSpace = T.SRGBColorSpace; t.needsUpdate = true; return t };
-  FV.needBoss = k => KIT[k] || (KIT[k] = (async () => { await FV.loadJs(`art/boss-${k}.js`); const o = FV.BOSS3D[k], [d, r, n] = await Promise.all([img(o.d, 1), img(o.r), img(o.nm)]); const kit = { d, r, n, parts: o.parts.map(p => ({ k: p.k, v: p.v, a: p.a, g: FV.Props.decode(p.g) })), glow: (o.glow || []).map(p => ({ k: p.k, c: p.c, g: FV.Props.decode(p.g) })) }; FV.BOSS3D[k] = null; return kit })().catch(e => { delete KIT[k]; throw e }));
+  FV.needBoss = k => KIT[k] || (KIT[k] = (async () => { await FV.artJs('boss-' + k); const o = FV.BOSS3D[k], [d, r, n] = await Promise.all([img(o.d, 1), img(o.r), img(o.nm)]); const kit = { d, r, n, parts: o.parts.map(p => ({ k: p.k, v: p.v, a: p.a, g: FV.Props.decode(p.g) })), glow: (o.glow || []).map(p => ({ k: p.k, c: p.c, g: FV.Props.decode(p.g) })) }; FV.BOSS3D[k] = null; return kit })().catch(e => { delete KIT[k]; throw e }));
 
   class Boss3D {
     // u.c.boss = ชนิด  preview = ยืนโชว์ตอนเตรียมทีม

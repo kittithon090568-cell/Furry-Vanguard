@@ -95,7 +95,7 @@
     X(x) { return wx(this.flip ? LEN - x : x) }
     vs(S) { const i = this.E.sides.indexOf(S); return this.flip ? 1 - i : i }
     tint(sides) { sides.forEach(S => { const i = this.vs(S); const m = this.boards[i].material, k = S.css; if (m.userData.k === k) return; m.userData.k = k; const t = { hex: k[0] === '#' ? k : k === 'royal' ? '#0F37A8' : FV.TEAM[S.team].hex }; m.map.dispose(); m.map = tex(fieldTex(i, t)); m.needsUpdate = true; this.arena.tint(i, t.hex) }) }
-    async load(ids) { await Promise.all(ids.map(async id => { if (this.sheets[id]) return; const im = new Image(); im.src = FV.SHEET[id]; await im.decode(); const t = new T.Texture(im); t.colorSpace = T.SRGBColorSpace; t.anisotropy = FV.an(); t.needsUpdate = true; this.sheets[id] = t; this.r.initTexture(t) })) }
+    async load(ids) { await Promise.all(ids.map(async id => { if (this.sheets[id]) return; const im = new Image(); im.src = FV.SHEET[id]; await FV.track(im.decode()); const t = new T.Texture(im); t.colorSpace = T.SRGBColorSpace; t.anisotropy = FV.an(); t.needsUpdate = true; this.sheets[id] = t; this.r.initTexture(t) })) }
 
     build() {
       const s = this.scene; this.boards = [];

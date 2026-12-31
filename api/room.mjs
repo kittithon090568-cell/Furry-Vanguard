@@ -63,14 +63,15 @@ class Room {
     const now = Date.now(), k = this.code;
     if (now - this.beat > BEAT) {
       this.beat = now; const mine = [...this.set], ids = [...new Set(mine.map(c => c.id))].join(','); if (!ids) return;
-      const [ok, , , r] = await db([`UPDATE members SET seen=? WHERE code=? AND gone=0 AND id IN (${ids}) RETURNING id`, now, k], ['UPDATE members SET gone=1 WHERE code=? AND gone=0 AND seen<?', k, now - GONE], GONES(k, now), ['UPDATE rooms SET used=? WHERE code=? RETURNING locked', now, k], ['DELETE FROM msgs WHERE code=? AND at<? AND EXISTS (SELECT 1 FROM rooms WHERE code=? AND locked=1)', k, now - KEEP, k]);
+      const [ok, , , r, , on] = await db([`UPDATE members SET seen=? WHERE code=? AND gone=0 AND id IN (${ids}) RETURNING id`, now, k], ['UPDATE members SET gone=1 WHERE code=? AND gone=0 AND seen<?', k, now - GONE], GONES(k, now), ['UPDATE rooms SET used=? WHERE code=? RETURNING locked', now, k], ['DELETE FROM msgs WHERE code=? AND at<? AND EXISTS (SELECT 1 FROM rooms WHERE code=? AND locked=1)', k, now - KEEP, k], CREW(k)); this.on = on.map(x => x[0]); // อ่านจากตารางสมาชิกเสมอ ข้อความเข้าห้องเก่าถูกลบไปแล้วเมื่อเล่นเกิน 3 นาที
       const live = new Set(ok.map(x => x[0])); this.locked = !!(r[0] && r[0][0]); for (const c of mine) if (!live.has(c.id)) c.fail('none'); if (this.locked) this.log = this.log.filter(m => m[3] > now - KEEP);
     }
     const [L] = await db(['SELECT seq, mid, x, at FROM msgs WHERE code=? AND seq>? ORDER BY seq', k, this.cur]);
-    if (L.length) { this.hot = now; this.log.push(...L); this.cur = L[L.length - 1][0]; if (L.some(m => m[1] === 0)) this.on = (await db(['SELECT id FROM members WHERE code=? AND gone=0 ORDER BY id', k]))[0].map(x => x[0]) }
+    if (L.length) { this.hot = now; this.log.push(...L); this.cur = L[L.length - 1][0]; if (L.some(m => m[1] === 0)) this.on = (await db(CREW(k)))[0].map(x => x[0]) }
     for (const c of this.set) { if (c.since >= this.cur) continue; const m = this.log.filter(x => x[0] > c.since).map(x => [x[0], x[1], x[2]]); c.since = this.cur; if (m.length) c.w.send({ o: 'msgs', host: this.on[0] || 0, on: this.on, msgs: m }) }
   }
 }
+const CREW = k => ['SELECT id FROM members WHERE code=? AND gone=0 ORDER BY id', k];
 const GONES = (k, now) => ["INSERT OR IGNORE INTO msgs (code, mid, n, x, at) SELECT code, 0, 1000000+id, '{\"t\":\"gone\",\"id\":' || id || '}', ? FROM members WHERE code=? AND gone=1", now, k];
 
 const clip = (v, n, d) => typeof v === 'string' && v.length <= n ? v : d, code5 = v => typeof v === 'string' && /^[A-Z0-9]{5}$/.test(v) ? v : null;

@@ -25,11 +25,13 @@
     async poll() {
       while (!this.dead) {
         try {
-          const j = await call(`poll/${this.code}/${this.key}/${this.seq}`, undefined, 32000); if (this.dead) return; this.fail = 0; this.host = j.host; this.on = j.on;
+          const j = await call(`poll/${this.code}/${this.key}/${this.seq}`, undefined, 32000); if (this.dead) return; this.fail = 0; this.crew(j);
           for (const [s, f, x] of j.msgs) { this.seq = s; this.feed(f, x) }
         } catch (e) { if (this.bad(e)) return; await new Promise(r => setTimeout(r, 900)) }
       }
     }
+    // รายชื่อว่างแปลว่าเซิร์ฟเวอร์เพิ่งเริ่มใหม่และยังไม่รู้ว่าใครอยู่ ให้ใช้รายชื่อเดิมต่อไปก่อน
+    crew(j) { if (Array.isArray(j.on) && j.on.length) { this.on = j.on; this.host = j.host || j.on[0] } }
     feed(f, x) { let m; try { m = JSON.parse(x) } catch (e) { return } if (!m || typeof m !== "object") return; m.f = f; if ((m.t === "join" || m.t === "gone") && f) return; if (this.onmsg) { while (this.hold.length) this.give(this.hold.shift()); this.give(m) } else this.hold.push(m) }
     give(m) { try { this.onmsg(m) } catch (e) { console.error(e) } }
     listen(f) { this.onmsg = f; while (this.hold.length) this.give(this.hold.shift()) }
@@ -53,7 +55,7 @@
       try { for (let i = 0; !this.dead; i++) { try { const { w } = await dial({ o: "resume", code: this.code, key: this.key, since: this.seq }); if (this.dead) return w.close(); this.ring = false; return this.use(w) } catch (e) { if (e.code === "none" || performance.now() - t > 40000) return this.close(); await new Promise(r => setTimeout(r, Math.min(3000, 300 * 2 ** i))) } } } finally { this.ring = false }
     }
     take(j) {
-      if (this.dead) return; if (j.o === "ack") { while (this.q.length && this.q[0][0] <= j.n) this.q.shift(); return } if (j.o === "err") return this.close(); if (j.o !== "msgs") return; this.host = j.host; this.on = j.on;
+      if (this.dead) return; if (j.o === "ack") { while (this.q.length && this.q[0][0] <= j.n) this.q.shift(); return } if (j.o === "err") return this.close(); if (j.o !== "msgs") { if (this.onbeat) this.onbeat(); return } this.crew(j);
       for (const [s, f, x] of j.msgs) if (s > this.seq) { this.seq = s; this.feed(f, x) }
     }
     send(t, d) { if (this.dead) return; const n = ++this.n, s = JSON.stringify({ o: "send", n, x: JSON.stringify({ ...d, t }) }); this.q.push([n, s]); this.say(s) }

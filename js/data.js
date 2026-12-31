@@ -1,10 +1,8 @@
 // ข้อมูลการ์ดที่ปรับสกิลให้เข้ากับศึกชานชาลา
 (function () {
   const FV = window.FV;
-  FV.ART = {}; FV.SHEET = {}; FV.SCENE = {};
-  FV.addArt = o => Object.assign(FV.ART, o);
+  FV.SHEET = {};
   FV.addSheets = o => Object.assign(FV.SHEET, o);
-  FV.addScenes = o => Object.assign(FV.SCENE, o);
 
   FV.TEAM = {
     CI: { key: 'CI', name: 'CINDER', css: 'cinder', hex: '#E23B22', dk: '#8E1710', lt: '#FF7A2E', need: 3, ace: 'Rook', act: 'IGNITION', sub: 'ลุกอีกรอบ', cut: 'เรียกเพื่อนกลับมาสู้', how: 'ลุกอีกรอบ', tip: 'เรียกยูนิตที่ล้มแล้วกลับมาสู้ต่อ แล้วปลุกเพื่อนรอบตัวให้แรงขึ้น', play: 'เมื่อมีเพื่อนล้ม กด R ใช้ IGNITION เรียกตัวที่แข็งที่สุดกลับมา' },

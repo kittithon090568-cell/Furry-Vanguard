@@ -39,8 +39,8 @@
     // โหลดภาพของสนามแล้วค่อยสลับ ระหว่างนั้นยังเห็นสนามเดิม
     async set(k) {
       if (this.want === k) return this.job; this.want = k; return this.job = (async () => {
-        const o = PLACE[k]; if (!o.scene) await FV.Props.need(); await FV.needMap('common'); for (const m of o.maps || [k]) await FV.needMap(m); const names = new Set(['blue_metal_plate', 'brown_planks_09', 'gravel_floor_02', 'sandstone_blocks_08', o.floor, o.board, o.wall, o.trim, ...(o.tex || (k === 'garden' ? ['leafy_grass'] : []))].filter(Boolean)), tx = {};
-        const img = async (n, srgb) => { const im = new Image(); im.src = FV.MAP[n]; await im.decode(); const t = new T.Texture(im); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = FV.an(); t.wrapS = t.wrapT = T.RepeatWrapping; t.needsUpdate = true; return t };
+        const o = PLACE[k]; await Promise.all([o.scene ? 0 : FV.Props.need(), ...['common', ...(o.maps || [k])].map(m => FV.needMap(m))]); const names = new Set(['blue_metal_plate', 'brown_planks_09', 'gravel_floor_02', 'sandstone_blocks_08', o.floor, o.board, o.wall, o.trim, ...(o.tex || (k === 'garden' ? ['leafy_grass'] : []))].filter(Boolean)), tx = {};
+        const img = async (n, srgb) => { const im = new Image(); im.src = FV.WEB ? `art/tex/${n}.jpg` : FV.MAP[n]; await FV.track(im.decode()); const t = new T.Texture(im); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = FV.an(); t.wrapS = t.wrapT = T.RepeatWrapping; t.needsUpdate = true; return t };
         await Promise.all([...names].flatMap(n => ['d', 'n', 'r'].map(async q => { tx[n + '_' + q] = await img(n + '_' + q, q === 'd') }))); const pano = await img(o.pano, true); if (this.want !== k) { for (const t of [...Object.values(tx), pano]) t.dispose(); return }
         for (const t of [...Object.values(tx), pano]) { this.r.initTexture(t); await new Promise(r => setTimeout(r)) } const old = this.cur; this.cur = this.build(k, o, tx, pano); this.st.scene.add(this.cur.g); this.key = k; if (old) this.free(old); this.tint(); this.r.shadowMap.needsUpdate = true;
       })();

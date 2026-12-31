@@ -88,6 +88,7 @@ button.pulse .bg{animation:pl .7s infinite alternate}
 .field{position:absolute;background:#fff;color:var(--ink);border:0;border-radius:0;padding:0 18px;outline:none;-webkit-user-select:text;user-select:text;cursor:text!important;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
 .field:focus{background:var(--yellow)}.seat{transition:none}.field::placeholder{color:rgba(12,13,17,.35)}
 
+.ldash{animation:ldash .6s linear infinite}@keyframes ldash{to{stroke-dashoffset:-20}}.mb{animation:tring .5s ease-in-out infinite alternate}.still .ldash,.still .mb{animation:none}
 .tring{animation:tring .8s ease-in-out infinite alternate}@keyframes tring{from{opacity:1}to{opacity:.35}}
 
 .cunit,.cpre{outline:none;transition:transform .12s,filter .12s}.cunit:hover,.cunit:focus-visible,.cpre:hover,.cpre:focus-visible{transform:translateY(-5px);filter:brightness(1.12)}

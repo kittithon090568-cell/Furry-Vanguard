@@ -26,7 +26,7 @@
 - `js/engine.js` กฎการต่อสู้และบอต, `js/field.js` ภูมิประเทศและของที่พังได้, `js/props.js` โมเดลบนสนาม, `js/build.js` หน้าวางอุปกรณ์ รวมการลากย้ายและหันของ 4 ทิศ, `js/stage.js` และ `js/arena.js` ภาพ 3D, `js/match.js` หน้าจอในแมตช์
 - `js/maps.js` ผังแมป 8 แบบ กติกาการย้ายของ และการคำนวณเส้นทาง, `js/path.js` เส้นทางบนพื้นกับธงนำทาง
 - `js/stages.js` สเตจ เหตุการณ์ และบอส, `js/boss.js` บอส 3D, `js/fx.js` เอฟเฟกต์ยูนิต, `js/gfx.js` ตั้งค่ากราฟิก
-- `js/screens.js`, `js/rooms.js`, `js/combo.js` เมนู ห้อง และคอมโบ, `js/story.js` กับ `js/chapter1.js`–`chapter5.js` เนื้อเรื่อง
+- `js/card.js` การ์ดทุกขนาด, `js/welcome.js` จอต้อนรับผู้เล่นใหม่และเมนูหลัก, `js/screens.js`, `js/rooms.js`, `js/combo.js` เมนู ห้อง และคอมโบ, `js/story.js` กับ `js/chapter1.js`–`chapter5.js` เนื้อเรื่อง
 - `art/` ภาพทั้งหมด (บนเว็บใช้ไฟล์ภาพใน `card` `sheet` `tex` `prop`, เปิดจากไฟล์ในเครื่องใช้ `.js` ที่ฝังภาพไว้ แก้ `.js` แล้วรัน `perl tools/split-art.pl` ใหม่), `server/` เซิร์ฟเวอร์ห้องในเครื่อง (C#), `api/` กับ `vercel.json` เซิร์ฟเวอร์ห้องบนเว็บ
 
 ที่มาของภาพพื้นผิวและโมเดลอยู่ใน `CREDITS.txt`

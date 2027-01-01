@@ -9,18 +9,18 @@
     const close = f => { S.keys = null; if (go.modal) FV.UI.closeModal(s); f && f() }, save = () => { FV.opt.combo = { ...(FV.opt.combo || {}), [k]: pick.slice() }; FV.saveOpt(); close(go.ok) };
     const ok = btn(B, 1590, 1010, 256, 58, 'CONFIRM', { on: 1, s: 42, sub: 'ใช้ชุดนี้', go: save }); btn(B, 64, 1012, 150, 54, 'BACK', { s: 34, key: 'Esc', go: () => close(go.back) }); const pl = D.layer(L), gr = D.layer(G);
     const draw = () => {
-      pl.innerHTML = gr.innerHTML = ''; ok.dis(!pick.length); cnt.textContent = `เลือกแล้ว ${pick.length} จาก ${FV.COMBO_MAX}`; T(pl, 'ชุดแนะนำ', { f: 'TH', s: 26, c: 'yellow', x: 66, y: 122 });
+      pl.innerHTML = gr.innerHTML = ''; ok.dis(!pick.length); cnt.textContent = `เลือกแล้ว ${pick.length} จาก ${FV.COMBO_MAX}`; T(pl, 'ชุดแนะนำ', { f: 'TH', s: 26, x: 66, y: 122 });
       P.forEach((c, i) => {
         const on = same(c.ids, pick), ink = on ? 'ink' : 'white', e = S.hit(pl, on ? 62 : 48, 176 + i * 208, 440, 192, 'คอมโบ ' + c.th, () => { pick = c.ids.slice(); FV.Sfx.ui(1); draw() }, 'cpre'); e.setAttribute('aria-pressed', on);
         D.svg(e, 440, 192, D.pg([22, 0, 440, 0, 418, 192, 0, 192], on ? 'yellow' : 'ink')); const n = T(e, c.en, { s: 42, c: ink, x: 38, y: 6 }); T(e, c.th, { f: 'TH', s: 22, c: ink, x: 52 + n.offsetWidth, y: 16 }); c.ids.forEach((n, j) => S.img(e, FV.id(k, n), 24 + j * 64, 58, 66, 56, 'contain')); T(e, c.tip, { f: 'BB', s: 20, lh: 29, c: ink, x: 26, y: 122, w: 384 });
       });
       ROWS.forEach((r, i) => {
         const y = 122 + i * 216, R = FV.ROLE[r], all = FV.POOL.filter(n => FV.CARDS[FV.id(k, n)].role === r), n = pick.filter(x => all.includes(x)).length, t = n >= 4 ? 2 : n >= 2 ? 1 : 0; if (i) poly(gr, [560, y - 10, 1856, y - 10, 1856, y - 9, 560, y - 9], 'white', { op: .16 });
-        D.svg(gr, 44, 44, D.role(r, 0, 0, 44), 560, y + 6); T(gr, R.name, { f: 'TH', s: 30, c: R.col, x: 618, y: y + 4 }); T(gr, n, { s: 44, x: 780, y, c: t ? 'yellow' : 'white' }); T(gr, R.tip, { f: 'BB', s: 20, lh: 28, x: 560, y: y + 58, w: 290 });
-        [2, 4].forEach((m, j) => { const on = t > j; T(gr, `${m} ตัว ${R.team[j]}`, { f: 'BB', s: 20, c: on ? 'yellow' : 'white', op: on ? 1 : .6, x: 560, y: y + 128 + j * 29 }) });
+        D.svg(gr, 44, 44, D.role(r, 0, 0, 44), 560, y + 6); T(gr, R.name, { f: 'TH', s: 30, c: R.col, x: 618, y: y + 4 }); T(gr, n, { s: 44, x: 780, y, op: t ? 1 : .6 }); T(gr, R.tip, { f: 'BB', s: 20, lh: 28, x: 560, y: y + 58, w: 290 });
+        [2, 4].forEach((m, j) => { const on = t > j; T(gr, `${m} ตัว ${R.team[j]}`, { f: 'BB', s: 20, op: on ? 1 : .55, x: 560, y: y + 128 + j * 29 }) });
         all.forEach((c, j) => {
           const id = FV.id(k, c), C = FV.CARDS[id], on = pick.includes(c), e = S.hit(gr, 890 + j * 242, y + 2, 230, 188, C.name, () => { if (on) pick = pick.filter(x => x !== c); else if (pick.length >= FV.COMBO_MAX) return FV.Sfx.bad(); else pick.push(c); FV.Sfx.ui(!on); draw() }, 'cunit' + (on ? ' on' : '')); e.dataset.card = id; e.dataset.star = 1; e.setAttribute('aria-pressed', on);
-          D.svg(e, 230, 188, D.pg([20, 0, 230, 0, 214, 146, 4, 146], on ? d.css : 'ink') + D.pg([4, 146, 214, 146, 210, 188, 0, 188], on ? 'yellow' : 'royal')); const im = S.img(e, id, 26, 4, 176, 142, 'contain'); if (!on) im.style.opacity = .7;
+          D.svg(e, 230, 188, D.pg([20, 0, 230, 0, 214, 146, 4, 146], on ? FV.mix(FV.sig(id), '#121A2C', .45) : 'ink') + D.pg([4, 146, 214, 146, 210, 188, 0, 188], on ? 'white' : 'royal')); const im = S.img(e, id, 26, 4, 176, 142, 'contain'); if (!on) im.style.filter = 'grayscale(.75) brightness(.72)';
           T(e, C.latin ? C.name.toUpperCase() : C.name, { f: C.latin ? 'L' : 'TH', s: C.latin ? 32 : C.name.length > 13 ? 18 : 21, c: on ? 'ink' : 'white', x: 16, y: C.latin ? 147 : C.name.length > 13 ? 153 : 150 }); T(e, C.cost + ' G', { s: 30, c: on ? 'ink' : 'white', x: 170, y: 148 }); if (on) D.svg(e, 32, 32, D.pg([5, 0, 32, 0, 27, 30, 0, 30], 'yellow') + '<path d="M8 15l6 6 11-13" fill="none" stroke="#121A2C" stroke-width="5"/>', 190, 6);
         });
       });

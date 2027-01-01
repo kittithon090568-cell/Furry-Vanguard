@@ -73,8 +73,8 @@ button.pulse .bg{animation:pl .7s infinite alternate}
 .vcard{animation:slam .26s cubic-bezier(.1,.9,.2,1) both;rotate:-4deg;transform-origin:32% 36%}
 .vplace{animation:vplace 3.4s both}@keyframes vplace{0%{transform:translateX(-900px)}10%,86%{transform:none}100%{transform:translateX(-900px)}}
 .vask{animation:fromr .3s cubic-bezier(.1,.9,.2,1) backwards}
-.vlog{position:absolute;left:390px;top:220px;width:1140px;height:620px;overflow-y:auto;outline:none;scrollbar-color:#FFC63D #1C2740;touch-action:pan-y;cursor:default!important}
-.vlog>div{display:grid;grid-template-columns:140px 1fr;padding:8px 0;align-items:baseline}.vlog b{font:italic 900 34px/1 "Sofia Sans Extra Condensed",Impact,sans-serif;color:#FFC63D}.vlog b.th{font:600 24px/1.2 Kanit,sans-serif;color:#fff}.vlog p{font:700 26px/42px Anuphan,sans-serif}
+.vlog{position:absolute;left:390px;top:220px;width:1140px;height:620px;overflow-y:auto;outline:none;scrollbar-color:#8792AB #1C2740;touch-action:pan-y;cursor:default!important}
+.vlog>div{display:grid;grid-template-columns:140px 1fr;padding:8px 0;align-items:baseline}.vlog b{font:italic 900 34px/1 "Sofia Sans Extra Condensed",Impact,sans-serif;color:#fff}.vlog b.th{font:600 24px/1.2 Kanit,sans-serif;color:#fff}.vlog p{font:700 26px/42px Anuphan,sans-serif}
 .vbg{position:absolute;left:0;top:0;width:1920px;height:1080px;display:block}
 .vview{position:absolute;left:0;width:7920px;height:440px;background-size:3600px 440px;background-repeat:repeat-x;animation:vview 46s linear infinite;will-change:transform}@keyframes vview{to{transform:translateX(-3600px)}}
 .vpole{position:absolute;left:0;top:0;width:54px;height:720px;background:linear-gradient(90deg,transparent,rgba(4,8,20,.85) 35%,rgba(4,8,20,.85) 65%,transparent);animation:vpole 3.4s linear infinite;will-change:transform}@keyframes vpole{from{transform:translateX(2100px)}22%,to{transform:translateX(-200px)}}
@@ -86,7 +86,7 @@ button.pulse .bg{animation:pl .7s infinite alternate}
 .mist{animation:mist 34s ease-in-out infinite alternate}.mist.slow{animation-duration:52s;animation-direction:alternate-reverse}@keyframes mist{from{transform:translateX(-150px)}to{transform:translateX(150px)}}
 @media (prefers-reduced-motion:reduce){.mist{animation:none}}
 .field{position:absolute;background:#fff;color:var(--ink);border:0;border-radius:0;padding:0 18px;outline:none;-webkit-user-select:text;user-select:text;cursor:text!important;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
-.field:focus{background:var(--yellow)}.seat{transition:none}.field::placeholder{color:rgba(18,26,44,.35)}
+.field:focus{box-shadow:inset 0 -9px 0 var(--yellow)}.seat{transition:none}.field::placeholder{color:rgba(18,26,44,.35)}
 
 .ldash{animation:ldash .6s linear infinite}@keyframes ldash{to{stroke-dashoffset:-20}}.mb{animation:tring .5s ease-in-out infinite alternate}.still .ldash,.still .mb{animation:none}
 .tring{animation:tring .8s ease-in-out infinite alternate}@keyframes tring{from{opacity:1}to{opacity:.35}}
@@ -111,3 +111,36 @@ button .ic{transition:fill .12s}button:not(.disc):hover:not(.dis):not(.on) .ic,b
 .poor{filter:none}.poor .art{filter:saturate(.3) brightness(.55)}
 @media (prefers-reduced-motion:reduce){.drawer,.drawer.up{transition:none}}
 .spop{transform-box:fill-box;transform-origin:center;animation:spop 1.5s cubic-bezier(.2,1.5,.4,1) both}@keyframes spop{0%{transform:scale(0) rotate(-90deg);opacity:0}16%{transform:scale(1.25);opacity:1}26%,72%{transform:scale(1);opacity:1}100%{transform:translateY(-26px) scale(.7);opacity:0}}
+
+/* ---------- การเคลื่อนไหวของ UI */
+/* ปุ่ม: พื้นขาวปาดเข้าจากซ้ายตอนชี้ ปุ่มหลักยุบลงตอนกด */
+button .sw{fill:#fff;transform:scaleX(0);transform-origin:0 0;transition:transform .17s cubic-bezier(.2,.8,.2,1)}
+button:not(.disc):not(.mi):hover:not(.dis):not(.on) .sw,button:not(.disc):not(.mi):focus-visible:not(.on) .sw{transform:scaleX(1)}
+button:not(.disc):hover:not(.dis):not(.on):not(.onw) .bg,button:not(.disc):focus-visible:not(.on):not(.onw) .bg{fill:var(--ink)}
+button:not(.disc).bare:hover:not(.dis) .bg,button:not(.disc).bare:focus-visible .bg{fill-opacity:0}
+button.on:focus-visible,.hit:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* เมนู: แถบเลือกมีแถบเดียว เลื่อนตามรายการ */
+.mbar{transition:transform .2s cubic-bezier(.2,.9,.2,1);animation:inf .25s .3s both}
+.mi{animation:mi .34s cubic-bezier(.1,.9,.2,1) both}@keyframes mi{from{translate:-520px 52px;opacity:0}}
+button.mi:not(.sel) .t,button.mi:hover:not(.sel) .t{color:#fff!important}button.mi.sel .t{color:var(--ink)!important}
+button.mi .t{transition:color .1s,letter-spacing .2s}button.mi:hover,button.mi:focus-visible{transform:none!important;outline:none}button.mi:active{transform:scale(.985)!important}
+.mr{animation:mr .46s cubic-bezier(.1,.9,.2,1) both}@keyframes mr{from{transform:translateX(1150px)}}
+.mh{animation:mh .6s .1s cubic-bezier(.1,.9,.2,1) both}@keyframes mh{from{transform:translateX(420px);opacity:0}}
+.ml{animation:inl .4s cubic-bezier(.1,.9,.2,1) both}
+.slash{transform-box:fill-box;transform-origin:0 100%;animation:slash .34s .18s cubic-bezier(.7,0,.2,1) both}@keyframes slash{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+/* จอต้อนรับ */
+.wt{animation:inf .35s .42s both}
+.wp{transition:clip-path .36s cubic-bezier(.7,0,.2,1),transform .36s cubic-bezier(.7,0,.2,1)}
+.wa{animation:wa .5s .16s cubic-bezier(.1,.9,.2,1) both}@keyframes wa{from{transform:translateX(-1300px)}}
+.wb{animation:wb .5s .16s cubic-bezier(.1,.9,.2,1) both}@keyframes wb{from{transform:translateX(1000px)}}
+.wc{transition:filter .22s}.off2 .wc{filter:grayscale(1) brightness(.62)}
+.wk .bg{fill:var(--yellow);transition:fill .16s}.off2 .wk .bg{fill:#8792AB}
+.wc img{transition:transform .5s cubic-bezier(.2,.8,.2,1)}.off2 .wc img{transform:scale(.97)}
+.wh:focus-visible{outline:none}
+.wgo .wt,.wgo .slash,.wgo .wk{opacity:0;transition:opacity .12s;animation:none}.wgo .wc .t,.wgo .wc svg{opacity:0;transition:opacity .15s}
+/* หน้าต่างซ้อน: ป้ายชื่อปาดเข้ามาก่อน */
+.plate{transform-origin:0 50%;animation:plate .28s .06s cubic-bezier(.1,.9,.2,1) both}@keyframes plate{from{clip-path:inset(-20px 100% -20px 0)}to{clip-path:inset(-20px -20px -20px 0)}}
+/* จอชนะ: เศษแผ่นแตกออกจากกลางภาพครั้งเดียว */
+.brk{transform-box:fill-box;transform-origin:50% 50%;animation:brk .62s cubic-bezier(.1,.9,.2,1) both}@keyframes brk{from{transform:translate(var(--dx),var(--dy)) scale(.1) rotate(60deg);opacity:0}}
+.zoomc>.card{animation:zc .22s cubic-bezier(.1,.9,.2,1) both}@keyframes zc{from{translate:0 50px;opacity:0}}
+@media (prefers-reduced-motion:reduce){.mi,.mr,.mh,.ml,.wa,.wb,.wt,.slash,.plate,.brk,.zoomc>.card{animation:inf .2s both}.mbar,.wp,button .sw,.wc img{transition:none}}

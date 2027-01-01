@@ -69,7 +69,7 @@ static class FurryServer
             while (got < len) { int n = s.Read(body, got, len - got); if (n <= 0) return; got += n; }
             bool keep = !(h.TryGetValue("Connection", out v) && v.Equals("close", StringComparison.OrdinalIgnoreCase)); string path = first[1]; int q = path.IndexOf('?'); if (q >= 0) path = path.Substring(0, q);
             try { path = Uri.UnescapeDataString(path); } catch (UriFormatException) { return; }
-            if (path.StartsWith("/api/")) Api(s, first[0], path.Substring(5).Split('/'), Encoding.UTF8.GetString(body), keep);
+            if (path.StartsWith("/api/")) Api(s, first[0], path.Substring(5).Split('/'), Encoding.UTF8.GetString(body), ((IPEndPoint)c.Client.RemoteEndPoint).Address.ToString(), keep);
             else if (first[0] == "GET" || first[0] == "HEAD") Files(s, path, h, first[0] == "HEAD", keep);
             else Send(s, 405, "text/plain", null, new byte[0], false, keep);
             if (!keep) return;
@@ -102,14 +102,34 @@ static class FurryServer
     }
 
     // ---------- ห้อง
-    static void Api(Stream s, string method, string[] p, string body, bool keep)
+    static void Api(Stream s, string method, string[] p, string body, string ip, bool keep)
     {
-        string r; int code = 200; try { r = Do(method, p, body); } catch (Fail e) { code = e.Code; r = "{\"err\":\"" + e.Message + "\"}"; }
+        string r; int code = 200; try { r = Do(method, p, body, ip); } catch (Fail e) { code = e.Code; r = "{\"err\":\"" + e.Message + "\"}"; }
         Send(s, code, "application/json; charset=utf-8", "Cache-Control: no-store\r\n", Encoding.UTF8.GetBytes(r), false, keep);
     }
-    static string Do(string method, string[] p, string body)
+    // ---------- ผู้ดูแล: รหัสอยู่ใน server/admin-password.txt หรือค่า ADMIN_PASSWORD ของเครื่อง ไม่อยู่ในโค้ด กติกาเหมือน api/admin.mjs
+    static readonly List<KeyValuePair<string, DateTime>> Tries = new List<KeyValuePair<string, DateTime>>(); static readonly byte[] Salt = Seed();
+    static byte[] Seed() { var b = new byte[32]; Rnd.GetBytes(b); return b; }
+    static string Word() { var v = Environment.GetEnvironmentVariable("ADMIN_PASSWORD"); if (!string.IsNullOrEmpty(v)) return v; var f = Root + "server" + Path.DirectorySeparatorChar + "admin-password.txt"; return File.Exists(f) ? File.ReadAllText(f, Encoding.UTF8).Trim('\uFEFF', ' ', '\r', '\n', '\t') : ""; }
+    static string Mac(string word, string s) { using (var h = new HMACSHA256(Salt)) return BitConverter.ToString(h.ComputeHash(Encoding.UTF8.GetBytes(word.Length + ":" + word + s))).Replace("-", ""); }
+    static string Panel(string word) { string t = DateTime.UtcNow.AddHours(8).Ticks.ToString(); var b = new StringBuilder("{\"pass\":\"" + t + "." + Mac(word, t) + "\",\"code\":"); Quote(b, File.ReadAllText(Root + "api" + Path.DirectorySeparatorChar + "_panel.js", Encoding.UTF8)); return b.Append('}').ToString(); }
+    static string Admin(string method, string body, string ip)
     {
-        if (p[0] == "ping") return "{\"ok\":1}";
+        string word = Word(); if (method != "POST") throw new Fail(405, "method"); if (word == "") throw new Fail(503, "unset"); object v; Dictionary<string, object> o = null; try { o = new JavaScriptSerializer { MaxJsonLength = 2000 }.DeserializeObject(body) as Dictionary<string, object>; } catch (ArgumentException) { } catch (InvalidOperationException) { } if (o == null) throw new Fail(400, "bad");
+        if (o.TryGetValue("pass", out v))
+        {
+            var q = ((v as string) ?? "").Split('.'); long t; if (q.Length != 2 || !long.TryParse(q[0], out t) || t < DateTime.UtcNow.Ticks || !Same(q[1], Mac(word, q[0]))) throw new Fail(401, "expired"); object ask; if (!o.TryGetValue("ask", out ask) || (ask as string) != "rooms") return Panel(word);
+            List<Room> L; lock (Rooms) L = new List<Room>(Rooms.Values); var b = new StringBuilder("{\"db\":1,\"rooms\":["); int n = 0; foreach (var r in L) lock (r) b.Append(n++ > 0 ? "," : "").Append("{\"code\":\"" + r.Code + "\",\"play\":" + (r.Locked ? "true" : "false") + ",\"n\":" + r.Live + ",\"ago\":" + (int)(DateTime.UtcNow - r.Used).TotalSeconds + "}"); return b.Append("]}").ToString();
+        }
+        lock (Tries)
+        {
+            var now = DateTime.UtcNow; Tries.RemoveAll(x => (now - x.Value).TotalMinutes > 10); Tries.Add(new KeyValuePair<string, DateTime>(ip, now)); var my = Tries.FindAll(x => x.Key == ip); if (my.Count > 6) throw new Fail(429, "wait\",\"min\":\"" + Math.Max(1, (int)Math.Ceiling(10 - (now - my[0].Value).TotalMinutes)));
+            if (!o.TryGetValue("word", out v) || !(v is string) || !Same(Mac(word, "w" + v), Mac(word, "w" + word))) throw new Fail(401, "wrong\",\"left\":\"" + (6 - my.Count)); Tries.RemoveAll(x => x.Key == ip); return Panel(word);
+        }
+    }
+    static string Do(string method, string[] p, string body, string ip)
+    {
+        if (p[0] == "ping") return "{\"ok\":1}"; if (p[0] == "admin" && p.Length == 1) return Admin(method, body, ip);
         if (p[0] == "create" && method == "POST") { var r = new Room(); lock (Rooms) { if (Rooms.Count >= MaxRooms) throw new Fail(503, "busy"); do { r.Code = Code(); } while (Rooms.ContainsKey(r.Code)); Rooms[r.Code] = r; } return Join(r, body); }
         if (p[0] == "join" && method == "POST" && p.Length == 2) return Join(Get(p[1]), body);
         if (p.Length < 3) throw new Fail(404, "none"); var room = Get(p[1]);

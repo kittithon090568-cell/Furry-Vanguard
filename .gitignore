@@ -1,3 +1,5 @@
+server/admin-password.txt
+.env*
 Thumbs.db
 desktop.ini
 *.log

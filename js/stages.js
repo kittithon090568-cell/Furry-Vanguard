@@ -76,7 +76,7 @@
       if (t === 'supply') { S.gold += 3; S.bp = Math.min(FV.BUILD.cap + 3, S.bp + 3) } if (e === 'sale') S.frees = 3;
       if (t === 'card') S.pick = { t, L: take(Object.keys(PERK).filter(k => !PERK[k].off && !this.has(S, k)), 3).map(k => 'p:' + k) }; else if (t === 'loot') S.pick = { t, L: this.things(S, 3) };
       else if (t === 'market') { const g = Math.min(3, S.vg.c.g + 1), P = FV.POOL.map(n => FV.id(S.team, n)).filter(id => FV.CARDS[id].g <= g && FV.CARDS[id].g >= g - 1), n = 3 + (S.life <= this.lifeAt(.62) ? 1 : 0) + (S.life <= this.lifeAt(.31) ? 1 : 0); S.pick = { t, L: [...take(P, 2).map(id => 'u:' + id + ':2'), ...this.things(S, n - 2)] } }
-      else if (S.prize) S.pick = { t: 'prize', L: this.things(S, 3) }; if (S.prize && t !== 'boss') S.prize = 0;
+      else if (S.prize) S.pick = { t: 'prize', L: this.things(S, 3) }; if (S.prize && t !== 'boss') S.prize = 0; if (S.pick && !S.pick.L.length) S.pick = null;
     },
     choose(S, i) { const q = S.pick; if (!q || !q.L[i]) return false; S.pick = null; const [t, k, n] = q.L[i].split(':'); if (t === 'p') S.perks.push(k); else if (t === 'u') this.give(S, k, +n); else ITEM[k].run(this, S); this.ev('pick', { S, id: q.L[i] }); return true },
     // ยูนิตฟรี ที่นั่งเต็มแล้วได้เป็นทองแทน

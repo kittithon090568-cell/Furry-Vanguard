@@ -34,7 +34,7 @@
     setAuto(auto); setFast(false);
     FV.Screens.keys = e => { const c = e.code; if (asking && /^Digit[1-9]$/.test(c)) { const b = asking[+c.slice(5) - 1]; if (b) b.click() } else if (c === 'Space' || c === 'Enter') { if (e.target.tagName === 'BUTTON') return; e.preventDefault(); tap() } else if (c === 'KeyL') S.log(); else if (c === 'KeyA') setAuto(!auto); else if (c === 'KeyF') setFast(!fast); else if (c === 'KeyS') skip(); else if (c === 'Escape') leave() };
   };
-  const lit = (b, v) => { b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); b.main.style.color = b.sub.style.color = 'var(--pen)' };
+  const lit = (b, v) => { b.classList.toggle('lit', v); b.setAttribute('aria-pressed', v) };
   const setAuto = v => { auto = v; lit(L.bAuto, v); if (v) { if (fast) setFast(false); if (full && !wordsLeft && !asking) wait() } else clearTimeout(timer) };
   const setFast = v => { fast = v; lit(L.bFast, v); if (v) { if (auto) { auto = false; lit(L.bAuto, false) } if (!asking && !busy && !away) tap() } };
   const quit = f => { if (away) return; stop(); away = true; f() }, leave = () => quit(on.menu);
@@ -105,16 +105,16 @@
   S.log = () => {
     clearTimeout(timer); const [o, b] = FV.Screens.sheet('LOG', 330, 150, 1260, 790);
     const d = document.createElement('div'); d.className = 'hit vlog'; d.tabIndex = 0; for (const [n, t] of log) { const r = document.createElement('div'), x = document.createElement('b'), p = document.createElement('p'); x.textContent = n; if (/[ก-๙]/.test(n)) x.className = 'th'; p.textContent = t; r.append(x, p); d.appendChild(r) } b.appendChild(d); d.scrollTop = 1e6; d.focus({ preventScroll: true });
-    btn(b, 1390, 862, 150, 54, 'BACK', { on: 1, s: 38, go: () => { FV.UI.closeModal(o); if (auto && !asking && !wordsLeft) wait() } });
+    btn(b, 1390, 862, 150, 54, 'BACK', { s: 38, go: () => { FV.UI.closeModal(o); if (auto && !asking && !wordsLeft) wait() } });
   };
 
   // ---------- แผนที่สาย: ใช้ทั้งหน้าจบตอนและหน้าเลือกตอน
   const DONE = 'fv-done', cleared = () => { try { return JSON.parse(localStorage.getItem(DONE)) || [] } catch (e) { return [] } }, mark = id => { try { localStorage.setItem(DONE, JSON.stringify([...new Set([...cleared(), id])])) } catch (e) { } };
   const map = (title, sub, pick) => {
     const s = FV.UI.screen(), a = D.layer(s), c = D.layer(s, 'in-f'), R = FV.ROUTE, got = cleared(), CH = FV.CHAPTERS; D.world(s, 'SUN'); D.field(a); D.bloom(a, 1660, 740, 220, 16, 'bk', { mis: 0 }); D.foot(a); D.bar(a, title, sub);
-    const nx = CH.findIndex(k => !got.includes(k)), P = R.map((r, i) => [190 + i * 340, 560 - i * 44]), last = CH.reduce((m, k, i) => got.includes(k) ? i : m, -1), way = q => `M-40 590L${q.map(p => p.join(' ')).join('L')}`; let q = [['var(--bk)', 30], ['#fff', 14]].map(([c, w]) => `<path d="${way(P)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`).join(''); if (last >= 0) q += `<path d="${way(P.slice(0, last + 1))}" fill="none" stroke="#23B4FF" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>`;
-    P.forEach(([x, y], i) => { const ok = got.includes(CH[i]), now = i === nx; q += `<circle cx="${x}" cy="${y}" r="${now ? 40 : 32}" fill="${ok ? '#23B4FF' : now ? 'var(--bk)' : '#fff'}" stroke="var(--bk)" stroke-width="9"/>` + (now ? `<g transform="translate(${x - 26} ${y - 27}) scale(.52)">${D.pawG('#FDD741')}</g>` : ok ? `<path d="M${x - 12} ${y}l9 9 16-18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` : '') }); D.svg(c, 1920, 1080, q);
-    R.forEach((r, i) => { const [x, y] = P[i], k = CH[i], ok = got.includes(k); T(c, i + 1, { s: 96, c: 'pen', op: ok || i === nx ? 1 : .6, x: x - 26, y: y - 158 }); T(c, r[0], { f: 'TH', s: 30, x: x - 28, y: y + 48 }); T(c, r[1], { f: 'BB', s: 22, op: .85, x: x - 28, y: y + 94 }); if (pick && k) btn(c, x - 32, y + 144, 210, 54, 'EP ' + (i + 1), { on: i === nx && 'w', s: 36, sub: ok ? 'เล่นอีกครั้ง' : 'เริ่มตอนนี้', go: () => pick(k) }); else if (ok) T(c, 'เล่นแล้ว', { f: 'BB', s: 22, x: x - 28, y: y + 138 }) }); return D.layer(s);
+    const nx = CH.findIndex(k => !got.includes(k)), P = R.map((r, i) => [190 + i * 340, 560 - i * 44]), last = (nx < 0 ? CH.length : nx) - 1, way = q => `M-40 590L${q.map(p => p.join(' ')).join('L')}`; let q = [['var(--bk)', 30], ['#fff', 14]].map(([c, w]) => `<path d="${way(P)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`).join(''); if (last >= 0) q += `<path d="${way(P.slice(0, last + 1))}" fill="none" stroke="#1E9E57" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>`;
+    P.forEach(([x, y], i) => { const ok = got.includes(CH[i]), now = i === nx; q += `<circle cx="${x}" cy="${y}" r="${now ? 40 : 32}" fill="${ok ? '#17824A' : now ? 'var(--bk)' : '#fff'}" stroke="var(--bk)" stroke-width="9"/>` + (now ? `<g transform="translate(${x - 26} ${y - 27}) scale(.52)">${D.pawG('#FDD741')}</g>` : ok ? `<path d="M${x - 12} ${y}l9 9 16-18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` : '') }); D.svg(c, 1920, 1080, q);
+    R.forEach((r, i) => { const [x, y] = P[i], k = CH[i], ok = got.includes(k); T(c, i + 1, { s: 96, c: 'pen', op: ok || i === nx ? 1 : .6, x: x - 26, y: y - 158 }); T(c, r[0], { f: 'TH', s: 30, x: x - 28, y: y + 48 }); T(c, r[1], { f: 'BB', s: 22, op: .85, x: x - 28, y: y + 94 }); if (pick && k) btn(c, x - 32, y + 144, 210, 54, 'EP ' + (i + 1), { on: i === nx, s: 36, sub: ok ? 'เล่นอีกครั้ง' : 'เริ่มตอนนี้', go: () => pick(k) }); else if (ok) T(c, 'เล่นแล้ว', { f: 'BB', s: 22, x: x - 28, y: y + 138 }) }); return D.layer(s);
   };
   S.route = (h, begin) => { const c = map('STORY', 'เลือกตอนที่จะเล่น', begin); btn(c, 64, 1012, 220, 54, 'MENU', { s: 34, sub: 'กลับเมนู', go: h }); FV.Screens.keys = e => { if (e.code === 'Escape') h() } };
   S.end = () => {

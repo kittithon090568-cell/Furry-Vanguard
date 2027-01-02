@@ -23,11 +23,11 @@ flame.mp3: Liquid Flame และ party.mp3: Funky House โดย Of Far Differ
 trance.mp3: Trance Battle และ boss.mp3: Trance Boss Battle โดย MintoDog
 ตัดให้วนต่อกันสนิทและปรับความดังให้เท่ากันทุกเพลง
 
-เสียงใน art/sfx/bank.bin ส่วนใหญ่ผสมจากเสียงอัดจริงบน OpenGameArt สัญญาอนุญาต CC0 ด้วย tools/sfx-mix.js
+เสียงใน art/sfx/bank.bin ส่วนที่อัดจริงมาจากชุดบน OpenGameArt สัญญาอนุญาต CC0 ด้วย tools/sfx-mix.js
 ชุดของ rubberduck: 100 CC0 SFX, 100 CC0 SFX #2, 80 CC0 RPG SFX, 25 CC0 bang / firework SFX, 100 CC0 metal and wood SFX,
 40 CC0 water / splash / slime SFX, 75 CC0 breaking / falling / hit SFX, 30 CC0 SFX loops
 20 Sword Sound Effects โดย StarNinjas และ Swishes Sound Pack โดย artisticdude
-เสียงสกิล เสียงเรียก VANGUARD เสียงทริกเกอร์ และเสียงกันการโจมตี สร้างด้วย ElevenLabs (แพ็กเกจฟรี ใช้แบบไม่แสวงหารายได้เท่านั้น)
+เสียงสกิล เสียงปุ่มและการ์ด เสียงตี และเสียงของบนแมป สร้างด้วย ElevenLabs (แพ็กเกจฟรี ใช้แบบไม่แสวงหารายได้เท่านั้น)
 แล้วผสมกับเสียงอัดจริงชุดข้างบน ห้ามแยกออกไปแจกหรือขายเป็นไฟล์เสียงเดี่ยว
 
 ภาพเอฟเฟกต์ art/fx/sheet.webp (ไฟ ระเบิด ควัน น้ำ ใบไม้ คริสตัล สายฟ้า) จำลองและเรนเดอร์เองด้วย tools/fx-bake.js

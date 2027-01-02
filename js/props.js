@@ -168,9 +168,9 @@
     }
 
     // ---------- เหตุการณ์ตอนสู้
-    chip(b, v) { const o = this.of(b); if (!o) return; o.sh = Math.min(1, .4 + v / 9000); const big = this.stage(o); this.spray(V(o.x + (Math.random() - .5) * b.w * .7, .7, o.z + b.h * .45), b.k === 'house' ? this.th.bit : BITS[b.k], big ? 22 : 5, big ? 4.4 : 2.8); if (big) { this.dust(V(o.x, .6, o.z), 6, 2.2); this.st.shake = Math.max(this.st.shake, .16); FV.Sfx.crumble && FV.Sfx.crumble(.5) } }
+    chip(b, v) { const o = this.of(b); if (!o) return; o.sh = Math.min(1, .4 + v / 9000); const big = this.stage(o); this.spray(V(o.x + (Math.random() - .5) * b.w * .7, .7, o.z + b.h * .45), b.k === 'house' ? this.th.bit : BITS[b.k], big ? 22 : 5, big ? 4.4 : 2.8); if (big) { this.dust(V(o.x, .6, o.z), 6, 2.2); this.st.shake = Math.max(this.st.shake, .16); FV.Sfx.smash(this.st.ear(o.x), b.k, 1) } }
     crash(b) {
-      const o = this.of(b); if (!o) return; const col = b.k === 'house' ? this.th.bit : BITS[b.k], p = V(o.x, .8, o.z); this.spray(p, col, b.k === 'house' ? 70 : 20, b.k === 'house' ? 5.5 : 3.8, b.w * .55, b.k === 'house' ? 1.6 : 1); this.dust(V(o.x, .5, o.z), b.k === 'house' ? 16 : 5, b.k === 'house' ? 3.4 : 1.7); this.st.shake = Math.max(this.st.shake, b.k === 'house' ? .5 : .16); FV.Sfx.crumble && FV.Sfx.crumble(b.k === 'house' ? 1 : .55);
+      const o = this.of(b); if (!o) return; const col = b.k === 'house' ? this.th.bit : BITS[b.k], p = V(o.x, .8, o.z); this.spray(p, col, b.k === 'house' ? 70 : 20, b.k === 'house' ? 5.5 : 3.8, b.w * .55, b.k === 'house' ? 1.6 : 1); this.dust(V(o.x, .5, o.z), b.k === 'house' ? 16 : 5, b.k === 'house' ? 3.4 : 1.7); this.st.shake = Math.max(this.st.shake, b.k === 'house' ? .5 : .16); FV.Sfx.smash(this.st.ear(o.x), b.k);
       if (b.city) { this.stage(o); if (b.k === 'house') { const g = o.body; g.scale.y = 2.6; this.st.tween(420, k => { g.scale.y = 2.6 - 1.6 * k; g.position.y = -.3 * (1 - k) }, k => k * k) } } else { this.drop(o); this.scrap(o.x, o.z, col, b.k) } this.dirty();
     }
     // เข้าแมปใหม่ เศษและรอยไหม้ของแมปเก่าหายไป
@@ -178,7 +178,7 @@
     // เศษที่ค้างบนพื้น
     scrap(x, z, col, k) { const g = new T.Group(), m = this.X.std({ color: col, roughness: .9 }), r = Math.random; for (let i = 0; i < 9; i++) { const s = .06 + r() * .14, b = new T.Mesh(this.cube || (this.cube = chunk(8)), m); b.scale.set(s * (k === 'crate' ? 3 : 1.6), s * .6, s); b.position.set(x + (r() - .5) * 1.1, Y0 + s * .3, z + (r() - .5) * 1.1); b.rotation.set(r() * .4, r() * 6, r() * .4); b.castShadow = true; g.add(b) } this.g.add(g); this.scraps.push(g); if (this.scraps.length > 24) this.g.remove(this.scraps.shift()) }
     boom(X, Z) {
-      const st = this.st, p = V(X, .9, Z); this.lamp.position.set(X, 2, Z); st.tween(420, k => { this.lamp.intensity = 90 * (1 - k) }, k => k); st.shake = Math.max(st.shake, .75); FV.Sfx.boom && FV.Sfx.boom();
+      const st = this.st, p = V(X, .9, Z); this.lamp.position.set(X, 2, Z); st.tween(420, k => { this.lamp.intensity = 90 * (1 - k) }, k => k); st.shake = Math.max(st.shake, .75); FV.Sfx.boom(st.ear(X));
       const m = new T.Mesh(this.quad || (this.quad = new T.PlaneGeometry(1, 1)), new T.MeshBasicMaterial({ map: FX.burn, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.random() * 6; m.scale.setScalar(5.4); m.position.set(X, Y0 + .02 + this.scraps.length * .0004, Z); m.renderOrder = 6; this.g.add(m); this.scraps.push(m); if (this.scraps.length > 24) this.g.remove(this.scraps.shift());
       st.fx.blast(X, .3, Z, 1); this.spray(p, '#8f2019', 22, 8); this.spray(p, '#3b3532', 16, 6.5, .3, .8);
     }

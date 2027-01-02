@@ -214,7 +214,7 @@
       if (t === 'take') { st.takeItem(d.it, d.S.hex); if (mine) Sfx.buy(); this.say(d.u, d.it.kind === 'coin' ? `+${FV.LOOT.gold} G` : 'จั่ว 1 ใบ'); if (!mine) this.toast(`${this.th} เก็บ${d.it.kind === 'coin' ? 'ทอง' : 'กล่องการ์ด'}ไปแล้ว`); return }
       if (t === 'roundEnd') return void this.roundEnd(d); if (t === 'draw' || t === 'hand' || t === 'cost' || t === 'heal') { this.dirty.hand = this.dirty.top = this.dirty.ride = this.dirty.left = true; return }
       if (!mine) return; this.redraw();
-      if (t === 'buy') { Sfx.buy(); this.fresh = d.u.uid } if (t === 'shop') { this.sold = []; Sfx.flip() } if (t === 'sell') { Sfx.buy(); this.toast(`ขาย ${d.u.c.name} ได้ ${d.p} G`) } if (t === 'level') { if (this.mode === 'prep') FV.uiBurst(this.over, 120, 962, '#56D6EA', 1.2); this.toast(`LV ${this.me.lv} วางยูนิตบนสนามได้ ${this.me.cap} ตัว`) } if (t === 'merge') { Sfx.merge(); this.toast(`${d.u.c.name} รวมเป็น ${d.u.star} ดาว`); st.sync(); this.starUp(d.u) }
+      if (t === 'buy') { Sfx.buy(); this.fresh = d.u.uid } if (t === 'shop') { this.sold = []; Sfx.flip() } if (t === 'sell') { Sfx.buy(); this.toast(`ขาย ${d.u.c.name} ได้ ${d.p} G`) } if (t === 'level') { Sfx.boost(); if (this.mode === 'prep') FV.uiBurst(this.over, 120, 962, '#56D6EA', 1.2); this.toast(`LV ${this.me.lv} วางยูนิตบนสนามได้ ${this.me.cap} ตัว`) } if (t === 'merge') { Sfx.merge(); this.toast(`${d.u.c.name} รวมเป็น ${d.u.star} ดาว`); st.sync(); this.starUp(d.u) }
       if (t === 'place') { st.sync(); Sfx.place(); if (d.first) this.askSkill(d.u) }
     }
     // ขึ้นดาว: อยู่บนสนามเล่นเอฟเฟกต์ 3D อยู่ที่นั่งสำรองเล่นแสงบนช่อง

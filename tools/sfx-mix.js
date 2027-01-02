@@ -1,36 +1,38 @@
-// ผสมเสียงทั้งเกมจากเสียงอัดจริง (CC0) กับเสียงสกิลที่สร้างใน ElevenLabs (ชุด el) เป็น art/sfx/bank.bin รายชื่อใน CREDITS.txt
-// ไฟล์ดิบชุด el ห้ามใส่ใน repo หรือแจกแยก สัญญาให้ใช้ได้เฉพาะแบบที่ผสมอยู่ในเกม
+// ผสมเสียงทั้งเกมจากเสียงอัดจริง (CC0) กับเสียงที่สร้างใน ElevenLabs (ชุด el คือสกิล ชุด sx คือปุ่ม การต่อสู้ และของบนแมป) เป็น art/sfx/bank.bin รายชื่อใน CREDITS.txt
+// ไฟล์ดิบชุด el และ sx ห้ามใส่ใน repo หรือแจกแยก สัญญาให้ใช้ได้เฉพาะแบบที่ผสมอยู่ในเกม
 // เปิดหน้าเปล่าในโฟลเดอร์ที่มี raw/<ชุด>/... แล้วเรียก await SFXMIX(ไฟล์ทั้งหมด) จะได้ไฟล์เป็น base64
 // รูปแบบไฟล์: 'FVSB' + ความยาวหัว (uint32) + หัว JSON + เสียง IMA ADPCM 4 บิต โมโน 32 kHz
 window.SFXMIX = async LIST => {
   const SR = 32000, find = k => { const [a, b] = k.split('/'), re = new RegExp('(^|[_/])' + b.replace(/\./g, '\\.') + '\\.(ogg|wav|mp3)$'), f = LIST.find(f => f.startsWith(a + '/') && re.test(f)); if (!f) throw new Error('missing ' + k); return f };
   const D = {}, dec = new OfflineAudioContext(1, 64, 44100), load = async k => D[k] || (D[k] = await dec.decodeAudioData(await (await fetch('raw/' + find(k).split('/').map(encodeURIComponent).join('/'))).arrayBuffer()));
   let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  // ชั้นเสียง [ไฟล์, เริ่ม, ความดัง, ความเร็ว, {lp hp ตัดย่าน, cut ความยาว, from ตัดหัว, fi เฟดเข้า}]
+  // ชั้นเสียง [ไฟล์, เริ่ม, ความดัง, ความเร็ว, {lp hp ตัดย่าน, cut ความยาว, from ตัดหัว, fi เฟดเข้า, tr ตัดหัวจนถึงส่วนดังกี่เท่าของยอด}]
   const L = (f, at = 0, g = 1, r = 1, o = {}) => ({ f, at, g, r, ...o }), sub = (f0, f1, d, g, at = 0) => ({ sub: [f0, f1, d], at, g }), arc = (d, g, at = 0) => ({ arc: d, at, g }), T = (...a) => a;
   // เสียงสกิล: ชั้นหลักจาก ElevenLabs สองเทค บวกเสียงธาตุอัดจริงให้ฟังออกว่าเป็นไฟ น้ำ ใบไม้ หรือคริสตัล
   const EL = { CI: [(t, g) => L('rpg/spell_fire_07', t, g, 1.05, { from: .08, hp: 250 }), (t, g) => L('rpg/spell_fire_06', t, g * 1.2, 1, { hp: 250 })], TI: [(t, g) => L('water/splash_03', t, g), (t, g) => L('water/splash_14', t, g)], GR: [(t, g) => L('a/paper_04', t, g, 1.2, { from: .08, cut: .34 }), (t, g) => L('a/paper_02', t, g, 1.25, { from: .18, cut: .3 })], EC: [(t, g) => L('rpg/item_gem_04', t, g * .7, .8, { from: .15 }), (t, g) => L('brk/glass_hit_01', t, g * .6, .8)] };
   const skill = (r, lvl, len, f) => Object.fromEntries(Object.entries({ T: { CI: [1, 2], TI: [0, 2], GR: [0, 1], EC: [0, 2] }, F: { CI: [0, 1], TI: [0, 1], GR: [1, 2], EC: [1, 2] }, R: { CI: [0, 1], TI: [0, 1], GR: [1, 2], EC: [1, 2] }, S: { CI: [2, 0], TI: [0, 2], GR: [1, 2], EC: [1, 2] }, H: { CI: [1, 2], TI: [0, 2], GR: [0, 1], EC: [1, 2] } }[r]).map(([e, p]) => [r + '_' + e, [lvl, len, ...p.map((n, i) => f(`el/${r}_${e}_${n}`, EL[e][i], `el/${r}_${e}_${p[1 - i]}`, i, e))]]));
+  // เสียงชุด sx: X ใช้ทุกเทคที่เลือก บวกชั้นเสริม UI ตัดหัวถึงจังหวะดัง ให้ปุ่มตอบทันทีที่กด
+  const X = (k, ns, ...add) => ns.map((n, i) => T(L(`sx/${k}_${n}`, 0, 1), ...add.map(f => f(i)))), UI = (k, ns, ...add) => ns.map((n, i) => T(L(`sx/${k}_${n}`, 0, 1, 1, { tr: .3 }), ...add.map(f => f(i))));
   // ชื่อ: [ความดังเทียบกัน, ความยาวสูงสุด, [ชั้นของเทคที่ 1], [เทคที่ 2] ...]
   const MIX = {
-    tick: [.4, .12, T(L('b/switch_01', 0, 1, 1.15)), T(L('b/switch_02', 0, 1, 1.1)), T(L('rpg/misc_01', 0, 1, 1.2)), T(L('b/switch_01', 0, 1, 1.02, { hp: 300 }))],
-    ui0: [.62, .22, T(L('a/switch_01', 0, 1, .95), L('mw/wood_hit_06', .004, .5, 1.1)), T(L('a/switch_02', 0, 1, .95), L('mw/wood_hit_05', .004, .5, 1.1)), T(L('a/switch_01', 0, 1, .9), L('rpg/wood_02', .004, .6))],
-    ui1: [.7, .26, T(L('a/switch_02', 0, 1, 1.1), L('rpg/wood_05', .006, .6, 1.1), L('rpg/item_gem_02', .012, .16, 1.1)), T(L('a/switch_01', 0, 1, 1.15), L('rpg/wood_02', .006, .7, 1.1), L('rpg/item_gem_02', .012, .16, 1)), T(L('a/switch_02', 0, 1, 1.05), L('b/wood_04', .006, .6, 1.05), L('rpg/item_gem_02', .012, .16, 1.2))],
-    buy: [.72, .6, T(L('rpg/item_coins_01', 0, 1), L('rpg/wood_02', 0, .35)), T(L('rpg/item_coins_03', 0, 1), L('rpg/wood_02', 0, .35)), T(L('rpg/item_coins_02', 0, 1, 1.1), L('rpg/wood_05', 0, .3))],
-    bad: [.68, .36, T(L('mw/wood_hit_09', 0, 1, .9, { lp: 1400 }), L('mw/wood_hit_09', .1, .8, .82, { lp: 1200 }))],
-    flip: [.62, .3, T(L('b/air_03', 0, .55, 1.25, { hp: 900 }), L('b/wood_04', .085, .8, 1.2)), T(L('a/paper_04', 0, 1, 1.5, { from: .06, cut: .16 }), L('rpg/wood_02', .09, .6, 1.25)), T(L('b/air_03', 0, .5, 1.4, { hp: 900 }), L('b/misc_30', .08, .5, 1.1))],
-    holo: [.55, .3, T(L('rpg/item_misc_04', 0, 1), L('a/switch_01', .05, .7, 1.1)), T(L('rpg/item_misc_03', 0, 1), L('a/switch_02', .05, .7, 1.1))],
-    beep: [.6, .3, T(L('mw/wood_hit_05', 0, 1, 1.25), L('a/bell_02', 0, .16, .8)), T(L('mw/wood_hit_05', 0, 1, 1.3), L('a/bell_02', 0, .16, .8))],
-    warn: [.85, 1.1, T(L('a/gong_01', 0, 1, 1.35), L('a/bell_01', .01, .3, .75), L('a/gong_01', .2, .8, 1.35), sub(90, 60, .3, .35))],
-    go: [.85, .8, T(L('mw/metal_slam_01', 0, 1), L('a/gong_02', .01, .5, 1.5), L('swish/swish-7', 0, .5, .5))],
-    lock: [.72, .4, T(L('rpg/lock_03', 0, .9), L('mw/metal_hit_05', .07, .7, .9), L('b/door_04', .07, .8, .85)), T(L('rpg/lock_02', 0, .9, .9), L('mw/metal_hit_01', .06, .7, .9), L('b/door_04', .065, .8, .8))],
-    place: [.8, .34, T(L('brk/wood_hit_03', 0, 1, .95), L('b/footstep_wood_01', 0, .8), L('b/misc_19', .012, .25)), T(L('brk/wood_hit_02', 0, 1, 1, { from: .045 }), L('rpg/wood_05', 0, .4, .9)), T(L('b/wood_hit_02', 0, 1, .95), L('b/footstep_wood_02', 0, .8), L('b/misc_19', .01, .22, .9)), T(L('mw/wood_hit_08', 0, 1, .9), L('b/footstep_wood_04', 0, .6))],
-    merge: [.8, 1.3, T(L('a/gong_01', .0, .35, 2), L('a/gong_01', .09, .4, 2.52), L('a/gong_01', .18, .45, 3), L('rpg/item_gem_04', .1, .5), L('a/bell_02', .2, .3, 1), L('rpg/spell_01', 0, .4, 1.1))],
-    hit0: [.85, .4, T(L('a/hit_03', 0, .9), L('brk/hit_02', 0, .9, 1.1), L('b/hit_03', 0, .4)), T(L('b/hit_01', 0, 1), L('brk/hit_06', 0, .8), L('brk/hit_10', 0, .3)), T(L('brk/hit_01', 0, .8), L('brk/hit_07', 0, .9, 1.15))],
-    hit1: [1.25, 1.3, T(L('clash/sword_clash.1', 0, .5, .8), L('brk/hit_07', 0, 1, .8), L('bang/bang_03', .004, .9, .8), L('brk/rock_falling_03', .12, .35, .9), sub(95, 32, .5, .9)), T(L('clash/sword_clash.9', 0, .5, .8), L('brk/hit_07', 0, 1, .72), L('bang/cannon_01', .004, .8, .9), L('brk/rock_falling_01', .1, .35, .9), sub(90, 30, .5, .9))],
-    block: [.95, .7, T(L('clash/sword_clash.10', 0, .55, .85), L('brk/metal_hit_05', 0, 1, .9), L('a/metal_07', 0, .5, 1.1)), T(L('clash/sword_clash.4', 0, .55, .85), L('brk/metal_hit_04', 0, 1, .85), L('a/metal_10', 0, .5, 1)), T(L('clash/sword_clash.6', 0, .55, .82), L('b/metal_hit_01', 0, 1, .9))],
-    down: [.8, .8, T(L('brk/hit_07', .03, 1, .85), L('brk/rock_falling_02', .06, .4, .8), L('b/air_02', 0, .16, .8)), T(L('brk/hit_02', .03, 1, .85), L('brk/misc_03', .05, .5, .8), L('b/air_02', 0, .16, .9))],
-    whoosh: [.7, .5, T(L('swish/swish-7', .02, 1, .42), L('b/air_03', .02, .22, .75, { hp: 700 })), T(L('swish/swish-9', .01, 1, .4), L('b/air_03', 0, .2, .65, { hp: 700 })), T(L('swish/swish-4', .02, 1, .36), L('b/air_03', .01, .2, .7, { hp: 700 }))],
+    tick: [.4, .12, ...UI('tick', [0, 2, 3])],
+    ui0: [.62, .24, ...UI('ui0', [0, 3, 1])],
+    ui1: [.72, .28, ...UI('ui1', [0, 1, 3], i => L('b/wood_04', .004, .25, [1, 1.06, .95][i]))],
+    buy: [.72, .6, ...UI('buy', [2, 0, 1], i => L('rpg/item_coins_0' + (i + 1), .01, .45))],
+    bad: [.68, .36, ...UI('bad', [0, 2], () => L('mw/wood_hit_09', .09, .5, .82, { lp: 1200 }))],
+    flip: [.62, .3, ...UI('flip', [3, 1, 0])],
+    holo: [.55, .4, ...UI('holo', [0, 2, 1])],
+    beep: [.6, .3, ...UI('beep', [1, 0])],
+    warn: [.85, 1.1, ...X('warn', [0, 2], () => sub(90, 60, .3, .3))],
+    go: [.85, .8, ...X('go', [1, 0], i => L('swish/swish-7', 0, .4, .5))],
+    lock: [.72, .5, ...X('lock', [1, 0])],
+    place: [.8, .36, ...X('place', [0, 1, 2, 3])],
+    merge: [.85, 1.3, T(L('sx/merge_0', 0, 1), L('rpg/item_gem_04', .24, .3), L('a/gong_01', .26, .2, 3)), T(L('sx/merge_1', 0, 1), L('rpg/item_gem_04', .36, .3, .9), L('a/gong_01', .38, .2, 3))],
+    hit0: [.85, .45, ...X('hit0', [0, 1, 2])],
+    hit1: [1.25, 1.3, ...X('hit1', [1, 2], i => L('brk/rock_falling_03', .14, .25, .9), () => sub(95, 32, .5, .8))],
+    block: [.95, .7, ...X('block', [0, 1, 2], i => L('brk/metal_hit_05', 0, .25, .9))],
+    down: [.8, .8, ...X('down', [0, 1, 2])],
+    whoosh: [.7, .5, ...X('whoosh', [1, 2, 3], i => L('b/air_03', .03, .2, .7, { hp: 700 }))],
     trig: [1, 1.7, T(L('el/trig_0', 0, 1), L('a/gong_01', .1, .2, 1.5), L('bang/bang_03', .08, .3, .7), sub(80, 45, .5, .4, .08)), T(L('el/trig_2', 0, 1), L('brk/glass_falling_02', .14, .12, .9), L('bang/bang_03', .08, .3, .75), sub(80, 45, .5, .4, .08))],
     guard: [1.05, 1.2, T(L('el/guard_0', 0, 1), L('a/metal_08', 0, .3, .85), sub(75, 42, .45, .5)), T(L('el/guard_1', 0, 1), L('clash/sword_clash.10', .01, .22, .6), sub(75, 42, .45, .5))],
     ride: [1.15, 2.4, T(L('b/air_02', 0, .3, .55, { fi: .3 }), L('el/charge_1', .12, .5, .7), L('el/ride_0', .4, 1.1), L('bang/cannon_02', .55, .6, .75), L('a/gong_01', .57, .25, 1.12), L('brk/rock_falling_03', .7, .25, .8), sub(85, 30, .9, .8, .55)), T(L('b/air_02', 0, .3, .5, { fi: .3 }), L('el/charge_2', .18, .5, .7), L('el/ride_2', .5, 1.1), L('bang/cannon_01', .55, .6, .75), L('a/gong_01', .57, .25, 1.12), sub(85, 30, .9, .8, .55))],
@@ -41,24 +43,30 @@ window.SFXMIX = async LIST => {
     ...skill('R', .92, 1.15, (a, el) => T(L(a, 0, 1), el(.03, .22), sub(95, 36, .4, .35))),
     ...skill('S', .62, 1.35, (a, el, b, i, e) => T(L(a, 0, e === 'CI' ? .7 : 1, 1, e === 'CI' ? { hp: 220 } : {}), L('rpg/spell_02', .04, .22, .8), L('a/gong_01', .08, .16, 2.52), L('a/gong_01', .17, .16, 3))),
     ...skill('H', .85, .85, (a, el, b, i) => T(L(a, 0, 1), el(0, .38), L(i ? 'brk/hit_07' : 'brk/hit_02', 0, .3, .85), sub(90, 34, .4, .4))),
-    gate: [.9, .9, T(L('mw/metal_open_01', 0, .6, .7), L('rpg/chain_03', .02, .25, .8), L('a/door_close_03', .22, 1, .8), sub(70, 40, .25, .5, .22))],
-    boost: [.55, .5, T(L('rpg/item_gem_03', 0, .7, 1.1), L('rpg/spell_02', 0, .5, 1.2)), T(L('rpg/item_gem_01', 0, .6, 1.3), L('rpg/spell_02', 0, .5, 1.3))],
-    tap: [.6, .28, T(L('a/hit_04', 0, 1, 1.15)), T(L('b/hit_01', 0, 1, 1.15), L('brk/hit_05', 0, .15)), T(L('brk/hit_08', 0, 1), L('brk/hit_04', 0, .2)), T(L('mw/wood_hit_07', 0, .7, .85), L('brk/hit_06', 0, .7, 1.1)), T(L('a/hit_03', 0, .9, 1.2), L('brk/misc_03', 0, .4)), T(L('b/hit_02', 0, 1, .8), L('brk/hit_13', 0, .2, 1))],
-    drop: [.8, .95, T(L('swish/swish-3', .05, .55, .24), L('a/wooden_01', .42, 1, .85), L('brk/wood_hit_03', .42, .8), L('b/items_01', .44, .35), L('rpg/item_coins_03', .47, .3, 1.1))],
-    crumble0: [.95, 1, T(L('brk/rock_falling_01', 0, .8, .9, { from: .1 }), L('brk/hit_06', 0, .9, .8), L('mw/wood_breaking_01', .02, .4, .8)), T(L('brk/rock_falling_03', 0, .8, .9, { from: .1 }), L('brk/hit_07', 0, .9, .9), L('mw/wood_breaking_02', .02, .35, .8)), T(L('brk/rock_falling_09', 0, .7, .8), L('brk/hit_02', 0, .9, .8), L('brk/breaking_03', .01, .5, .8))],
-    crumble1: [1.25, 2.1, T(L('brk/breaking_01', 0, .8, .75), L('bang/cannon_02', 0, .8, .65), L('brk/rock_breaking_02', .05, .7, .75, { from: .2 }), L('brk/falling_04', .22, .7, .8), L('rpg/stones_02', .5, .45, .8), L('brk/rock_falling_08', .95, .3, .8), L('b/thunder_01', 0, .5, 1.3, { from: .2, cut: 1.6 }), sub(62, 26, 1, 1))],
-    boom: [1.35, 2.7, T(L('bang/cannon_02', 0, 1, .8), L('bang/bang_09', 0, .8, .75), L('b/thunder_01', .02, .9, 1, { from: .22, cut: 2.4 }), L('brk/falling_04', .3, .35, .85), L('rpg/stones_03', .6, .25, .8), sub(105, 27, 1.1, 1.3)), T(L('bang/cannon_01', 0, 1, .75), L('bang/bang_01', 0, .8, .7), L('b/thunder_01', .02, .9, .92, { from: .22, cut: 2.4 }), L('brk/breaking_01', .28, .35, .85), L('brk/rock_falling_07', .7, .25, .8), sub(98, 25, 1.1, 1.3))],
-    zap: [.9, .6, T(arc(.42, 1), L('bang/shot_02', 0, .5, 1.4)), T(arc(.34, 1), L('bang/shot_03', 0, .5, 1.5)), T(arc(.48, 1), L('bang/shot_02', 0, .5, 1.2))],
-    build: [.9, .6, T(L('mw/wood_hammer_01', 0, 1), L('mw/hammer_01', 0, .3), L('mw/wood_hammer_02', .15, .9), L('mw/hammer_02', .15, .25), L('b/footstep_wood_01', .15, .7)), T(L('mw/wood_hammer_02', 0, 1), L('mw/hammer_03', 0, .3), L('mw/wood_hammer_01', .14, .9, 1.05), L('mw/hammer_04', .14, .25), L('b/footstep_wood_02', .14, .7)), T(L('mw/wood_hit_04', 0, 1), L('mw/hammer_02', 0, .25), L('mw/wood_hammer_01', .16, .9, .95), L('mw/hammer_01', .16, .25))],
-    lose: [1, 3, T(L('a/gong_02', 0, 1, .55), L('a/gong_01', .05, .5, .5), L('a/gong_01', .5, .35, .42), L('b/thunder_01', .1, .6, .8, { cut: 2.8 }), L('a/metal_08', 0, .5, .5), sub(70, 32, 1.3, .7))],
-    win: [1, 3.2, T(L('a/gong_01', 0, .5, 1.5), L('a/gong_01', .13, .5, 1.89), L('a/gong_01', .26, .5, 2.25), L('a/gong_01', .42, .7, 3), L('a/gong_01', .42, .45, 1.5), L('a/bell_03', .42, .35, .75), L('bang/fw_03', .5, .55, .9), L('bang/fw_04', .9, .5, .9), L('bang/fw_02', 1.1, .35), sub(85, 48, .5, .5, .42))],
-    train: [.9, 3.2, T(L('loop/rolling', 0, .8, .62, { fi: .9, cut: 2.6 }), L('loop/rolling', .1, .5, .41, { fi: .9, cut: 2.5, lp: 700 }), ...[.35, .47, .95, 1.07, 1.62, 1.74, 2.36, 2.49].flatMap((t, i) => [L('brk/metal_hit_05', t, .2 + i * .05, .55), L('b/footstep_wood_04', t, .5, .6)]), L('b/air_01', 1.7, .7, .9, { cut: 1.4 }), L('a/door_close_02', 2.75, .5, .7))],
+    boost: [.55, .6, ...X('boost', [1, 2])],
+    tap: [.6, .26, ...X('tap', [0, 1, 3]), T(L('sx/tap_2', 0, 1), L('brk/hit_08', 0, .5)), T(L('a/hit_04', 0, 1, 1.15)), T(L('b/hit_01', 0, 1, 1.15))],
+    drop: [.8, .95, ...['0', '2'].map(n => T(L('swish/swish-3', .05, .45, .24), L('sx/drop_' + n, .42, 1), L('rpg/item_coins_03', .5, .28, 1.1)))],
+    boom: [1.35, 2.5, ...X('boom', [0, 1, 2], i => L(i ? 'bang/cannon_01' : 'bang/cannon_02', 0, .5, .8), () => L('brk/falling_04', .3, .25, .85), () => sub(105, 27, 1.1, 1))],
+    zap: [.9, .6, ...X('zap', [0, 1, 2], i => arc([.42, .34, .48][i], .7))],
+    lose: [1, 2.6, ...X('lose', [2, 1], () => L('a/gong_02', 0, .45, .55), () => sub(70, 32, 1.3, .5))],
+    win: [1, 3, ...X('win', [0, 1], () => L('a/gong_01', .13, .25, 1.89), () => L('a/gong_01', .26, .25, 2.25), () => L('a/gong_01', .42, .4, 3), () => L('bang/fw_03', .5, .5, .9), () => L('bang/fw_04', .9, .45, .9))],
+    train: [.9, 2.9, T(L('sx/train_1', 0, 1, 1, { fi: .5 }), L('loop/rolling', .1, .35, .41, { fi: .9, cut: 2.5, lp: 700 }))],
+    // ของบนแมปตามวัสดุ: k โดนตี, b พัง, p วางลง แล้วตามด้วย wood ไม้ stone ปูน metal เหล็ก soft กระสอบและยาง
+    kwood: [.62, .3, ...X('kwood', [0, 1, 2, 3])], kstone: [.62, .3, ...X('kstone', [0, 1, 2, 3])], kmetal: [.62, .3, ...X('kmetal', [0, 1, 2, 3], i => L(i & 1 ? 'brk/metal_hit_04' : 'brk/metal_hit_05', 0, .22, 1))], ksoft: [.58, .26, ...X('ksoft', [0, 1, 2, 3])],
+    bwood: [.95, .8, ...X('bwood', [1, 2, 0])], bstone: [1, .8, ...X('bstone', [1, 2, 0])], bmetal: [1, .8, ...X('bmetal', [0, 1, 2])], bsoft: [.85, .6, ...X('bsoft', [0, 1])],
+    bhouse: [1.25, 1.9, ...X('bhouse', [0, 1, 2], () => L('bang/cannon_02', 0, .4, .65), () => sub(62, 26, 1, .8))],
+    pwood: [.85, .4, ...X('pwood', [0, 1, 2])], pstone: [.9, .5, ...X('pstone', [0, 1, 2])], pmetal: [.85, .45, ...X('pmetal', [0, 1, 2])], psoft: [.8, .35, ...X('psoft', [0, 1, 2])], pwater: [.75, .6, ...X('pwater', [0, 1, 2])],
+    // พื้นพิเศษและการเดิน
+    step: [.3, .2, ...[0, 1, 2, 3].map(n => T(L('sx/step_' + n, 0, 1, 1, { cut: .2 })))], wade: [.4, .3, ...X('wade', [0, 1, 2, 3])], climb: [.6, .4, ...X('climb', [0, 1, 2])],
+    flood: [.9, 1.4, ...X('flood', [0, 1], i => L(i ? 'water/splash_14' : 'water/splash_03', 0, .7, .8))],
+    hum: [.65, .8, ...X('hum', [1, 2], () => arc(.5, .35, .12))], hiss: [.6, .7, ...X('hiss', [2, 1])], steam: [.85, 1.1, ...X('steam', [2, 1])],
+    fix: [.75, .5, T(L('mw/wood_hammer_01', 0, .8), L('mw/hammer_01', 0, .3), L('sx/fix_2', .15, 1)), T(L('mw/hammer_03', 0, .35), L('sx/fix_2', 0, .8, 1.1), L('sx/fix_2', .14, 1, .95))],
     // เสียงตามธาตุ: ฟัน ยิง และจุดที่โดน
-    cut: [.55, .4, T(L('sword1/sword.2', 0, .7, .85), L('swish/swish-7', .07, .8, .5)), T(L('sword1/sword.6', .05, .7, .85), L('swish/swish-9', .05, .8, .5)), T(L('sword1/sword.4', 0, .7, .85, { from: .04 }), L('swish/swish-4', .05, .8, .45)), T(L('rpg/blade_02', 0, .5, .8), L('swish/swish-1', .08, .9, .45))],
-    CI: [.68, .9, T(L('rpg/spell_fire_07', 0, 1, 1.1, { from: .08 }), L('rpg/spell_fire_06', 0, 1, 1.15), L('brk/hit_02', 0, .25, 1.2)), T(L('rpg/spell_fire_06', 0, 1.2, 1), L('rpg/spell_fire_02', 0, 1, 1.2), L('brk/hit_06', 0, .25)), T(L('rpg/spell_fire_04', 0, 1, 1.2, { from: .12 }), L('rpg/spell_fire_07', 0, 1, 1.2, { from: .1 }))],
-    TI: [.66, .7, T(L('water/splash_03', 0, .7), L('water/splash_10', 0, .8, .9)), T(L('water/splash_14', 0, .8, 1), L('water/splash_09', 0, .8, .9)), T(L('water/splash_12', 0, .7, 1.05), L('water/splash_10', .01, .7, .8))],
-    GR: [.6, .5, T(L('b/wood_02', 0, .6, 1.1), L('a/paper_04', 0, .7, 1.2, { from: .08, cut: .3 }), L('swish/swish-9', 0, .5, .6)), T(L('b/wood_01', 0, .6, 1.1), L('a/paper_02', 0, .7, 1.3, { from: .18, cut: .25 }), L('swish/swish-4', 0, .5, .6)), T(L('mw/wood_falling_02', 0, .5, 1.1, { from: .08 }), L('a/paper_04', 0, .7, 1.4, { from: .05, cut: .3 }))],
-    EC: [.6, .7, T(L('brk/glass_hit_02', 0, .5, .8), L('rpg/item_gem_04', 0, .7, .8, { from: .15 }), L('rpg/spell_01', 0, .5, .8)), T(L('brk/glass_hit_01', 0, .5, .75), L('b/glass_02', 0, .5, .8, { from: .1 }), L('rpg/spell_01', 0, .5, .9)), T(L('brk/glass_falling_01', 0, .45, .8), L('rpg/item_gem_01', 0, .5, .7), L('rpg/spell_01', 0, .5, .75))],
+    cut: [.55, .32, ...X('cut', [1, 2, 3, 0])],
+    CI: [.68, .6, ...X('CI', [0, 1, 2], i => EL.CI[i & 1](0, .6))],
+    TI: [.66, .45, ...X('TI', [0, 1, 2])],
+    GR: [.6, .42, ...X('GR', [0, 1, 2])],
+    EC: [.6, .5, ...X('EC', [0, 2], i => EL.EC[i](0, .5)), T(L('sx/EC_1', 0, 1, 1, { hp: 300 }), EL.EC[0](0, .5))],
     gun: [.62, .35, T(L('bang/shot_02', 0, 1, 1), L('mw/metal_hit_01', .03, .2, 1.2)), T(L('bang/shot_03', 0, 1, 1.1), L('mw/metal_hit_01', .03, .2, 1.1)), T(L('bang/shot_01', 0, 1, 1.25), L('mw/metal_hit_02', .03, .12))],
   };
   // ประกายไฟฟ้าตามฟิสิกส์จริง: อากาศแตกตัวเป็นชุดคลิกสั้นมาก 100 ครั้งต่อวินาที ความแรงไม่เท่ากัน
@@ -67,7 +75,7 @@ window.SFXMIX = async LIST => {
     for (const q of lay) if (q.f) await load(q.f); const ac = new OfflineAudioContext(1, len * SR | 0, SR), out = ac.createGain(); out.connect(ac.destination);
     for (const q of lay) {
       const g = ac.createGain(); let end = g; if (q.sub) { const [a, b, d] = q.sub, o = ac.createOscillator(); o.frequency.setValueAtTime(a, q.at); o.frequency.exponentialRampToValueAtTime(b, q.at + d * .7); g.gain.setValueAtTime(0, q.at); g.gain.linearRampToValueAtTime(q.g * .8, q.at + .006); g.gain.setTargetAtTime(0, q.at + .03, d / 4); o.connect(g); g.connect(out); o.start(q.at); o.stop(q.at + d * 1.4); continue }
-      const s = ac.createBufferSource(); let from = q.from || 0, k = 1; if (q.arc) { s.buffer = arcBuf(ac, q.arc); const h = ac.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 1400; h.connect(g); end = h } else { const b = D[q.f], x = b.getChannelData(0); let pk = 1e-4; for (const v of x) pk = Math.max(pk, Math.abs(v)); k = .9 / pk; if (!q.from) { let i = 0; while (i < x.length && Math.abs(x[i]) < pk * .02) i++; from = Math.max(0, i / b.sampleRate - .002) } s.buffer = b; s.playbackRate.value = q.r }
+      const s = ac.createBufferSource(); let from = q.from || 0, k = 1; if (q.arc) { s.buffer = arcBuf(ac, q.arc); const h = ac.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 1400; h.connect(g); end = h } else { const b = D[q.f], x = b.getChannelData(0); let pk = 1e-4; for (const v of x) pk = Math.max(pk, Math.abs(v)); k = .9 / pk; if (!q.from) { let i = 0; while (i < x.length && Math.abs(x[i]) < pk * (q.tr || (q.f.startsWith('sx/') ? .08 : .02))) i++; from = Math.max(0, i / b.sampleRate - .002) } s.buffer = b; s.playbackRate.value = q.r }
       for (const t of ['hp', 'lp']) if (q[t]) { const h = ac.createBiquadFilter(); h.type = t === 'hp' ? 'highpass' : 'lowpass'; h.frequency.value = q[t]; h.connect(end); end = h } s.connect(end); g.connect(out); const v = q.g * k, at = q.at; if (q.fi) { g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + q.fi) } else g.gain.setValueAtTime(v, at); if (q.from) { g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + Math.max(.004, q.fi || 0)) } if (q.cut) { g.gain.setValueAtTime(v, at + Math.max(q.fi || .004, q.cut - .25 * Math.min(1, q.cut))); g.gain.linearRampToValueAtTime(0, at + q.cut) } s.start(at, from);
     } return (await ac.startRendering()).getChannelData(0);
   };

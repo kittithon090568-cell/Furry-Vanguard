@@ -131,6 +131,7 @@
   S.load = (s, h) => { on = h; log = []; st = s; go(); draw(); step() };
   S.resume = v => { Object.assign(st.v, v); go(); hop(); draw(); step(); save() };
   // หยุดบทที่เดินอยู่ ใช้ตอนกระโดดออกไปหน้าอื่นทันที
+  S.live = () => !!(L && !away && L.s.isConnected);
   S.halt = () => { if (L) { stop(); setAuto(false); away = true } };
   S.back = () => { do st.i--; while (st.i > 0 && tale[st.i].k !== 'say'); go(); draw(); step() };
 })();

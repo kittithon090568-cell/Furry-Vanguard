@@ -16,3 +16,14 @@ old_tyre, rollershutter_door, utility_box_01, water_manhole_cover, wooden_crate_
 
 ฟอนต์ใน art/font: Itim โดย Cadson Demak และ Lilita One โดย Juan Montoreano จาก Google Fonts สัญญาอนุญาต SIL Open Font License 1.1
 ภาพตัวละครใน art/scene/dive.webp, guide.webp และ win.webp สร้างด้วย AI สำหรับเกมนี้
+
+เพลงใน art/music จาก OpenGameArt (opengameart.org) สัญญาอนุญาต CC0
+funked.mp3: Funked Up โดย Joth, blues.mp3: Jazzy blues โดย Charlie, cruiser.mp3: Midnight Cruiser โดย Ragnar Random,
+battle.mp3: JRPG Epic Rock Battle Theme #1 โดย HydroGene, space.mp3: Space Battle โดย megaconde
+
+เสียงใน art/sfx/bank.bin ผสมจากเสียงอัดจริงบน OpenGameArt สัญญาอนุญาต CC0 ด้วย tools/sfx-mix.js
+ชุดของ rubberduck: 100 CC0 SFX, 100 CC0 SFX #2, 80 CC0 RPG SFX, 25 CC0 bang / firework SFX, 100 CC0 metal and wood SFX,
+40 CC0 water / splash / slime SFX, 75 CC0 breaking / falling / hit SFX, 30 CC0 SFX loops
+20 Sword Sound Effects โดย StarNinjas และ Swishes Sound Pack โดย artisticdude
+
+ภาพเอฟเฟกต์ art/fx/sheet.webp (ไฟ ระเบิด ควัน น้ำ ใบไม้ คริสตัล สายฟ้า) จำลองและเรนเดอร์เองด้วย tools/fx-bake.js

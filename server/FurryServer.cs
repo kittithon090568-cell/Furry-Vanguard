@@ -35,7 +35,7 @@ static class FurryServer
     const string Abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
     static readonly Dictionary<string, Room> Rooms = new Dictionary<string, Room>();
     static readonly Dictionary<string, KeyValuePair<string, byte[]>> Zip = new Dictionary<string, KeyValuePair<string, byte[]>>();
-    static readonly Dictionary<string, string> Types = new Dictionary<string, string> { { ".html", "text/html; charset=utf-8" }, { ".js", "text/javascript; charset=utf-8" }, { ".css", "text/css; charset=utf-8" }, { ".jpg", "image/jpeg" }, { ".png", "image/png" }, { ".webp", "image/webp" }, { ".hdr", "application/octet-stream" }, { ".woff2", "font/woff2" }, { ".svg", "image/svg+xml" } };
+    static readonly Dictionary<string, string> Types = new Dictionary<string, string> { { ".html", "text/html; charset=utf-8" }, { ".js", "text/javascript; charset=utf-8" }, { ".css", "text/css; charset=utf-8" }, { ".jpg", "image/jpeg" }, { ".png", "image/png" }, { ".webp", "image/webp" }, { ".hdr", "application/octet-stream" }, { ".woff2", "font/woff2" }, { ".svg", "image/svg+xml" }, { ".mp3", "audio/mpeg" }, { ".bin", "application/octet-stream" } };
     static readonly RNGCryptoServiceProvider Rnd = new RNGCryptoServiceProvider();
     static string Root; static int Conns;
 
@@ -93,6 +93,8 @@ static class FurryServer
         var fi = new FileInfo(full); string tag = "\"" + fi.LastWriteTimeUtc.Ticks.ToString("x") + "-" + fi.Length.ToString("x") + "\"", v, extra = "ETag: " + tag + "\r\nCache-Control: no-cache\r\n";
         if (h.TryGetValue("If-None-Match", out v) && v.Contains(tag)) { var n = Encoding.ASCII.GetBytes("HTTP/1.1 304 Not Modified\r\n" + extra + "\r\n"); s.Write(n, 0, n.Length); return; }
         byte[] data; if (type.StartsWith("text/") && h.TryGetValue("Accept-Encoding", out v) && v.Contains("gzip")) { data = Gz(full, tag); extra += "Content-Encoding: gzip\r\nVary: Accept-Encoding\r\n"; } else data = File.ReadAllBytes(full);
+        // Safari ขอไฟล์เพลงเป็นช่วง และการเลื่อนเพลงต้องใช้
+        long a, b; if (type.StartsWith("audio/")) { extra += "Accept-Ranges: bytes\r\n"; if (h.TryGetValue("Range", out v) && v.StartsWith("bytes=") && v.IndexOf(',') < 0) { var r = v.Substring(6).Split('-'); if (r.Length == 2 && long.TryParse(r[0], out a) && a >= 0 && a < data.Length) { if (!long.TryParse(r[1], out b) || b >= data.Length) b = data.Length - 1; if (b >= a) { var part = new byte[b - a + 1]; Array.Copy(data, a, part, 0, part.Length); Send(s, 206, type, extra + "Content-Range: bytes " + a + "-" + b + "/" + data.Length + "\r\n", part, headOnly, keep); return; } } } }
         Send(s, 200, type, extra, data, headOnly, keep);
     }
     static byte[] Gz(string f, string tag)

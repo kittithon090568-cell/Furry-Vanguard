@@ -1,19 +1,83 @@
-// เสียงสังเคราะห์ด้วย Web Audio ไม่มีไฟล์เสียง
+// เสียงและเพลง: เสียงอัดจริงที่ผสมไว้แล้วใน art/sfx/bank.bin (ผสมด้วย tools/sfx-mix.js) และเพลงใน art/music
+// ทางเดินเสียง: เสียงรวม <- [เพลง, เอฟเฟกต์, เสียงปุ่ม, สัญญาณเตือน] แต่ละช่องปรับระดับได้จากหน้าตั้งค่า
 (function () {
-  const S = window.FV.Sfx = { on: true }; let ac, out;
-  const get = () => { if (!S.on) return null; if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); const c = ac.createDynamicsCompressor(); out = ac.createGain(); out.gain.value = .32; out.connect(c); c.connect(ac.destination) } if (ac.state === 'suspended') ac.resume(); return ac };
-  const tone = (f, f2, d, type = 'square', v = .3, at = 0) => { const a = get(); if (!a) return; const t = a.currentTime + at, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .02) };
-  const noise = (d, f, f2, v = .5, type = 'bandpass', at = 0) => { const a = get(); if (!a) return; const t = a.currentTime + at, n = a.sampleRate * d | 0, b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; const s = a.createBufferSource(), q = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; q.type = type; q.Q.value = .9; q.frequency.setValueAtTime(f, t); q.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(q); q.connect(g); g.connect(out); s.start(t) };
+  const FV = window.FV, S = FV.Sfx = { on: true }, BUS = ['sfx', 'ui', 'alert'], lin = v => v * v;   // แถบเลื่อนยกกำลังสอง ให้ครึ่งแถบฟังเหมือนดังครึ่งเดียวจริง
+  S.DEF = { all: .8, music: .6, sfx: .8, ui: .6, alert: .75 }; S.vol = { ...S.DEF }; S.duck = true; S.bg = false;
+  let ac, lim, main, meter, wet, duckG, dry = {}, woke = false, B = null, bank = null; const vol = k => lin(S.vol[k]), now = () => ac.currentTime;
+
+  // ---------- คลังเสียง: ถอด IMA ADPCM เป็นคลื่นเสียงทีละก้อนตอนใช้ครั้งแรก
+  const ST = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767], IX = [-1, -1, -1, -1, 2, 4, 6, 8];
+  const open = a => { const n = new DataView(a).getUint32(4, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(a, 8, n))); B = { r: H.r, c: H.c, d: new Uint8Array(a, 8 + n), b: {} } };
+  const need = () => bank || (bank = (FV.WEB ? fetch('art/sfx/bank.bin?v=1').then(r => { if (!r.ok) throw new Error('bank ' + r.status); return r.arrayBuffer() }) : FV.loadJs('art/sfx/bank.js').then(() => Uint8Array.from(atob(FV.SFXBANK), c => c.charCodeAt(0)).buffer)).then(open).catch(e => { console.error(e); setTimeout(() => { bank = null }, 8000) })); S.load = need;
+  const buf = (k, i) => { const id = k + i; if (B.b[id]) return B.b[id]; const [o, n] = B.c[k][i], b = ac.createBuffer(1, n, B.r), x = b.getChannelData(0); let p = 0, q = 0; for (let j = 0; j < n; j++) { const c = B.d[o + (j >> 1)] >> (j & 1 ? 4 : 0) & 15, s = ST[q]; let v = s >> 3; if (c & 4) v += s; if (c & 2) v += s >> 1; if (c & 1) v += s >> 2; p = Math.max(-32768, Math.min(32767, c & 8 ? p - v : p + v)); q = Math.max(0, Math.min(88, q + IX[c & 7])); x[j] = p / 32768 } return B.b[id] = b };
+
+  // ---------- โต๊ะผสมเสียง สร้างหลังผู้เล่นแตะจอครั้งแรก เพราะเบราว์เซอร์ไม่ให้เสียงดังก่อนหน้านั้น
+  const room = () => { const d = 1.5, n = ac.sampleRate * d | 0, b = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const x = b.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { const t = i / n; l += (.75 - .6 * t) * ((Math.random() * 2 - 1) - l); x[i] = l * Math.pow(1 - t, 3.2) * (i < ac.sampleRate * .012 ? 0 : 1) } for (const [t, g] of [[.019, .8], [.031, .55], [.047, .4]]) x[(t + c * .004) * ac.sampleRate | 0] += g } return b };
+  const make = () => {
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; ac = S.ac = new A({ latencyHint: 'interactive' }); const G = v => { const g = ac.createGain(); g.gain.value = v; return g };
+    main = G(0); lim = ac.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .16; meter = ac.createAnalyser(); meter.fftSize = 1024; main.connect(lim); const out = G(.84); lim.connect(out); out.connect(meter); out.connect(ac.destination);
+    for (const k of [...BUS, 'music']) { dry[k] = G(vol(k)); dry[k].connect(main) } duckG = G(1); duckG.connect(dry.music); const cv = ac.createConvolver(); cv.buffer = room(); wet = G(1); wet.connect(cv); const back = G(.5); cv.connect(back); back.connect(dry.sfx); S.set(); return true;
+  };
+  // แปลงเสียงที่เหลือไว้ล่วงหน้าทีละก้อน ตอนสู้จะได้ไม่สะดุด
+  let todo = null; const ahead = () => { if (!B) return; todo = todo || Object.keys(B.c).flatMap(k => B.c[k].map((_, i) => [k, i])); const q = todo.pop(); if (q) buf(...q) };
+  const silent = () => !S.on || !S.vol.all;
+  // ใช้ค่าจากหน้าตั้งค่า ไล่ระดับสั้น ๆ กันเสียงแตก
+  S.set = () => { if (!ac) return; const t = now(); main.gain.setTargetAtTime(S.on ? vol('all') : 0, t, .02); for (const k in dry) dry[k].gain.setTargetAtTime(vol(k), t, .02); if (!S.duck && duckT > t) { duckT = 0; duckG.gain.cancelScheduledValues(t); duckG.gain.setTargetAtTime(1, t, .05) } };
+  S.level = () => { if (!ac || ac.state !== 'running') return 0; const x = new Float32Array(meter.fftSize); meter.getFloatTimeDomainData(x); let p = 0; for (const v of x) p = Math.max(p, Math.abs(v)); return p };
+  const wake = () => { woke = true; need(); if (!ac && !make()) return; if (ac.state !== 'running' && !document.hidden) ac.resume().catch(() => { }); Mu.wake() }; for (const k of ['pointerdown', 'pointerup', 'keydown', 'touchend', 'click']) addEventListener(k, wake, true);
+
+  // ---------- เล่นเสียง: สลับเทคไม่ให้ซ้ำติดกัน เพี้ยนระดับเสียงเล็กน้อย และจำกัดจำนวนที่ดังพร้อมกัน
+  // ตัวเลือก: v ดังแค่ไหน, b ช่อง, p ความเร็ว, x ซ้ายขวา -1..1, w ส่งเข้าเสียงก้อง, max ดังพร้อมกันกี่เสียง, gap ห่างกันอย่างน้อยกี่วินาที, duck เบาเพลงกี่วินาที, big ได้สิทธิ์ก่อน
+  const last = {}, live = {}, at = {}, heat = {}; let all = 0, duckT = 0;
+  const play = S.play = (k, o = {}) => {
+    if (!woke || silent() || !ac || !B || !B.c[k] || ac.state !== 'running') return; const t = now(), b = o.b || 'sfx'; if (!S.vol[b] || t - (at[k] || -9) < (o.gap === undefined ? .03 : o.gap) || (live[k] || 0) >= (o.max || 4) || all >= (o.big ? 40 : 26)) return; at[k] = t;
+    const n = B.c[k].length; let i = Math.random() * n | 0; if (n > 1 && i === last[k]) i = (i + 1) % n; last[k] = i; const h = heat[k] = Math.max(0, (heat[k] || 0) - (t - (heat[k + '@'] || 0)) * 5) + 1; heat[k + '@'] = t;   // ยิ่งรัวยิ่งเบา สนามเต็มแล้วไม่กลบกัน
+    const s = ac.createBufferSource(), g = ac.createGain(), v = (o.v || 1) * Math.pow(10, (Math.random() * 3 - 1.5) / 20) / Math.sqrt(1 + (o.big ? 0 : (h - 1) * .16)); s.buffer = buf(k, i); s.playbackRate.value = (o.p || 1) * Math.pow(2, (Math.random() * 2 - 1) * (b === 'sfx' ? 1 : .35) / 12); g.gain.value = v; s.connect(g); let e = g; if (o.x && ac.createStereoPanner) { e = ac.createStereoPanner(); e.pan.value = Math.max(-.7, Math.min(.7, o.x)); g.connect(e) } e.connect(dry[b]); let w = null; if (o.w) { w = ac.createGain(); w.gain.value = o.w; e.connect(w); w.connect(wet) }
+    live[k] = (live[k] || 0) + 1; all++; s.onended = () => { live[k]--; all--; g.disconnect(); if (e !== g) e.disconnect(); if (w) w.disconnect() }; s.start(t + (o.at || 0)); if (o.duck && S.duck) { const d = duckG.gain; duckT = Math.max(duckT, t + o.duck); d.cancelScheduledValues(t); d.setTargetAtTime(.38, t, .04); d.setTargetAtTime(1, duckT, .45) }
+  };
+  const ui = { b: 'ui', max: 3 }, al = { b: 'alert', max: 2 }, far = .22;
   Object.assign(S, {
-    tick: () => tone(1500, 1900, .025, 'triangle', .1), ui: k => { tone(k ? 660 : 480, k ? 1320 : 720, .08, 'triangle', .4); noise(.05, 4000, 2000, .15) },
-    buy: () => { tone(880, 1180, .07, 'triangle', .4); tone(1320, 1760, .1, 'triangle', .35, .06) }, bad: () => tone(200, 130, .16, 'sawtooth', .2), place: () => { noise(.09, 500, 160, .6, 'lowpass'); tone(170, 70, .1, 'sine', .7) },
-    merge: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f * 1.01, .2, 'triangle', .35, i * .07)), hit: big => { noise(big ? .32 : .2, 2600, 180, 1, 'lowpass'); tone(big ? 150 : 200, 36, big ? .36 : .2, 'sine', 1); if (big) noise(.4, 6000, 900, .3, 'highpass') },
-    block: () => { tone(1900, 1500, .22, 'triangle', .35); tone(2850, 2500, .16, 'sine', .25); noise(.07, 3600, 1800, .4) }, down: () => tone(420, 80, .3, 'square', .2), whoosh: () => noise(.24, 500, 3200, .5), flip: () => noise(.09, 1800, 5200, .45),
-    trig: () => { [784, 988, 1175, 1568].forEach((f, i) => tone(f, f, .26, 'square', .16, i * .06)); noise(.5, 3000, 9000, .2, 'highpass') }, guard: () => { tone(110, 90, .5, 'sawtooth', .3); tone(880, 860, .1, 'square', .2); noise(.35, 3000, 200, .6) }, ride: () => { tone(98, 392, .8, 'sawtooth', .25); noise(.9, 300, 5000, .5); [392, 523, 659].forEach((f, i) => tone(f, f, .7, 'triangle', .25, .55 + i * .03)) },
-    gate: () => { tone(240, 70, .22, 'square', .22); noise(.2, 900, 300, .5) }, boost: () => tone(700, 1250, .1, 'triangle', .2), tap: () => { noise(.06, 1800, 300, .32, 'lowpass'); tone(190, 70, .07, 'sine', .35) }, warn: () => { tone(880, 860, .09, 'square', .16); tone(880, 860, .09, 'square', .16, .14) },
-    drop: () => { tone(1600, 500, .34, 'triangle', .22); noise(.12, 900, 200, .6, 'lowpass', .42); tone(990, 1480, .12, 'triangle', .35, .46) }, go: () => { tone(520, 780, .07, 'triangle', .4); tone(780, 1040, .08, 'triangle', .35, .07) },
-    crumble: k => { noise(.35 + k * .7, 900, 70, .5 + k * .5, 'lowpass'); noise(.2 + k * .3, 3200, 500, .25 * k); if (k > .8) tone(70, 28, .9, 'sine', .8) }, boom: () => { noise(1.1, 1600, 50, 1, 'lowpass'); tone(120, 26, .8, 'sine', 1); noise(.25, 5000, 900, .5, 'highpass'); noise(.8, 700, 120, .5, 'bandpass', .12) }, zap: () => { for (let i = 0; i < 5; i++) noise(.04, 6000, 2500, .3, 'highpass', i * .045); tone(120, 110, .22, 'sawtooth', .14) }, build: () => { noise(.12, 380, 90, .9, 'lowpass'); tone(150, 60, .12, 'sine', .7); noise(.05, 2600, 1200, .25, 'bandpass', .05) }, holo: () => { tone(620, 1240, .09, 'sine', .22); tone(1240, 1860, .1, 'sine', .14, .05) },
-    lock: () => { tone(1400, 220, .3, 'square', .22); tone(2400, 2300, .12, 'triangle', .3, .16); noise(.12, 5000, 1200, .4) },
-    win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, .4, 'square', .16, i * .12)), lose: () => [392, 349, 311, 233].forEach((f, i) => tone(f, f * .98, .45, 'triangle', .3, i * .2)), beep: () => tone(1200, 1200, .05, 'square', .15), train: () => { noise(2.4, 200, 900, .55, 'lowpass'); noise(1.3, 3800, 1500, .2, 'bandpass', 1.1) },
+    tick: () => play('tick', { ...ui, v: .6, gap: .045 }), ui: k => play(k ? 'ui1' : 'ui0', ui), buy: () => play('buy', ui), bad: () => play('bad', ui), flip: () => play('flip', ui), holo: () => play('holo', ui), go: () => play('go', { ...ui, v: .9 }),
+    warn: () => play('warn', { ...al, gap: .25 }), beep: () => play('beep', al),
+    place: () => play('place', { w: .1 }), merge: () => play('merge', { w: .2, max: 2 }), lock: () => play('lock', { w: .12 }), gate: () => play('gate', { w: far }), build: () => play('build', { w: .14 }), drop: () => play('drop', { w: .15, max: 2 }), boost: () => play('boost', { w: .1, max: 2, gap: .08 }),
+    hit: big => play(big ? 'hit1' : 'hit0', { w: far, big: 1, duck: big && .5 }), block: () => play('block', { w: .28, big: 1 }), down: () => play('down', { w: .16, gap: .08 }), whoosh: () => play('whoosh', { w: .06, max: 2, gap: .06 }), trig: () => play('trig', { w: .3, big: 1, duck: .9 }), guard: () => play('guard', { w: .3, big: 1, duck: .6 }), ride: () => play('ride', { w: .26, big: 1, max: 2, duck: 1.6 }),
+    crumble: k => play(k > .8 ? 'crumble1' : 'crumble0', { w: .2, v: .6 + k * .4, max: 3, gap: .08 }), boom: x => play('boom', { w: .26, big: 1, max: 3, gap: .07, x, duck: .8 }), zap: x => play('zap', { w: .16, max: 2, x }), train: () => play('train', { w: .25, max: 1 }),
+    win: () => play('win', { w: .26, big: 1, max: 1, duck: 2.6 }), lose: () => play('lose', { w: .3, big: 1, max: 1, duck: 2.6 }),
+    // เสียงการต่อสู้ตามธาตุ (team = CI ไฟ, TI น้ำ, GR ใบไม้, EC คริสตัล) x คือตำแหน่งซ้ายขวาบนจอ
+    tap: (x, team) => { play('tap', { x, w: .08, max: 6, gap: .045 }); if (team) play(team, { x, v: .62, w: .12, max: 2, gap: .16 }) }, cut: (x, heavy) => play('cut', { x, v: heavy ? 1.15 : .85, p: heavy ? .86 : 1, w: .06, gap: .05 }), cast: (x, team, v = 1) => play(team, { x, v, p: v > .7 ? .82 : 1.06, w: .2, max: 3, gap: .06 }), gun: x => play('gun', { x, w: .2, max: 3, gap: .06 }), heal: x => play('heal', { x, w: .2, max: 2, gap: .1 }),
   });
+
+  // ---------- เพลง: เลือกตามจอที่เล่นอยู่ ไหลเข้าหากันตอนเปลี่ยนฉาก เพลงที่ถูกพักไว้จะเล่นต่อจากเดิม
+  // ใช้เครื่องเล่น 3 ตัวเดิมตลอด ปลุกไว้ตั้งแต่ผู้เล่นแตะจอ เพราะ Safari อนุญาตให้มีเสียงเป็นรายตัว
+  // [ไฟล์, ชื่อ, คนแต่ง, ปรับให้ดังเท่ากัน]
+  const SONG = { menu: ['funked', 'Funked Up', 'Joth', .63], story: ['blues', 'Jazzy blues', 'Charlie', 1], prep: ['cruiser', 'Midnight Cruiser', 'Ragnar Random', .71], battle: ['battle', 'JRPG Epic Rock Battle Theme', 'HydroGene', .45], boss: ['space', 'Space Battle', 'megaconde', .63] };
+  const Mu = FV.Music = { SONG, now: null }, D = [], cur = {}, pos = {}; let lastT = 0, hush = null;
+  const quiet = () => { if (hush) return hush; const b = new Uint8Array(844).fill(128), v = new DataView(b.buffer), w = (o, s) => { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i) }; w(0, 'RIFF'); v.setUint32(4, 836, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, 800, true); return hush = 'data:audio/wav;base64,' + btoa(String.fromCharCode(...b)) };
+  const muted = () => silent() || !S.vol.music || document.hidden && !S.bg, left = d => d.a.duration - d.a.currentTime;
+  const level = d => { const v = d.k ? Math.sin(d.lv * Math.PI / 2) * SONG[d.k][3] : 0; if (d.g) d.g.gain.setTargetAtTime(v, now(), .03); else d.a.volume = Math.min(1, silent() ? 0 : v * vol('all') * vol('music') * duckG.gain.value) };
+  const cancel = d => { clearTimeout(d.t); d.t = 0; const n = d.n; d.n = null; if (n) drop(n) };
+  const drop = d => { cancel(d); if (cur[d.k] === d) { pos[d.k] = d.a.currentTime; delete cur[d.k] } d.a.pause(); d.k = null; d.lv = 0; d.tail = 0; level(d) };
+  const put = (d, k, at) => { d.k = k; d.err = 0; d.wait = 0; d.lv = 0; d.a.src = `art/music/${SONG[k][0]}.mp3`; if (at > 1) d.a.addEventListener('loadedmetadata', () => { if (d.k === k && at < d.a.duration - 3) d.a.currentTime = at }, { once: true }); return d };
+  // หาเครื่องที่ว่าง ถ้าไม่ว่างเลยเอาเครื่องที่เบาที่สุดซึ่งไม่ได้เล่นเพลงของฉากนี้อยู่
+  const take = (k, keep) => { const d = D.find(q => !q.k) || D.filter(q => q !== keep && cur[Mu.now] !== q).sort((a, b) => a.lv - b.lv)[0]; for (const q of D) if (q.n === d) cancel(q); if (d.k) drop(d); return d };
+  const start = d => { if (!d.a.paused || d.wait || d.no) return; const w = d.wait = {}; d.a.play().then(() => { d.ok = true }, e => { if (e && e.name === 'NotAllowedError') d.no = true }).then(() => { if (d.wait === w) d.wait = 0 }) };
+  // เรียกตอนผู้เล่นแตะหรือกดปุ่ม: เล่นความเงียบสั้น ๆ ในเครื่องที่ยังไม่เคยได้รับอนุญาต
+  Mu.wake = () => {
+    if (!D.length) for (let i = 0; i < 3; i++) { const a = new Audio(), d = { a, k: null, lv: 0, g: null, t: 0, n: null, ok: false, no: false, err: 0, wait: 0, tail: 0 }; a.preload = 'auto'; if (FV.WEB) { d.g = ac.createGain(); d.g.gain.value = 0; ac.createMediaElementSource(a).connect(d.g); d.g.connect(duckG) } else a.volume = 0; a.onerror = () => { if (d.k) { d.err = performance.now(); d.wait = 0 } }; D.push(d) }
+    for (const d of D) d.no = false; Mu.tick(); for (const d of D) if (!d.ok && !d.k) { d.a.src = quiet(); d.a.play().then(() => { d.ok = true }, () => { }) }
+  };
+  const scene = () => { const M = FV.M; if (!M || M.dead) return FV.Story && FV.Story.live && FV.Story.live() ? 'story' : 'menu'; if (M.mode === 'battle') return FV.st && [...FV.st.actors.values()].some(a => a.tall) ? 'boss' : 'battle'; if (M.mode === 'prep' || !M.mode) return 'prep'; return ['prep', 'battle', 'boss'].includes(Mu.now) ? Mu.now : 'prep' };
+  // ต่อปลายเพลงกับต้นเพลงด้วยเครื่องเล่นสองตัวเหลื่อมกัน 50 มิลลิวินาที รอยต่อจึงไม่เงียบหาย
+  const loop = d => { const r = left(d); if (!(r < 1.5) || d.t || d.a.paused) return; const k = d.k, n = d.n = put(take(k, d), k, 0); d.t = setTimeout(() => { d.t = 0; d.n = null; if (cur[k] !== d || Mu.now !== k || muted() || d.a.paused || left(d) > .5 || n.err) return drop(n); n.lv = d.lv; level(n); start(n); cur[k] = n; d.tail = performance.now() + 500 }, Math.max(0, r - .05) * 1000) };
+  Mu.tick = () => {
+    if (!woke || !ac || !D.length) return; const t = performance.now(), dt = Math.min(.3, (t - lastT) / 1000); lastT = t; ahead(); const mute = muted(), k = Mu.now = scene();
+    if (!mute) { const d = cur[k]; if (!d) cur[k] = put(take(k), k, pos[k] || 0); else if (d.err && t - d.err > 9000) put(d, k, 0) }
+    for (const d of D) {
+      if (!d.k || D.some(q => q.n === d)) continue; if (d.tail) { if (t > d.tail) { d.tail = 0; drop(d) } continue }
+      const on = cur[d.k] === d && d.k === k && !mute, to = on ? FV.M && FV.M.paused ? .55 : 1 : 0; if (on && !d.err) start(d); if (!on) cancel(d);
+      if (d.lv !== to || !d.g) { d.lv = d.lv < to ? Math.min(to, d.lv + dt / (k === 'battle' || k === 'boss' ? .7 : 1.6)) : Math.max(to, d.lv - dt / (mute ? .25 : 1.1)); level(d) }
+      if (!d.lv && !on && !d.a.paused) { d.a.pause(); if (d.k !== k && (d.k === 'menu' || d.k === 'story')) try { d.a.currentTime = 0 } catch (e) { } } if (on) loop(d);
+    }
+  };
+  setInterval(Mu.tick, 100); document.addEventListener('visibilitychange', () => { if (!document.hidden && woke && ac && ac.state !== 'running') ac.resume().catch(() => { }); Mu.tick() });
 })();

@@ -173,3 +173,4 @@ button.bt.on:active:not(.dis) .sh{transform:translate(2px,2px)}
 @media (prefers-reduced-motion:reduce){.mfly,.mside,.mdive,.mpal,.bar1,.bar2,.bart,.ghostt,.fresh .rowin,.fresh .deckp,.fresh .cpre,.fresh .cunit,.fresh .srow,.fresh .trow,.wa,.wb,.wt,.slash,.plate,.brk,.pickc,.zoomc>.card{animation:inf .2s both}.wp,button .sw,.wc img{transition:none}}
 
 @media (prefers-reduced-motion:reduce){.mrun,.mdive img,.mwave,.mdrop{animation:none}.mi,.mi .mw,.mshard polygon,.mtab{transition:none!important}}
+.vtrk{cursor:ew-resize!important;touch-action:none}.vtrk:focus{outline:none}.vtrk:focus-visible{outline:4px solid #17161B;outline-offset:-6px}.vtrk:hover svg g:last-child>*:last-child{fill:#fff}

@@ -1,6 +1,6 @@
 // การ์ดทุกใบ: ใบเล็กบอกตัวไหน บทบาทอะไร แรงเท่าไร ใบใหญ่บอกต่อว่าสกิลทำอะไร ทำตอนไหน จ่ายอะไร
 (function () {
-  const FV = window.FV, D = FV.D, NS = 'http://www.w3.org/2000/svg', K = '#17161B', PAPER = '#F7F5EF', LINE = '#DCD8CF', star = D.star; let uid = 0;
+  const FV = window.FV, D = FV.D, NS = 'http://www.w3.org/2000/svg', K = '#2A0840', PAPER = '#FBF7FF', LINE = '#DCCDEB', star = D.star; let uid = 0;
   const pwr = (c, st) => c.trig ? c.pow : c.pow + ((st || 1) - 1) * FV.CFG.starPow;
   FV.ROLE.T.sum = 'รับดาเมจแทนเพื่อน'; FV.ROLE.F.sum = 'ตีแรงระยะประชิด'; FV.ROLE.R.sum = 'ยิงไกล ดาเมจหลัก'; FV.ROLE.S.sum = 'ฟื้นเลือดเพื่อน'; FV.ROLE.P.sum = 'ยืนกันทาง';
   // ทริกเกอร์: ไม่ลงสนาม เปิดเจอตอนบุกแล้วได้ผลทันที

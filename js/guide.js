@@ -2,7 +2,7 @@
 // กติกาเดียวกันทุกสนาม: ข้อความอยู่นอกพื้นสนาม บนสนามมีได้แค่กรอบกับลูกศรเล็ก
 (function () {
   const FV = window.FV, D = FV.D, S = FV.Screens, P = FV.Match.prototype, { poly, T, btn } = D;
-  const Y = '#FFD60A', K = '#17161B', Z = '#FFD60A';
+  const Y = '#FFD60A', K = '#2A0840', Z = '#FFD60A';
 
   // ---------- แถบบอกทาง
   const W = 404, END = 846, ENB = 818;
@@ -12,7 +12,7 @@
       const g = D.layer(par, 'in-f tipbar'), t = T(g, a, { f: 'TH', s: 22, lh: 30, c: 'pen', x: 28, y: 895 }), v = T(g, b, { f: 'BB', s: 20, lh: 28, x: 28, y: 926 }), w = Math.max(t.offsetWidth, v.offsetWidth) + 62; g.prepend(D.svg(g, w, 74, D.pg([0, 0, w, 0, w - 14, 74, 0, 74], 'ink', { op: .92 }) + D.pg([0, 0, 8, 0, 8, 74, 0, 74], 'yellow'), 0, 890)); if (o.at) this.point(g, o.at, o.pt); return g;
     }
     const g = D.layer(par, 'in-f tipbar'), t = T(g, a, { f: 'TH', s: 24, lh: 34, x: 30, y: 0, w: W - (o.step ? 122 : 56) }), v = T(g, b, { f: 'BB', s: 20, lh: 29, op: .9, x: 30, y: 0, w: W - 56 }), n = o.cnt && o.cnt[1] > 1 ? 30 : 0, h = 26 + n + t.offsetHeight + v.offsetHeight, y = (o.y || (this.bOn ? ENB : END)) - h;
-    t.style.top = y + 9 + 'px'; v.style.top = y + 13 + t.offsetHeight + 'px'; g.prepend(D.svg(g, W, h, D.pg([0, 0, W, 0, W - 14, h, 0, h], 'ink', { op: .94 }) + D.pg([0, 0, 8, 0, 8, h, 0, h], 'yellow'), 0, y)); if (n) D.svg(g, 300, 16, Array.from({ length: o.cnt[1] }, (_, i) => `<polygon points="${i * 44 + 6} 0 ${i * 44 + 40} 0 ${i * 44 + 34} 14 ${i * 44} 14" fill="${i < o.cnt[0] ? K : '#17161B'}" fill-opacity="${i < o.cnt[0] ? 1 : .2}"/>`).join(''), 30, y + h - 32); if (o.step) T(g, o.step, { s: 28, c: 'pen', x: W - 24 - o.step.length * 11, y: y + 9 }); if (o.at) this.point(g, o.at, o.pt); return g;
+    t.style.top = y + 9 + 'px'; v.style.top = y + 13 + t.offsetHeight + 'px'; g.prepend(D.svg(g, W, h, D.pg([0, 0, W, 0, W - 14, h, 0, h], 'ink', { op: .94 }) + D.pg([0, 0, 8, 0, 8, h, 0, h], 'yellow'), 0, y)); if (n) D.svg(g, 300, 16, Array.from({ length: o.cnt[1] }, (_, i) => `<polygon points="${i * 44 + 6} 0 ${i * 44 + 40} 0 ${i * 44 + 34} 14 ${i * 44} 14" fill="${i < o.cnt[0] ? K : '#2A0840'}" fill-opacity="${i < o.cnt[0] ? 1 : .2}"/>`).join(''), 30, y + h - 32); if (o.step) T(g, o.step, { s: 28, c: 'pen', x: W - 24 - o.step.length * 11, y: y + 9 }); if (o.at) this.point(g, o.at, o.pt); return g;
   };
   // กรอบกับลูกศรเล็กชี้ของที่ต้องกด: อยู่ขอบขวาชี้จากซ้าย นอกนั้นชี้จากบน
   P.point = function (g, [x, y, w, h], pt) {

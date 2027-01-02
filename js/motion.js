@@ -18,15 +18,15 @@
     const w = FV.D.layer(ui, 'wipe'); w.style.zIndex = 30; w.style.pointerEvents = 'auto'; FV.Sfx.whoosh();
     if (still()) { w.classList.add('fade'); setTimeout(f, 180); setTimeout(() => w.remove(), 420); return }
     const c = document.createElement('canvas'), g = c.getContext('2d'), t0 = performance.now(), o = { x: from.x / 2, y: from.y / 2 }, far = Math.hypot(Math.max(o.x, W - o.x), Math.max(o.y, H - o.y)) * 1.24; c.width = W; c.height = H; c.style.cssText = 'position:absolute;left:0;top:0;width:1920px;height:1080px'; w.appendChild(c);
-    const drops = Array.from({ length: 26 }, (_, i) => { const a = i * 2.399, v = .5 + (i * 37 % 50) / 60; return { a, v, r: 5 + i * 29 % 20, c: ['#FFD60A', '#FF3D8B', '#FFFFFF', '#2FB4F5', '#FFD60A'][i % 5], x: (i * 191 % W), d: (i * 53 % 40) / 100 } });
+    const drops = Array.from({ length: 26 }, (_, i) => { const a = i * 2.399, v = .5 + (i * 37 % 50) / 60; return { a, v, r: 5 + i * 29 % 20, c: ['#FDD741', '#DFA006', '#FFFFFF', '#2FB4F5', '#FDD741'][i % 5], x: (i * 191 % W), d: (i * 53 % 40) / 100 } });
     let cut = 0;   // เวลาที่หน้าใหม่พร้อม ไอติมเริ่มไหลหลังจากนั้นเท่านั้น
     const draw = n => {
       if (!w.isConnected) return; const t = n - t0; g.clearRect(0, 0, W, H);
       if (!cut) {
         const k = cl(t / CUT); for (const d of drops) { const q = out(cl(k * 1.5)) * far * .9 * d.v; g.fillStyle = d.c; g.beginPath(); g.arc(o.x + Math.cos(d.a) * q, o.y + Math.sin(d.a) * q + k * k * 60, d.r * (1 - k * .4), 0, 7); g.fill() }
-        g.fillStyle = '#2A0840'; blob(g, o.x, o.y, far * inn(cl(k * 1.16)) + 26 * cl(k * 6), 1, k); g.fillStyle = '#FFD60A'; blob(g, o.x, o.y, far * inn(cl(k * 1.13)) + 14 * cl(k * 6), 1.4, k); g.fillStyle = '#2FB4F5'; blob(g, o.x, o.y, far * inn(cl(k * 1.12 - .03)), 2, k); g.fillStyle = '#FFFFFF'; blob(g, o.x, o.y, far * inn(cl(k * 1.1 - .06)), 2.6, k);
+        g.fillStyle = '#2A0840'; blob(g, o.x, o.y, far * inn(cl(k * 1.16)) + 26 * cl(k * 6), 1, k); g.fillStyle = '#FDD741'; blob(g, o.x, o.y, far * inn(cl(k * 1.13)) + 14 * cl(k * 6), 1.4, k); g.fillStyle = '#2FB4F5'; blob(g, o.x, o.y, far * inn(cl(k * 1.12 - .03)), 2, k); g.fillStyle = '#FFFFFF'; blob(g, o.x, o.y, far * inn(cl(k * 1.1 - .06)), 2.6, k);
       } else {
-        const k = (n - cut) / (END - CUT); g.fillStyle = '#FFD60A'; melt(g, k, 0, 1); g.fillStyle = '#FF3D8B'; melt(g, k, -.05 + .025 * k); g.fillStyle = '#FFFFFF'; melt(g, k, -.1 + .05 * k);
+        const k = (n - cut) / (END - CUT); g.fillStyle = '#FDD741'; melt(g, k, 0, 1); g.fillStyle = '#DFA006'; melt(g, k, -.05 + .025 * k); g.fillStyle = '#FFFFFF'; melt(g, k, -.1 + .05 * k);
         for (const d of drops) { const q = k * 1.5 - d.d; if (q > 0) { g.fillStyle = d.c; g.beginPath(); g.ellipse(d.x, -20 + q * q * H * 1.5, d.r * .5, d.r * .8, 0, 0, 7); g.fill() } }
         if (k >= 1) return w.remove();
       }

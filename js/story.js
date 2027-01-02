@@ -3,7 +3,7 @@
   const FV = window.FV, D = FV.D, { poly, T, half, btn } = D, S = FV.Story = {};   // บทอยู่ใน chapter1.js ถึง chapter5.js
   const WHO = { H: 'hero', M: 'mira', V: 'voss', P: 'rider', O: 'owl', R: 'rivet' }, NAME = { hero: ['HERO', ''], mira: ['MIRA', 'นายตรวจตั๋ว'], voss: ['VOSS', 'กัปตันสาย'], rider: ['RIDER', 'ผู้โดยสารท่าน้ำ'], owl: ['???', 'ผู้โดยสารประจำ'], rivet: ['RIVET', 'ช่างประจำโรงซ่อม'] }, FACE = ['calm', 'angry', 'shocked', 'sad', 'happy', 'shy'];
   const SIZE = { hero: [900, 158], mira: [960, 134], voss: [985, 104], owl: [690, 118], rivet: [690, 118] }, CUT = { owl: 'GR-08', rivet: 'CI-02' }, SLOT = { mid: 575, left: 170, right: 1080, farleft: -90, midleft: 430, farright: 1170, front: 620, behind: 1390 };
-  const src = (w, f) => CUT[w] ? FV.URL[CUT[w]] : `art/story/${w}-${f}.webp?v=2`, KEY = 'fv-story';
+  const src = (w, f) => CUT[w] ? FV.URL[CUT[w]] : `art/story/${w}-${f}.webp?v=4`, KEY = 'fv-story';
   const parse = t => t.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('//')).map(l => {
     if (l[0] === '#') return { k: 'label', v: l.slice(1) };
     if (l[0] === '@') { const [c, ...a] = l.slice(1).split(/\s+/); return { k: c, a, v: a.slice(1).join(' ') } }
@@ -24,11 +24,11 @@
   const build = () => {
     const s = FV.UI.screen(); L = { s, bg: D.layer(s), cast: D.layer(s), card: D.layer(s), place: D.layer(s), box: D.layer(s), ask: D.layer(s) }; L.who = {}; L.cast.style.isolation = "isolate"; preload();
     const hit = document.createElement('div'); hit.className = 'hit'; hit.style.cssText = 'position:absolute;inset:0'; hit.onclick = () => tap(); L.cast.after(hit);
-    const b = L.box, X = 1560, y0 = 832, y1 = 1044, sk = 34;   // กล่องคำพูดเป็นตั๋ว ฉีกตามรอยปรุด้านขวา
-    const main = `M${96 + sk} ${y0}H${X + sk * .5 - 18}a18 18 0 0 0 36 0H1830L${1830 - sk} ${y1}H${X - sk * .5 + 18}a18 18 0 0 0 -36 0H96Z`;
-    D.svg(b, 1920, 1080, `<path d="${main}" transform="translate(12 14)" fill="#2A0840" fill-opacity=".55"/><path d="${main}" fill="#1C0630"/><path d="M${X + sk * .5 + 18} ${y0}H1830L${1830 - sk} ${y1}H${X - sk * .5 + 18}Z" fill="#FFD60A"/><path d="${main}" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><line x1="${X + sk * .5 - 4}" y1="${y0 + 30}" x2="${X - sk * .5 + 4}" y2="${y1 - 30}" stroke="#fff" stroke-width="5" stroke-dasharray="4 13" stroke-linecap="round"/>`);
+    const b = L.box, X = 1560, y0 = 832, y1 = 1044, r = 34, n = 18;   // กล่องคำพูดเป็นตั๋ว ฉีกตามรอยปรุด้านขวา
+    const main = `M${96 + r} ${y0}H${X - n}a${n} ${n} 0 0 0 ${n * 2} 0H${1824 - r}a${r} ${r} 0 0 1 ${r} ${r}V${y1 - r}a${r} ${r} 0 0 1 ${-r} ${r}H${X + n}a${n} ${n} 0 0 0 ${-n * 2} 0H${96 + r}a${r} ${r} 0 0 1 ${-r} ${-r}V${y0 + r}a${r} ${r} 0 0 1 ${r} ${-r}Z`, tail = `M${X} ${y0 + n}A${n} ${n} 0 0 0 ${X + n} ${y0}H${1824 - r}a${r} ${r} 0 0 1 ${r} ${r}V${y1 - r}a${r} ${r} 0 0 1 ${-r} ${r}H${X + n}A${n} ${n} 0 0 0 ${X} ${y1 - n}Z`;
+    D.svg(b, 1920, 1080, `<path d="${main}" transform="translate(0 14)" fill="#DFA006"/><path d="${main}" fill="#1C0630"/><path d="${tail}" fill="#FDD741"/><path d="${main}" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>${Array.from({ length: 7 }, (_, i) => `<circle cx="${X}" cy="${y0 + 40 + i * 22}" r="5" fill="#fff"/>`).join('')}`);
     L.text = T(b, '', { f: 'BB', s: 34, lh: 54, c: 'white', x: 176, y: 866, w: 1330 }); L.name = D.layer(b);
-    L.next = D.svg(b, 120, 120, '<circle class="hole" cx="60" cy="60" r="46" fill="#2A0840"/><path class="tri" d="M34 44H86L60 84Z" fill="#FFD60A"/>', 1624, 880, 'vnext');
+    L.next = D.svg(b, 120, 120, '<circle class="hole" cx="60" cy="60" r="46" fill="#2A0840"/><path class="tri" d="M34 44H86L60 84Z" fill="#FDD741"/>', 1624, 880, 'vnext');
     const mk = (x, w, t, key, go) => { const e = btn(b, x, 778, w, 44, t, { s: 30, sub: key, ss: 17, go }); e.sub.className = 't BB key'; return e };
     L.bAuto = mk(1196, 128, 'AUTO', 'A', () => setAuto(!auto)); L.bFast = mk(1338, 122, 'FAST', 'F', () => setFast(!fast)); mk(1074, 108, 'LOG', 'L', () => S.log()); mk(1474, 122, 'SKIP', 'S', () => skip()); mk(1610, 150, 'MENU', 'Esc', () => leave());
     setAuto(auto); setFast(false);
@@ -67,7 +67,7 @@
   const act = { '!rules': () => FV.Screens.rules(), '!duel': () => quit(() => on.duel('ch1')), '!leave': () => quit(on.leave) };
   const ask = s => {
     stop(); lit(L.bFast, false); L.next.classList.remove('ready'); asking = []; L.ask.innerHTML = ''; const n = s.o.length, h = 66, y = 740 - n * 82; L.bg.classList.add("low");
-    s.o.forEach(([t, to], i) => { const b = btn(L.ask, (n > 2 ? 860 : 580) - i * 18, y + i * 82, 760, h, t, { s: 30, pad: 30, gap: 0, go: () => { if (away) return; if (to[0] === '!') return act[to](); asking = null; L.ask.innerHTML = ""; L.bg.classList.remove("low"); log.push(['เลือก', t]); st.i = find(to); step() } }); b.main.className = 't TH'; b.classList.add('vask'); b.style.animationDelay = i * .07 + 's'; asking.push(b) });
+    s.o.forEach(([t, to], i) => { const b = btn(L.ask, n > 2 ? 850 : 570, y + i * 82, 760, h, t, { s: 30, pad: 30, gap: 0, go: () => { if (away) return; if (to[0] === '!') return act[to](); asking = null; L.ask.innerHTML = ""; L.bg.classList.remove("low"); log.push(['เลือก', t]); st.i = find(to); step() } }); b.main.className = 't TH'; b.classList.add('vask'); b.style.animationDelay = i * .07 + 's'; asking.push(b) });
   };
   // ทำคำสั่งไปจนเจอบรรทัดที่ต้องรอผู้เล่น
   const step = () => {
@@ -111,9 +111,9 @@
   // ---------- แผนที่สาย: ใช้ทั้งหน้าจบตอนและหน้าเลือกตอน
   const DONE = 'fv-done', cleared = () => { try { return JSON.parse(localStorage.getItem(DONE)) || [] } catch (e) { return [] } }, mark = id => { try { localStorage.setItem(DONE, JSON.stringify([...new Set([...cleared(), id])])) } catch (e) { } };
   const map = (title, sub, pick) => {
-    const s = FV.UI.screen(), a = D.layer(s), c = D.layer(s, 'in-f'), R = FV.ROUTE, got = cleared(), CH = FV.CHAPTERS; D.world(s, 'SUN'); D.field(a); poly(a, [0, 72, 1130, 72, 0, 352], 'w2'); poly(a, [1920, 622, 1920, 1000, 1130, 1000], '#fff'); poly(a, [1920, 650, 1920, 1000, 1190, 1000], 'bk'); D.bloom(a, 1690, 776, 200, 16, 'yellow', { mis: 0 }); D.foot(a); D.bar(a, title, sub);
-    const nx = CH.findIndex(k => !got.includes(k)), P = R.map((r, i) => [190 + i * 340, 560 - i * 44]), last = CH.reduce((m, k, i) => got.includes(k) ? i : m, -1), way = q => `M-40 590L${q.map(p => p.join(' ')).join('L')}`; let q = `<path d="${way(P)}" fill="none" stroke="#fff" stroke-width="14"/>`; if (last >= 0) q += `<path d="${way(P.slice(0, last + 1))}" fill="none" stroke="#2A0840" stroke-width="10"/>`;
-    P.forEach(([x, y], i) => { const ok = got.includes(CH[i]); q += `<circle cx="${x}" cy="${y}" r="${ok ? 26 : 22}" fill="${ok ? '#2A0840' : i === nx ? 'var(--edge)' : '#fff'}" stroke="${ok ? '#FFD60A' : '#2A0840'}" stroke-width="7"/>` }); D.svg(c, 1920, 1080, q);
+    const s = FV.UI.screen(), a = D.layer(s), c = D.layer(s, 'in-f'), R = FV.ROUTE, got = cleared(), CH = FV.CHAPTERS; D.world(s, 'SUN'); D.field(a); D.bloom(a, 1660, 740, 220, 16, 'bk', { mis: 0 }); D.foot(a); D.bar(a, title, sub);
+    const nx = CH.findIndex(k => !got.includes(k)), P = R.map((r, i) => [190 + i * 340, 560 - i * 44]), last = CH.reduce((m, k, i) => got.includes(k) ? i : m, -1), way = q => `M-40 590L${q.map(p => p.join(' ')).join('L')}`; let q = [['var(--bk)', 30], ['#fff', 14]].map(([c, w]) => `<path d="${way(P)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`).join(''); if (last >= 0) q += `<path d="${way(P.slice(0, last + 1))}" fill="none" stroke="#23B4FF" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>`;
+    P.forEach(([x, y], i) => { const ok = got.includes(CH[i]), now = i === nx; q += `<circle cx="${x}" cy="${y}" r="${now ? 40 : 32}" fill="${ok ? '#23B4FF' : now ? 'var(--bk)' : '#fff'}" stroke="var(--bk)" stroke-width="9"/>` + (now ? `<g transform="translate(${x - 26} ${y - 27}) scale(.52)">${D.pawG('#FDD741')}</g>` : ok ? `<path d="M${x - 12} ${y}l9 9 16-18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` : '') }); D.svg(c, 1920, 1080, q);
     R.forEach((r, i) => { const [x, y] = P[i], k = CH[i], ok = got.includes(k); T(c, i + 1, { s: 96, c: 'pen', op: ok || i === nx ? 1 : .6, x: x - 26, y: y - 158 }); T(c, r[0], { f: 'TH', s: 30, x: x - 28, y: y + 48 }); T(c, r[1], { f: 'BB', s: 22, op: .85, x: x - 28, y: y + 94 }); if (pick && k) btn(c, x - 32, y + 144, 210, 54, 'EP ' + (i + 1), { on: i === nx && 'w', s: 36, sub: ok ? 'เล่นอีกครั้ง' : 'เริ่มตอนนี้', go: () => pick(k) }); else if (ok) T(c, 'เล่นแล้ว', { f: 'BB', s: 22, x: x - 28, y: y + 138 }) }); return D.layer(s);
   };
   S.route = (h, begin) => { const c = map('STORY', 'เลือกตอนที่จะเล่น', begin); btn(c, 64, 1012, 220, 54, 'MENU', { s: 34, sub: 'กลับเมนู', go: h }); FV.Screens.keys = e => { if (e.code === 'Escape') h() } };

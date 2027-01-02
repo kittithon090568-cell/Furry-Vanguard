@@ -2,7 +2,7 @@
 // ครอบเมธอดของแมตช์ไว้ข้างนอก ตัวเกมหลักไม่ต้องรู้จักโหมดนี้
 (function () {
   const FV = window.FV, D = FV.D, { poly, T } = D;
-  FV.DUELS.tutorial = { tut: true, use: 'CI', en: 'MIRA', th: 'Mira', deck: 'TI', place: 'station', lose: 'mira', won: 'จบบทเรียนแล้ว พร้อมลงแข่งจริง', lost: 'แพ้ก็เรียนต่อได้ ลองอีกครั้งนะ', rule: { life: 4, plain: 1 } };
+  FV.DUELS.tutorial = { tut: true, use: 'CI', en: 'MIRA', th: 'Mira', deck: 'TI', place: 'station', lose: 'mira-happy', won: 'จบบทเรียนแล้ว พร้อมลงแข่งจริง', lost: 'แพ้ก็เรียนต่อได้ ลองอีกครั้งนะ', rule: { life: 4, plain: 1 } };
 
   const TALK = {
     1: [['mira', 'happy', 'ยินดีต้อนรับขึ้นขบวน! วันนี้ฉันสอนเอง เล่นจริงกันเลยสี่รอบ'], ['mira', 'calm', 'เห็นมือสีขาวชี้ตรงไหน ทำตามตรงนั้นได้เลย ตัวไหนวางช่องไหนฉันบอกให้หมด'], ['hero', 'calm', 'แล้วชนะกันยังไงล่ะ'], ['mira', 'happy', 'ทีมที่ล้มหมดก่อนโดนบุกป้อม ป้อมใครเลือดหมดก่อนก็แพ้ รอบแรกมาวางทีมกับอ่านการ์ดให้เป็นกัน']],

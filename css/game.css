@@ -5,7 +5,7 @@
 @font-face{font-family:"FV Head";src:url(../art/font/itim-thai.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0E01-0E5B,U+200C-200D,U+2060,U+25CC;size-adjust:106%;ascent-override:104.7%;descent-override:36.8%;line-gap-override:0%}
 @font-face{font-family:"FV Body";src:url(../art/font/itim-latin.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212;size-adjust:106%;ascent-override:96.2%;descent-override:27.4%;line-gap-override:0%}
 @font-face{font-family:"FV Body";src:url(../art/font/itim-thai.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0E01-0E5B,U+200C-200D,U+2060,U+25CC;size-adjust:106%;ascent-override:96.2%;descent-override:27.4%;line-gap-override:0%}
-:root{--pen:#2A0840;--fg:#2A0840;--plum:#2A0840;--ink:#F1E6FB;--navy:#fff;--royal:#DFCDF0;--cyan:#FFD60A;--yellow:#FFD60A;--pick:#FFE56B;--plate:#FFD60A;--fame:#FFD60A;--warn:#C2360A;--btn:#fff;--mute:#65527A;--white:#fff;--paper:#fff;--sky:#2FB4F5;--edge:#FF3D8B;--focus:#FF3D8B;--violet:#6A2AA8;--pale:#E9D6FB;--cinder:#E23B22;--tide:#1F7BFF;--lock:#FF2E93;--grove:#1E9E57;--eclipse:#8430D8}
+:root{--pen:#2A0840;--fg:#2A0840;--plum:#2A0840;--ink:#F1E6FB;--navy:#fff;--royal:#DFCDF0;--cyan:#FDD741;--yellow:#FDD741;--pick:#FFE680;--plate:#FDD741;--fame:#FDD741;--warn:#C2360A;--btn:#fff;--mute:#65527A;--white:#fff;--paper:#fff;--sky:#2FB4F5;--edge:#DFA006;--focus:#DFA006;--violet:#6A2AA8;--pale:#E9D6FB;--cinder:#E23B22;--tide:#1F7BFF;--lock:#FF4B3A;--grove:#1E9E57;--eclipse:#8430D8}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#2A0840;overflow:hidden;color:var(--fg);-webkit-user-select:none;user-select:none;touch-action:none}
 #wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:var(--navy)}
@@ -16,12 +16,12 @@ html,body{height:100%;background:#2A0840;overflow:hidden;color:var(--fg);-webkit
 .hit,button{pointer-events:auto!important;cursor:pointer}
 svg{position:absolute;overflow:visible;display:block}
 .t{position:absolute;white-space:pre;line-height:normal;transform-origin:0 0}
-.L{font-family:"FV Pop","FV Head",sans-serif;font-weight:900;font-style:italic}
+.L{font-family:"FV Pop","FV Head",sans-serif;font-weight:900;font-style:normal}
 .LB{font-family:"FV Pop","FV Head",sans-serif;font-weight:700}
 .TH{font-family:"FV Head",sans-serif;font-weight:600}
 .B{font-family:"FV Body",sans-serif;font-weight:500}.BB{font-family:"FV Body",sans-serif;font-weight:700}
 button{position:absolute;background:none;border:0;color:inherit;outline:none;transition:transform .12s}
-button polygon{transition:fill .12s,stroke .12s}
+button polygon,button path{transition:fill .12s,stroke .12s}
 button .t{transition:color .12s}
 button:not(.disc):hover:not(.dis),button:not(.disc):focus-visible{transform:translateX(5px)}
 button:not(.disc):hover:not(.dis):not(.on) .bg,button:not(.disc):focus-visible:not(.on) .bg{fill:var(--yellow);fill-opacity:1}
@@ -122,55 +122,37 @@ button .ic{transition:fill .12s}button:not(.disc):hover:not(.dis):not(.on) .ic,b
 
 /* ---------- การเคลื่อนไหวของ UI */
 /* ปุ่ม: พื้นขาวปาดเข้าจากซ้ายตอนชี้ ปุ่มหลักยุบลงตอนกด */
-button .sw{fill:var(--yellow);transform:scaleX(0);transform-origin:0 0;transition:transform .17s cubic-bezier(.2,.8,.2,1)}
-button:not(.disc):not(.mi):hover:not(.dis):not(.on) .sw,button:not(.disc):not(.mi):focus-visible:not(.on) .sw{transform:scaleX(1)}
+button .sw{fill:var(--hov,#FDD741);clip-path:inset(0 100% 0 0);transition:clip-path .2s cubic-bezier(.2,.8,.2,1)}
+button:not(.disc):not(.mi):hover:not(.dis):not(.on) .sw,button:not(.disc):not(.mi):focus-visible:not(.on) .sw{clip-path:inset(0 0 0 0)}
 button:not(.disc):hover:not(.dis):not(.on):not(.onw) .bg,button:not(.disc):focus-visible:not(.on):not(.onw) .bg{fill:#fff}
 button:not(.disc).bare:hover:not(.dis) .bg,button:not(.disc).bare:focus-visible .bg{fill-opacity:0}
 button.on:focus-visible,.hit:focus-visible{outline:4px solid var(--focus);outline-offset:4px}
 /* ปุ่มหลัก: แผ่นดำซ้อนหลัง กดแล้วแผ่นเหลืองยุบลงไปทับ */
-button .sh{transform:translate(7px,7px);transition:transform .14s cubic-bezier(.2,1.6,.4,1)}button .bg{transition:transform .1s,fill .12s}
-button.bt.on:hover:not(.dis) .sh{transform:translate(11px,11px)}button.bt.on:hover:not(.dis) .row{transform:translateX(4px) scale(1.04)}button.bt .row{transition:transform .14s cubic-bezier(.2,1.6,.4,1)}
-button.bt.on:active:not(.dis) .sh{transform:translate(2px,2px)}
+button .sh{transform:translate(4px,6px);transition:transform .14s cubic-bezier(.2,1.6,.4,1)}button .bg{transition:transform .1s,fill .12s}
+button.bt.on:hover:not(.dis) .sh{transform:translate(6px,10px)}button.bt.on:hover:not(.dis){transform:translateY(-3px)!important}button.bt.on:hover:not(.dis) .row{transform:scale(1.05)}button.bt .row{transition:transform .14s cubic-bezier(.2,1.6,.4,1)}
+button.bt.on:active:not(.dis) .sh{transform:translate(1px,1px)}button.bt.on:active:not(.dis){transform:translateY(2px)!important}
 /* ป้ายชื่อหน้า: แผ่นดำปาดก่อน แผ่นเหลืองทับ ตัวอักษรกระแทกตาม */
-.bar2{animation:barin .3s cubic-bezier(.1,.9,.2,1) both}.bar1{animation:barin .34s .05s cubic-bezier(.1,.9,.2,1) both}.bart{animation:bart .34s .12s cubic-bezier(.2,1.5,.4,1) both}@keyframes barin{from{transform:translateX(-900px)}}@keyframes bart{from{translate:-120px 0;opacity:0;scale:1.25}}
+.bar1{animation:barin .6s .05s var(--spr) both}.bart{animation:barin .6s .05s var(--spr) both}@keyframes barin{from{translate:0 -170px}}
 .ghostt{animation:ghostt .7s .1s cubic-bezier(.1,.9,.2,1) both}@keyframes ghostt{from{transform:translateX(420px);opacity:0}}
 .rowin{pointer-events:none}.fresh .rowin,.fresh .deckp,.fresh .cpre,.fresh .cunit,.fresh .srow,.fresh .trow{animation:rowin .42s cubic-bezier(.15,1.1,.3,1) both}@keyframes rowin{from{translate:-90px 0;opacity:0}}.fresh .in-r .rowin,.fresh .cunit{animation-name:rowinr}@keyframes rowinr{from{translate:120px 0;opacity:0}}
 .fresh .deckp:nth-of-type(2),.fresh .cpre:nth-of-type(2),.fresh .srow:nth-of-type(3n+2),.fresh .cunit:nth-of-type(4n+2){animation-delay:.07s}.fresh .deckp:nth-of-type(3),.fresh .cpre:nth-of-type(3),.fresh .srow:nth-of-type(3n),.fresh .cunit:nth-of-type(4n+3){animation-delay:.13s}.fresh .deckp:nth-of-type(4),.fresh .cunit:nth-of-type(4n){animation-delay:.19s}
 /* เมนูหลัก */
-.mside{animation:mside .5s .1s cubic-bezier(.1,.9,.2,1) both}@keyframes mside{from{transform:translateX(-720px)}}
-.mrun{animation:mrun 34s linear infinite}@keyframes mrun{from{transform:translateY(0)}to{transform:translateY(-1650px)}}
-.mword{transform:rotate(-90deg)!important;transform-origin:0 0!important;font-style:normal!important}
+
+
+
 .mdive{transform-origin:30% 0;animation:mdive .78s .16s cubic-bezier(.15,1.25,.35,1) both}@keyframes mdive{from{transform:translate(160px,-1250px) rotate(-16deg)}}
 .mdive img{transform-origin:45% 0;animation:mfloat 5.2s ease-in-out infinite alternate}@keyframes mfloat{from{transform:translateY(-14px) rotate(-1.4deg)}to{transform:translateY(16px) rotate(1.6deg)}}
-.mwave{animation:mwave 9s ease-in-out infinite alternate}.mwave.w1{animation-duration:12s;animation-direction:alternate-reverse}.mwave.w2{animation-duration:15s}.mwave.w3{animation-duration:18s;animation-direction:alternate-reverse}@keyframes mwave{from{transform:translateX(-90px) scaleY(.9)}to{transform:translateX(90px) scaleY(1.25)}}
-.mdrop{animation:mdrop 14s linear infinite}@keyframes mdrop{from{transform:translateY(0)}to{transform:translateY(1260px)}}
-.mlist{transform-origin:1000px 540px;transform:translate(880px,0) rotate(-8deg);right:auto;bottom:auto;width:0;height:0}
-.mi{left:0;top:0;text-align:left;transition:transform .26s cubic-bezier(.2,1.35,.4,1)!important}.mi:focus-visible{outline:none}.mi .mw{transform-origin:0 60%;transition:transform .22s cubic-bezier(.2,1.5,.4,1)}.mi.sel{z-index:3}.mi.sel .mw{transform:scale(1.14)}
-.mfly{animation:mfly .5s cubic-bezier(.15,1.15,.3,1) both}@keyframes mfly{from{transform:translate(var(--fx),var(--fy)) rotate(var(--fr)) scale(.3);opacity:0}}
-.mshard polygon{transform:scaleX(0);transform-origin:0 50%;transition:transform .1s}.mi.sel .s2{transform:none;transition:transform .2s .03s cubic-bezier(.2,1.5,.4,1)}.mi.sel .s1{transform:none;transition:transform .2s cubic-bezier(.2,1.5,.4,1)}
-.mtab{clip-path:inset(0 100% 0 0);transition:clip-path .08s}.mi.sel .mtab{clip-path:inset(-20px -900px -900px 0);transition:clip-path .26s .08s cubic-bezier(.3,0,.2,1)}
-.menu button.mi .mw{color:var(--yellow)!important;text-shadow:3px 5px 0 var(--plum),-2px 1px 0 var(--plum),1px -2px 0 var(--plum)}.menu button.mi .mtab .t{color:var(--pen)!important}.menu button.mi.sel .mw{color:transparent!important;text-shadow:none;background:linear-gradient(112deg,#2A0840 0 31%,#7B2BD6 31% 44%,#FF3D8B 44% 57%,#0F86DB 57% 72%,#2A0840 72%);-webkit-background-clip:text;background-clip:text}
 .mhud{animation:inf .3s .55s both}.mpal{animation:mpal .36s cubic-bezier(.2,1.3,.4,1) both}@keyframes mpal{from{transform:translateX(260px)}}
-.mgo .mi.sel .s1{fill:var(--yellow);transform:scaleX(1.12)}.mgo .mi:not(.sel){opacity:0;transition:opacity .1s!important}
-.slash{transform-box:fill-box;transform-origin:0 100%;animation:slash .34s .18s cubic-bezier(.7,0,.2,1) both}@keyframes slash{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 /* จอต้อนรับ */
 .wt{animation:inf .35s .42s both}
-.wp{transition:clip-path .36s cubic-bezier(.7,0,.2,1),transform .36s cubic-bezier(.7,0,.2,1)}
-.wa{animation:wa .5s .16s cubic-bezier(.1,.9,.2,1) both}@keyframes wa{from{transform:translateX(-1300px)}}
-.wb{animation:wb .5s .16s cubic-bezier(.1,.9,.2,1) both}@keyframes wb{from{transform:translateX(1000px)}}
-.wc{transition:filter .22s}.off2 .wc{filter:saturate(.12)}.off2 .wc img{filter:contrast(.45) brightness(1.36)}
-.wk .bg{fill:var(--yellow);transition:fill .16s}.off2 .wk .bg{fill:#fff}
-.wc img{transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .22s}.off2 .wc img{transform:scale(.97)}
 .wh:focus-visible{outline:none}
-.wgo .wt,.wgo .slash,.wgo .wk{opacity:0;transition:opacity .12s;animation:none}.wgo .wc .t,.wgo .wc svg{opacity:0;transition:opacity .15s}
 /* หน้าต่างซ้อน: ป้ายชื่อปาดเข้ามาก่อน */
 .plate{transform-origin:0 50%;animation:plate .28s .06s cubic-bezier(.1,.9,.2,1) both}@keyframes plate{from{clip-path:inset(-20px 100% -20px 0)}to{clip-path:inset(-20px -20px -20px 0)}}
 /* จอชนะ: เศษแผ่นแตกออกจากกลางภาพครั้งเดียว */
 .brk{transform-box:fill-box;transform-origin:50% 50%;animation:brk .62s cubic-bezier(.1,.9,.2,1) both}@keyframes brk{from{transform:translate(var(--dx),var(--dy)) scale(.1) rotate(60deg);opacity:0}}
 .zoomc>.card{animation:zc .22s cubic-bezier(.1,.9,.2,1) both}@keyframes zc{from{translate:0 50px;opacity:0}}
-@media (prefers-reduced-motion:reduce){.mfly,.mside,.mdive,.mpal,.bar1,.bar2,.bart,.ghostt,.fresh .rowin,.fresh .deckp,.fresh .cpre,.fresh .cunit,.fresh .srow,.fresh .trow,.wa,.wb,.wt,.slash,.plate,.brk,.pickc,.zoomc>.card{animation:inf .2s both}.wp,button .sw,.wc img{transition:none}}
+@media (prefers-reduced-motion:reduce){.mfly,.mdive,.mpal,.bar1,.bar2,.bart,.ghostt,.fresh .rowin,.fresh .deckp,.fresh .cpre,.fresh .cunit,.fresh .srow,.fresh .trow,.wa,.wb,.wt,.plate,.brk,.pickc,.zoomc>.card{animation:inf .2s both}.wp,button .sw{transition:none}}
 
-@media (prefers-reduced-motion:reduce){.mrun,.mdive img,.mwave,.mdrop{animation:none}.mi,.mi .mw,.mshard polygon,.mtab{transition:none!important}}
 .vtrk{cursor:ew-resize!important;touch-action:none}.vtrk:focus{outline:none}.vtrk:focus-visible{outline:4px solid #2A0840;outline-offset:-6px}.vtrk:hover svg g:last-child>*:last-child{fill:#fff}
 /* ตัวหนังสือเหลื่อมสีแบบพิมพ์ไม่ตรงบล็อก */
 .mis{text-shadow:-5px 4px 0 var(--edge),6px -4px 0 var(--sky)}
@@ -185,40 +167,46 @@ button.bt.on:active:not(.dis) .sh{transform:translate(2px,2px)}
 @property --wm{syntax:"<color>";inherits:true;initial-value:#65527A}
 :root{--bk:#1C0630;--bst:#2A0840;--spr:cubic-bezier(.2,1.3,.35,1);--out:cubic-bezier(.16,1,.3,1)}
 @supports (transition-timing-function:linear(0,1)){:root{--spr:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)}}
-.wd{--fg:#fff;--navy:var(--w1);--ink:var(--w0);--royal:var(--bk);--mute:var(--wm);--warn:#FFE56B;--edge:#fff;transition:--w0 .7s var(--out),--w1 .7s var(--out),--w2 .7s var(--out),--wg .7s var(--out),--wm .7s var(--out)}
-.wd[data-w=CI]{--w0:#860F0E;--w1:#C8240F;--w2:#FF6A2B;--wg:#AE1B0D;--wm:#FFF0E8}
-.wd[data-w=TI]{--w0:#0B2C94;--w1:#1553E0;--w2:#2BA6FF;--wg:#0F45C4;--wm:#D6E6FF}
-.wd[data-w=GR]{--w0:#06492F;--w1:#0B7A45;--w2:#3CC46A;--wg:#08663A;--wm:#D2F7DF}
-.wd[data-w=EC]{--w0:#43109A;--w1:#7420CF;--w2:#B562FF;--wg:#6119B5;--wm:#EEDDFF}
-.wd[data-w=HQ]{--w0:#32096B;--w1:#5518AE;--w2:#7D35DE;--wg:#48129A;--wm:#E6D6FB;--edge:#FF3D8B}
-.wd[data-w=SUN]{--w0:#FFB800;--w1:#FFD60A;--w2:#FFEA5C;--wg:#FFC600;--wm:#4A1F63;--fg:#2A0840;--royal:#FF9A1F;--warn:#9E2408;--edge:#FF3D8B}
-.wd button.bt:not(.on):not(.onw){--fg:#fff;--btn:var(--w0);--bst:rgba(255,255,255,.72)}
-.wd[data-w=SUN] button.bt:not(.on):not(.onw){--btn:var(--bk);--bst:#1C0630}
+@property --d0{syntax:"<color>";inherits:true;initial-value:#2A0840}
+@property --d1{syntax:"<color>";inherits:true;initial-value:#5A1FB0}
+@property --d2{syntax:"<color>";inherits:true;initial-value:#8A3BE8}
+/* sel/selt = พื้นกับตัวหนังสือของสิ่งที่เลือกอยู่ acc = หัวข้อ ink = พื้นแถว d0 d1 d2 = สีประจำเด็ค */
+:root{--sel:#FDD741;--selt:#2A0840;--acc:#FDD741;--d0:#3A0F73;--d1:#7A2BD6;--d2:#9A4DF0}
+.wd{--fg:#2A0840;--w0:#F1BD61;--w1:#FDD741;--w2:#FFE680;--wg:#FAC240;--wm:#54245F;--navy:var(--w1);--ink:#FFF6D6;--royal:#FAC240;--mute:#54245F;--warn:#A81E06;--edge:#DFA006;--sel:#1C0630;--selt:#FDD741;--acc:#2A0840;--plate:var(--sel);--focus:#0E6FE0;--hov:#23B4FF;transition:--d0 .7s var(--out),--d1 .7s var(--out),--d2 .7s var(--out)}
+.wd[data-w=CI]{--d0:#8E1710;--d1:#E23B22;--d2:#FF7A2E}
+.wd[data-w=TI]{--d0:#0B3FA8;--d1:#1769F0;--d2:#23B4FF}
+.wd[data-w=GR]{--d0:#0B5A37;--d1:#17924E;--d2:#6CCB3F}
+.wd[data-w=EC]{--d0:#3A0F73;--d1:#7A2BD6;--d2:#B562FF}
+/* แผงดำในหน้าเหลือง: ตัวขาว หัวข้อเหลือง */
+.night{--fg:#fff;--mute:#E4D3F4;--acc:#FDD741;--ink:#3A1259;--royal:#4A1A70;--warn:#FFB59A;--sel:#FDD741;--selt:#2A0840}
+.wd button.bt:not(.on):not(.onw){--fg:#2A0840;--btn:#fff;--bst:#1C0630}
+.wd button.bt.on:not(.ftb),.wd button.bt.onw{--yellow:#1C0630;--pick:#1C0630;--pen:#FDD741;--bst:#1C0630}
+.night button.bt.on:not(.ftb),.night button.bt.onw{--yellow:#FDD741;--pick:#FDD741;--pen:#2A0840}
 .wd button.bt.ftb:not(.on):not(.onw){--fg:#2A0840;--btn:#fff;--bst:#2A0840}
-.wd button.bt.dis:not(.ftb) .bg{fill:var(--w0)!important;fill-opacity:.55;stroke:rgba(255,255,255,.35)}.wd button.bt.dis:not(.ftb) .t{color:var(--wm)!important}
-.wd .vlog p{color:var(--fg)}.wd .vlog{scrollbar-color:#FFD60A transparent}
+.wd button.bt.dis:not(.ftb) .bg{fill:#F1BD61!important;stroke:#8A5A2A}.wd button.bt.dis:not(.ftb) .t{color:#54245F!important}
+.wd .vlog p{color:var(--fg)}.wd .vlog{scrollbar-color:#FDD741 transparent}
 .wd .srow.off1>.t{color:var(--wm)!important}
 .fld{overflow:hidden}.fld>div{position:absolute}
-.fb{left:-400px;top:-300px;width:900px;height:1700px;transform:rotate(24deg);background:linear-gradient(90deg,transparent,var(--w2),transparent);opacity:.3;animation:fb 17s ease-in-out infinite alternate}.fb.b2{width:420px;opacity:.22;animation-duration:25s;animation-direction:alternate-reverse}
-@keyframes fb{from{translate:-200px 0}to{translate:1900px 0}}
-.fp{left:-240px;top:-240px;width:2400px;height:1560px;background:var(--w0);opacity:.17;-webkit-mask-size:240px 240px;mask-size:240px 240px;animation:fp 26s linear infinite}@keyframes fp{to{transform:translate(240px,240px)}}
+.fb{border-radius:50%;animation:fb 19s ease-in-out infinite alternate}.fb.b1{left:-420px;top:-620px;width:1300px;height:1300px;background:var(--w2)}.fb.b2{left:900px;top:380px;width:1500px;height:1500px;background:#FAC240;animation-duration:25s;animation-direction:alternate-reverse}.fb.b3{left:1380px;top:760px;width:860px;height:860px;background:#F3B15A;animation-duration:21s}
+@keyframes fb{from{transform:translate(-50px,-24px) scale(.97)}to{transform:translate(60px,34px) scale(1.04)}}
+.fp{left:-240px;top:-240px;width:2400px;height:1560px;background:#DFA006;opacity:.2;-webkit-mask-size:240px 240px;mask-size:240px 240px;animation:fp 26s linear infinite}@keyframes fp{to{transform:translate(240px,240px)}}
 .slabp{animation:slabp 9s ease-in-out infinite alternate;transform-origin:50% 60%}@keyframes slabp{from{transform:rotate(-20deg) scale(.96)}to{transform:rotate(-8deg) scale(1.05)}}
-.slabt{transition:opacity .4s}
+
 .hero{position:absolute}.hfl{position:absolute;inset:0;transform-origin:50% 92%;animation:hfl 3.4s ease-in-out infinite alternate}@keyframes hfl{from{transform:translateY(5px) scale(1.012,.988)}to{transform:translateY(-9px) scale(.994,1.012)}}
 .cut{filter:drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(14px 12px 0 rgba(28,6,48,.55))}
 .hbk{position:absolute;animation:hbk .7s .08s var(--spr) backwards}@keyframes hbk{from{transform:scale(.2) rotate(-50deg);opacity:0}}
 .hst{animation:hst 60s linear infinite}@keyframes hst{to{transform:rotate(360deg)}}
-.hec{position:absolute;inset:0;background:#FF2E7E;animation:hec 3.4s -1.1s ease-in-out infinite alternate}@keyframes hec{from{transform:translate(-20px,14px)}to{transform:translate(-32px,20px)}}
+.hec{position:absolute;inset:0;background:var(--d0);animation:hec 3.4s -1.1s ease-in-out infinite alternate}@keyframes hec{from{transform:translate(-18px,14px)}to{transform:translate(-28px,20px)}}
 .hout .hbk{transition:transform .3s,opacity .3s;transform:scale(.6);opacity:0;animation:none}
-.wd{--hb:#FFF3CF}.wd[data-w=TI]{--hb:#DDF5FF}.wd[data-w=GR]{--hb:#EBFFCF}.wd[data-w=EC]{--hb:#FFE4FB}
+.wd{--hb:#FFF6D6}
 .mdive img{filter:drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(18px 14px 0 #2A0840)}
 .hin{animation:hin .8s var(--out) both}@keyframes hin{from{transform:translateX(-420px) rotate(-9deg) scale(.86);opacity:0}}
 .hout{animation:hout .34s cubic-bezier(.5,0,.9,.4) both}@keyframes hout{to{transform:translateX(420px) rotate(7deg) scale(.92);opacity:0}}
 @media (prefers-reduced-motion:reduce){.fb,.fp,.slabp,.hfl,.hst,.hec,.hbk{animation:none}.hec{transform:translate(-26px,16px)}.hin,.hout{animation:inf .2s both}.hout{animation-direction:reverse}.wd{transition:none}}
-.selp{transition:transform .5s var(--spr)}.deckp .t{transition:color .2s}.deckp.on{--fg:#2A0840}.deckp{transition:transform .5s var(--spr),filter .2s}.deckp.on{transform:translateX(0)}.deckp .dkimg{transition:transform .5s var(--spr)}.deckp.on .dkimg{transform:scale(1.16) translateY(-4px)}
+.selp{transition:transform .5s var(--spr)}.deckp .t{transition:color .2s}.deckp{transition:transform .5s var(--spr),filter .2s}.deckp.on{transform:translateX(0)}.deckp .dkimg{transition:transform .5s var(--spr)}.deckp.on .dkimg{transform:scale(1.16) translateY(-4px)}
 .swap{animation:swap .5s var(--out) both}@keyframes swap{from{transform:translateX(70px);opacity:0}}
 .dku{animation:dku .5s var(--out) backwards;transition:transform .3s var(--spr)}.dku:hover{transform:translateY(-6px) scale(1.06)}@keyframes dku{from{transform:translateY(34px) scale(.8);opacity:0}}
-.segp{position:absolute;transition:transform .42s var(--spr),opacity .2s}.seg .t{transition:color .18s!important}.seg.cur{--fg:#2A0840!important}.wd button.bt.seg:hover:not(.dis):not(.cur) .t{color:var(--yellow)!important}.seg:hover{transform:none!important}
+.segp{position:absolute;transition:transform .42s var(--spr),opacity .2s}.seg .t{transition:color .18s!important}.seg.cur{--fg:#2A0840!important}.wd button.bt.seg:focus-visible:not(.cur) .t{color:#FDD741!important}.wd button.bt.seg:focus-visible{outline:5px solid #23B4FF;outline-offset:3px;border-radius:14px}.wd button.bt.seg:hover:not(.dis):not(.cur) .t{color:var(--yellow)!important}.seg:hover{transform:none!important}
 .wd button.bt.seg.cur{--fg:#2A0840}.wd button.bt.seg.dis.cur .t{color:#2A0840!important}
 @media (prefers-reduced-motion:reduce){.selp,.segp,.deckp,.deckp .dkimg{transition:none}.swap,.dku{animation:inf .2s both}}
 .inked{text-shadow:0 0 10px var(--bk),3px 3px 0 var(--bk),-2px 2px 0 var(--bk),2px -2px 0 var(--bk),-2px -2px 0 var(--bk)}
@@ -226,22 +214,34 @@ button.bt.on:active:not(.dis) .sh{transform:translate(2px,2px)}
 .pop1{animation:pop1 .45s var(--spr) both!important}@keyframes pop1{from{transform:scale(.9)}}
 .cunit,.cpre{transition:transform .3s var(--spr),filter .2s}
 @media (prefers-reduced-motion:reduce){.pop1{animation:none!important}}
-/* เมนู: เมฆลอยช้า ๆ และสีในคำที่เลือกไหลผ่านตัวอักษร */
-.msky{transform-origin:60% 40%;animation:msky 24s ease-in-out infinite alternate}@keyframes msky{from{transform:scale(1.16) translateX(-90px)}to{transform:scale(1.16) translateX(90px)}}
-.menu button.mi.sel .mw{background:linear-gradient(100deg,#2A0840 0 26%,#7B2BD6 34% 42%,#FF3D8B 50%,#0F86DB 58% 66%,#2A0840 74%) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;animation:mflow 5s linear infinite}@keyframes mflow{from{background-position:110% 0}to{background-position:-110% 0}}
-.mi{transition:transform .5s var(--spr)!important}.mi .mw{transition:transform .45s var(--spr)}
-.mi.sel .s1{transition:transform .42s var(--spr)}.mi.sel .s2{transition:transform .46s .04s var(--spr)}
-@media (prefers-reduced-motion:reduce){.msky,.menu button.mi.sel .mw{animation:none}}
 /* HUD ในสนาม: ป้ายดำพลัมตัวขาว เหลืองคือสิ่งที่ควรทำต่อ */
 .hudw{--fg:#fff;--sf:#26083D;--ink:#26083D;--royal:#43126B;--mute:#DCCBF0;--warn:#FFB59A;--btn:#26083D;--bst:rgba(255,255,255,.8)}
 .hudw button.bt.on,.hudw button.bt.onw{--fg:#2A0840;--bst:#26083D}
 .hudw button.bt.dis .bg{fill:#26083D!important;fill-opacity:.72;stroke:rgba(255,255,255,.35)}.hudw button.bt.dis .t{color:#BFA9D8!important}
-.hudw .tb .nm{fill:#43126B}.hudw .tb.hot .nm{fill:#6A2AA8}.hudw .tb.on .nm{fill:var(--yellow)}.hudw .tb .ol{stroke:#FFD60A}
+.hudw .tb .nm{fill:#43126B}.hudw .tb.hot .nm{fill:#6A2AA8}.hudw .tb.on .nm{fill:var(--yellow)}.hudw .tb .ol{stroke:#FDD741}
 .hudw .ordr:not(.on):hover .bg,.hudw .ordr:not(.on):focus-visible .bg{fill:#43126B}
-.hudw .pickc .pe{stroke:#fff}.hudw .pickc:hover .bg,.hudw .pickc:focus-visible .bg{fill:#43126B}.hudw .pickc:hover .pe,.hudw .pickc:focus-visible .pe{stroke:#FFD60A}
+.hudw .pickc .pe{stroke:#fff}.hudw .pickc:hover .bg,.hudw .pickc:focus-visible .bg{fill:#43126B}.hudw .pickc:hover .pe,.hudw .pickc:focus-visible .pe{stroke:#FDD741}
 .pickc{transition:transform .35s var(--spr)}.shopc{transition:transform .32s var(--spr)}.shopc .art{transition:transform .35s var(--spr)}.bu{transition:transform .3s var(--spr)}.disc{transition:transform .32s var(--spr),filter .2s}
 .hudw .arw .bg{fill:#26083D}.hudw .arw .ic{fill:#fff}
 /* หน้าการ์ดใช้สีของมันเองทุกที่ */
 .card,.zoomc{--fg:#2A0840;--ink:#F1E6FB;--royal:#DFCDF0;--mute:#65527A;--navy:#fff;--btn:#fff;--bst:#2A0840}
 .zoomc .hudw{--fg:#fff;--ink:#26083D}
-.fk{opacity:.5}.wd[data-w=SUN] .fk,.in-l>.ly>.fld .fk{display:none}
+.wd button.bt.seg.seg:not(.on){--fg:#fff;--btn:transparent}.wd button.bt.seg.seg.cur{--fg:#2A0840}.wd button.bt.seg.seg.dis:not(.cur) .t{color:#E4D3F4!important}
+.deckp.on{--fg:var(--selt)}
+/* เมนูหลัก: ตัวหนังสือล้วนเอียง 11 องศา .mon คือชุดที่เห็นเฉพาะบนกระดาษ */
+.mi{left:0;top:0;transform-origin:0 50%;color:#1C0630;transition:transform .42s cubic-bezier(.2,1.25,.35,1)!important}div.mi{position:absolute}.mlist{isolation:isolate}.mi .mw{color:inherit!important}
+button.mi:not(.disc):hover:not(.dis){transform:none}.mi.sel,.mon .mi.sel{color:#fff;z-index:3}.mon .mi.sel{color:#FFCF24}.mi.sel .mw{-webkit-text-stroke:20px #1C0630;paint-order:stroke fill;filter:drop-shadow(8px 9px 0 #fff)}.mon .mi.sel .mw{filter:drop-shadow(8px 9px 0 #EE9A00)}
+.mpaw{opacity:0;transform:scale(0) rotate(-50deg);transform-origin:50% 50%;overflow:visible;transition:transform .45s .06s var(--spr),opacity .1s}.mpaw path,.mpaw ellipse{stroke:#1C0630;stroke-width:16;paint-order:stroke fill}.mi.sel .mpaw{opacity:1;transform:none}
+.mfly{animation:mfly .7s var(--out) both}@keyframes mfly{from{transform:translateX(900px)}}
+.menu .mfly{animation-name:mword}@keyframes mword{from{transform:translateX(2200px)}}
+.msky{animation:msky .6s var(--out) both}@keyframes msky{from{translate:-1920px 500px}}.mplum,.mon,.mon>.ly{transition:transform .42s cubic-bezier(.2,1.25,.35,1)}.mplum,.mfoot{animation:mplum .55s .06s var(--out) both}.mfoot{animation-delay:.16s}@keyframes mplum{from{translate:0 640px}}
+.mpar{transition:transform .7s var(--out)}
+.mhelp{animation:none}.mhelp>*{animation:mhelp .26s var(--out) both}@keyframes mhelp{from{translate:46px 0;opacity:0}}.mdeck{transform-origin:640px 1020px;transform:rotate(-5deg)}
+.mgo .mi .mfly{animation:none;transition:transform .26s cubic-bezier(.5,0,.9,.5);transform:translateX(calc(var(--d)*2600px))}.mgo .mi.sel .mfly{transition:transform .26s var(--out);transform:translateX(-60px) scale(1.14);transform-origin:0 50%}
+/* จอแรก */
+.wp{transition:transform .5s var(--spr)}.wi{animation:mfly .8s .1s var(--out) both}.wa .wi{animation-name:wa}@keyframes wa{from{transform:translateX(-1300px)}}
+.wbody{transition:fill .2s}.wtx{--fg:#2A0840}.wk{--fg:#FDD741}.wk .bg{fill:#1C0630;transition:fill .2s}.wp:not(.sel){transform:scale(.97)}.wp.sel{transform:translateY(-8px)}.wp.sel .wbody{fill:#1C0630}.wp.sel .wtx{--fg:#fff}.wp.sel .wk{--fg:#2A0840}.wp.sel .wk .bg{fill:#FDD741}
+.wimg{filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 -4px 0 #fff);transform-origin:50% 100%;transition:transform .5s var(--spr)}.wp.sel .wimg{transform:scale(1.05)}
+.wgo .wp.sel{transform:scale(1.16)!important;transition:transform .34s cubic-bezier(.3,0,.2,1)}.wgo .wp:not(.sel){transform:translateY(1000px)!important;transition:transform .32s cubic-bezier(.6,0,.9,.5)}
+@media (prefers-reduced-motion:reduce){.mdive img{animation:none}.mi,.mpar,.mpaw,.mplum,.mon,.mon>.ly,.wp,.wimg{transition:none!important}.mhelp>*{animation:none}.mfly,.menu .mfly,.wi,.wa .wi,.msky,.mplum,.mfoot{animation:inf .2s both}}
+.field{border-radius:18px;clip-path:none;background:#fff;box-shadow:inset 0 0 0 5px #1C0630}.field:focus{box-shadow:inset 0 0 0 5px #1C0630,0 0 0 6px #23B4FF}

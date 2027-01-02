@@ -135,7 +135,7 @@ M happy พรุ่งนี้ฉันจะยืนข้างเธอ �
 `;
 // คู่แข่ง คู่หู และฉากแข่งของแต่ละตอน
 window.FV.DUELS = {
-  ch1: { en: 'MIRA', th: 'Mira', deck: 'TI', place: 'station', lose: 'mira', won: 'ชนะ Mira แล้ว', lost: 'Mira ชนะแมตช์นี้', ask: 'เลือกขบวนที่จะพาไปเจอ Mira' },
+  ch1: { en: 'MIRA', th: 'Mira', deck: 'TI', place: 'station', lose: 'mira-happy', won: 'ชนะ Mira แล้ว', lost: 'Mira ชนะแมตช์นี้', ask: 'เลือกขบวนที่จะพาไปเจอ Mira' },
   ch2: {
     en: 'RIDER', th: 'ผู้โดยสาร', deck: 'TI', place: 'pier', lose: 'mira-sad', won: 'ชนะผู้โดยสารท่าน้ำแล้ว', lost: 'ผู้โดยสารท่าน้ำชนะแมตช์นี้',
     ask: 'เลือกเด็คที่จะลงแข่งคู่กับ Mira',

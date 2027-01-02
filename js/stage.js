@@ -30,14 +30,14 @@
     g.lineJoin = 'round'; const disc = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, r, r * .98, 0, 0, 7); g.fill() };
     disc(136, 142, 104, C.ink); disc(122, 126, 108, C.ink); disc(134, 136, 94, '#C98A00'); disc(122, 126, 96, C.yellow); disc(122, 126, 74, '#F2B705'); disc(126, 130, 68, '#FFD91A');
     g.save(); g.beginPath(); g.arc(122, 126, 96, 0, 7); g.clip(); g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.moveTo(40, 20); g.lineTo(84, 20); g.lineTo(20, 190); g.lineTo(-24, 190); g.fill(); dots(g, 110, 130, 110, 100, 13, 5.5, 'rgba(18,26,44,.5)'); g.restore();
-    g.font = 'italic 900 150px "Sofia Sans Extra Condensed"'; g.textAlign = 'center'; g.lineWidth = 16; g.strokeStyle = '#fff'; g.strokeText('G', 118, 178); g.fillStyle = C.ink; g.fillText('G', 118, 178);
+    g.font = 'italic 900 150px "FV Pop"'; g.textAlign = 'center'; g.lineWidth = 16; g.strokeStyle = '#fff'; g.strokeText('G', 118, 178); g.fillStyle = C.ink; g.fillText('G', 118, 178);
   });
   const boxTex = () => cv(256, 256, g => {
     g.lineJoin = 'round'; const P = (p, c, w = 11) => { g.beginPath(); p.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.fillStyle = c; g.fill(); if (w) { g.lineWidth = w; g.strokeStyle = C.ink; g.stroke() } };
     P([[92, 22], [154, 10], [174, 96], [112, 110]], '#fff'); P([[103, 34], [147, 25], [160, 84], [118, 94]], C.cyan, 0); P([[138, 30], [198, 44], [180, 122], [122, 106]], '#fff'); P([[147, 44], [186, 53], [172, 108], [134, 97]], '#FF2E93', 0);
     P([[20, 106], [168, 92], [236, 116], [90, 134]], '#0A2A86'); P([[20, 106], [90, 134], [96, 240], [30, 204]], '#0F37A8'); P([[90, 134], [236, 116], [228, 216], [96, 240]], '#1F7BFF');
     g.save(); g.beginPath(); g.moveTo(90, 134); g.lineTo(236, 116); g.lineTo(228, 216); g.lineTo(96, 240); g.clip(); dots(g, 90, 160, 150, 90, 13, 6, 'rgba(18,26,44,.55)'); g.restore();
-    P([[142, 127], [180, 123], [178, 225], [144, 231]], C.yellow, 9); g.font = 'italic 900 58px "Sofia Sans Extra Condensed"'; g.fillStyle = C.ink; g.textAlign = 'center'; g.save(); g.translate(161, 194); g.rotate(-.14); g.fillText('FV', 0, 0); g.restore();
+    P([[142, 127], [180, 123], [178, 225], [144, 231]], C.yellow, 9); g.font = 'italic 900 58px "FV Pop"'; g.fillStyle = C.ink; g.textAlign = 'center'; g.save(); g.translate(161, 194); g.rotate(-.14); g.fillText('FV', 0, 0); g.restore();
   });
 
   const SPR = 2.8, FR = [120, 135, 65, 100, 90, 150], K = .84;

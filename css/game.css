@@ -1,6 +1,13 @@
-:root{--ink:#17161B;--navy:#26252C;--royal:#3B3943;--cyan:#12E0FF;--yellow:#FFE600;--pick:#56D6EA;--plate:#0B6478;--fame:#FF9326;--btn:#302E37;--mute:#C4C1CE;--white:#fff;--paper:#F7F1DF;--cinder:#E23B22;--tide:#1F7BFF;--lock:#FF2E93;--grove:#1E9E57;--eclipse:#8430D8}
+/* ตัวอักษร: หัวเรื่องอังกฤษ Lilita One ตัวไทย Itim (ฟอนต์ไอติม) ปรับขนาดให้เท่าช่องเดิมของทุกหน้าจอ */
+@font-face{font-family:"FV Pop";src:url(../art/font/lilita-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2212;size-adjust:78%;ascent-override:108%;descent-override:46%;line-gap-override:0%}
+@font-face{font-family:"FV Pop";src:url(../art/font/itim-thai.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0E01-0E5B,U+200C-200D,U+2060,U+25CC;size-adjust:100%;ascent-override:88%;descent-override:32%;line-gap-override:0%}
+@font-face{font-family:"FV Head";src:url(../art/font/itim-latin.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212;size-adjust:106%;ascent-override:104.7%;descent-override:36.8%;line-gap-override:0%}
+@font-face{font-family:"FV Head";src:url(../art/font/itim-thai.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0E01-0E5B,U+200C-200D,U+2060,U+25CC;size-adjust:106%;ascent-override:104.7%;descent-override:36.8%;line-gap-override:0%}
+@font-face{font-family:"FV Body";src:url(../art/font/itim-latin.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212;size-adjust:106%;ascent-override:96.2%;descent-override:27.4%;line-gap-override:0%}
+@font-face{font-family:"FV Body";src:url(../art/font/itim-thai.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0E01-0E5B,U+200C-200D,U+2060,U+25CC;size-adjust:106%;ascent-override:96.2%;descent-override:27.4%;line-gap-override:0%}
+:root{--pen:#17161B;--fg:#17161B;--ink:#F0EDE4;--navy:#fff;--royal:#E2E0D9;--cyan:#FFD60A;--yellow:#FFD60A;--pick:#FFE56B;--plate:#FFD60A;--fame:#FFD60A;--warn:#C2360A;--btn:#fff;--mute:#5E5B66;--white:#fff;--paper:#fff;--cinder:#E23B22;--tide:#1F7BFF;--lock:#FF2E93;--grove:#1E9E57;--eclipse:#8430D8}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:var(--ink);overflow:hidden;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}
+html,body{height:100%;background:#17161B;overflow:hidden;color:var(--fg);-webkit-user-select:none;user-select:none;touch-action:none}
 #wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:var(--navy)}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 #ui{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
@@ -9,21 +16,21 @@ html,body{height:100%;background:var(--ink);overflow:hidden;color:#fff;-webkit-u
 .hit,button{pointer-events:auto!important;cursor:pointer}
 svg{position:absolute;overflow:visible;display:block}
 .t{position:absolute;white-space:pre;line-height:normal;transform-origin:0 0}
-.L{font-family:"Sofia Sans Extra Condensed",Impact,sans-serif;font-weight:900;font-style:italic}
-.LB{font-family:"Sofia Sans Extra Condensed",Impact,sans-serif;font-weight:700}
-.TH{font-family:Kanit,sans-serif;font-weight:600}
-.B{font-family:Anuphan,sans-serif;font-weight:500}.BB{font-family:Anuphan,sans-serif;font-weight:700}
+.L{font-family:"FV Pop","FV Head",sans-serif;font-weight:900;font-style:italic}
+.LB{font-family:"FV Pop","FV Head",sans-serif;font-weight:700}
+.TH{font-family:"FV Head",sans-serif;font-weight:600}
+.B{font-family:"FV Body",sans-serif;font-weight:500}.BB{font-family:"FV Body",sans-serif;font-weight:700}
 button{position:absolute;background:none;border:0;color:inherit;outline:none;transition:transform .12s}
 button polygon{transition:fill .12s,stroke .12s}
 button .t{transition:color .12s}
 button:not(.disc):hover:not(.dis),button:not(.disc):focus-visible{transform:translateX(5px)}
-button:not(.disc):hover:not(.dis):not(.on) .bg,button:not(.disc):focus-visible:not(.on) .bg{fill:#fff;fill-opacity:1}
+button:not(.disc):hover:not(.dis):not(.on) .bg,button:not(.disc):focus-visible:not(.on) .bg{fill:var(--yellow);fill-opacity:1}
 .key{border:1.5px solid currentColor;border-radius:4px;padding:0 7px;line-height:22px!important;min-width:24px;text-align:center}
-button:not(.disc):hover:not(.dis):not(.on) .t,button:not(.disc):focus-visible .t{color:var(--ink)!important}
+button:not(.disc):not(.mi):hover:not(.dis):not(.on) .t,button:not(.disc):not(.mi):focus-visible .t{color:var(--pen)!important}
 button.on .bg{fill:var(--yellow)!important}button.on[aria-pressed=true] .bg{fill:var(--pick)!important}
 button:not(.disc):active:not(.dis){transform:translateX(4px) scale(.98)}
 button.dis{opacity:.42;cursor:default}
-button.bt.dis{opacity:1}button.bt.dis .bg{fill:#2A2930!important;fill-opacity:1}button.bt.dis .t{color:#B9B6C5!important}button.bt.onw.dis .bg{fill:#2C5A66!important}button.bt.onw.dis .t{color:#E6E4EC!important}
+button.bt.dis{opacity:1}button.bt.dis .bg{fill:#E7E4DC!important;stroke:#A19DA8}button.bt.dis .sh{display:none}button.bt.dis .t{color:#625F6A!important}
 button.pulse .bg{animation:pl .7s infinite alternate}
 @keyframes pl{to{fill:#FFF8B0}}
 .card{position:absolute;transform-origin:0 0}
@@ -41,27 +48,26 @@ button.pulse .bg{animation:pl .7s infinite alternate}
 .flip{position:absolute;transform-style:preserve-3d;animation:flip .5s cubic-bezier(.2,.8,.2,1) both}
 .flip>*{backface-visibility:hidden}
 @keyframes flip{from{transform:perspective(1600px) translateX(420px) rotateY(180deg) scale(.7)}}
-.wipe{animation:wipe .95s cubic-bezier(.7,0,.25,1) both}
-@keyframes wipe{0%{transform:translateX(-3300px)}42%,58%{transform:translateX(0)}100%{transform:translateX(3300px)}}
+.wipe.fade{background:#fff;animation:wfade .42s both}@keyframes wfade{0%{opacity:0}42%,58%{opacity:1}100%{opacity:0}}
 .guardc{transition:transform .13s;position:absolute}
 .toast{animation:toast 1.9s both}
 @keyframes toast{0%{opacity:0;transform:translateY(24px)}10%,82%{opacity:1;transform:none}100%{opacity:0}}
 .ghostw{opacity:0}
 .bu{cursor:grab!important;transition:transform .12s}.bu:hover{transform:translateY(-8px)}
 .trait{transition:filter .12s}.trait:hover{filter:brightness(1.2)}
-#rot{display:none;position:fixed;inset:0;background:var(--navy);place-items:center;text-align:center;font:700 22px Anuphan;z-index:9;padding:30px}
+#rot{display:none;position:fixed;inset:0;background:var(--navy);place-items:center;text-align:center;font:700 22px "FV Body",sans-serif;z-index:9;padding:30px}
 @media (max-width:700px) and (orientation:portrait) and (pointer:coarse){#rot{display:grid}}
-@media (prefers-reduced-motion:reduce){.wipe{animation-duration:.5s}.slam,.in-l,.in-r,.in-u,.in-d{animation:inf .2s both}}
+@media (prefers-reduced-motion:reduce){.slam,.in-l,.in-r,.in-u,.in-d{animation:inf .2s both}}
 .lootb{animation:slam .26s cubic-bezier(.1,.9,.2,1) both}.lootb:hover:not(.dis),.lootb:focus-visible{transform:translateY(-4px)}
 .dmg{position:absolute;animation:dmg .62s cubic-bezier(.2,.8,.3,1) forwards;white-space:nowrap;-webkit-text-stroke:5px #17161B;paint-order:stroke fill}
 @keyframes dmg{0%{opacity:0;transform:translate(-50%,0) scale(.6)}18%{opacity:1;transform:translate(-50%,-16px) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px) scale(.95)}}
-.tb .nm{fill:#34323B;transition:fill .12s}.tb .ol{fill:none;stroke:var(--pick);stroke-width:3;stroke-opacity:0;transition:stroke-opacity .12s}.tb.hot .ol,.tb.on .ol{stroke-opacity:1}.tb.hot .nm{fill:#45434E}.tb.on .nm{fill:var(--pick)}.tb.no{opacity:.4}
+.tb .nm{fill:#fff;transition:fill .12s}.tb .ol{fill:none;stroke:#17161B;stroke-width:3;stroke-opacity:0;transition:stroke-opacity .12s}.tb.hot .ol,.tb.on .ol{stroke-opacity:1}.tb.hot .nm{fill:#FFF3B0}.tb.on .nm{fill:var(--pick)}.tb.no{opacity:.4}
 .tray{cursor:grab!important}.tray:hover{filter:brightness(1.2)}
-.rush .en{animation:pl2 .5s infinite alternate}@keyframes pl2{to{fill:#fff}}
+.rush .en{animation:pl2 .5s infinite alternate}@keyframes pl2{to{fill:#FFF3B0}}
 
 .inplace{animation:inf .45s both}
 .vact{position:absolute;transition:left .42s cubic-bezier(.2,.8,.2,1),filter .2s;filter:none}.vact img{height:100%;width:100%;display:block}
-.vact.dim{filter:brightness(.52) saturate(.85)}
+.vact.dim{filter:brightness(.62) saturate(.85)}
 .vact.froml{animation:froml .36s cubic-bezier(.1,.9,.2,1) both}.vact.fromr{animation:fromr .36s cubic-bezier(.1,.9,.2,1) both}
 @keyframes froml{from{transform:translateX(-260px);opacity:0}}@keyframes fromr{from{transform:translateX(260px);opacity:0}}
 .vact.hop{animation:hop .3s cubic-bezier(.2,.8,.3,1)}@keyframes hop{35%{transform:translateY(-26px)}}
@@ -75,8 +81,8 @@ button.pulse .bg{animation:pl .7s infinite alternate}
 .vcard{animation:slam .26s cubic-bezier(.1,.9,.2,1) both;rotate:-4deg;transform-origin:32% 36%}
 .vplace{animation:vplace 3.4s both}@keyframes vplace{0%{transform:translateX(-900px)}10%,86%{transform:none}100%{transform:translateX(-900px)}}
 .vask{animation:fromr .3s cubic-bezier(.1,.9,.2,1) backwards}
-.vlog{position:absolute;left:390px;top:220px;width:1140px;height:620px;overflow-y:auto;outline:none;scrollbar-color:#8F8C99 #26252C;touch-action:pan-y;cursor:default!important}
-.vlog>div{display:grid;grid-template-columns:140px 1fr;padding:8px 0;align-items:baseline}.vlog b{font:italic 900 34px/1 "Sofia Sans Extra Condensed",Impact,sans-serif;color:#fff}.vlog b.th{font:600 24px/1.2 Kanit,sans-serif;color:#fff}.vlog p{font:700 26px/42px Anuphan,sans-serif}
+.vlog{position:absolute;left:390px;top:220px;width:1140px;height:620px;overflow-y:auto;outline:none;scrollbar-color:#17161B #E2E0D9;touch-action:pan-y;cursor:default!important}
+.vlog>div{display:grid;grid-template-columns:140px 1fr;padding:8px 0;align-items:baseline}.vlog b{font:italic 900 34px/1 "FV Pop","FV Head",sans-serif;color:var(--fg)}.vlog b.th{font:600 24px/1.2 "FV Head",sans-serif;color:var(--fg)}.vlog p{font:700 26px/42px "FV Body",sans-serif}
 .vbg{position:absolute;left:0;top:0;width:1920px;height:1080px;display:block}
 .vview{position:absolute;left:0;width:7920px;height:440px;background-size:3600px 440px;background-repeat:repeat-x;animation:vview 46s linear infinite;will-change:transform}@keyframes vview{to{transform:translateX(-3600px)}}
 .vpole{position:absolute;left:0;top:0;width:54px;height:720px;background:linear-gradient(90deg,transparent,rgba(4,8,20,.85) 35%,rgba(4,8,20,.85) 65%,transparent);animation:vpole 3.4s linear infinite;will-change:transform}@keyframes vpole{from{transform:translateX(2100px)}22%,to{transform:translateX(-200px)}}
@@ -87,7 +93,7 @@ button.pulse .bg{animation:pl .7s infinite alternate}
 .lamp{transform-box:fill-box;transform-origin:center;opacity:.55;transition:opacity .3s,transform .3s}.lit .lamp{opacity:1;transform:scale(1.35)}
 .mist{animation:mist 34s ease-in-out infinite alternate}.mist.slow{animation-duration:52s;animation-direction:alternate-reverse}@keyframes mist{from{transform:translateX(-150px)}to{transform:translateX(150px)}}
 @media (prefers-reduced-motion:reduce){.mist{animation:none}}
-.field{position:absolute;background:#ECEAF1;color:var(--ink);border:0;border-radius:0;padding:0 18px;outline:none;-webkit-user-select:text;user-select:text;cursor:text!important;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.field{position:absolute;background:#F4F3EF;box-shadow:inset 0 -5px 0 #17161B;color:var(--pen);border:0;border-radius:0;padding:0 18px;outline:none;-webkit-user-select:text;user-select:text;cursor:text!important;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
 .field:focus{box-shadow:inset 0 -9px 0 var(--plate)}.seat{transition:none}.field::placeholder{color:rgba(23,22,27,.66)}
 
 .ldash{animation:ldash .6s linear infinite}@keyframes ldash{to{stroke-dashoffset:-20}}.mb{animation:tring .5s ease-in-out infinite alternate}.still .ldash,.still .mb{animation:none}
@@ -99,45 +105,64 @@ button.pulse .bg{animation:pl .7s infinite alternate}
 .tag.cast svg{animation:cast .4s}@keyframes cast{30%{filter:brightness(2.2)}}
 .pop{animation:pop .24s cubic-bezier(.2,1.5,.4,1) both}@keyframes pop{from{transform:scale(.4)}}
 .fps{position:absolute;right:8px;bottom:6px;font-size:14px;line-height:1;color:#fff;background:rgba(23,22,27,.75);padding:5px 8px;pointer-events:none;z-index:40}
-.pickc{outline:none;transition:transform .14s;animation:pkc .34s cubic-bezier(.1,.9,.2,1) both}@keyframes pkc{from{visibility:hidden;translate:0 420px;opacity:0}}.pickc .pb{transition:fill .14s}.pickc .pe{stroke:var(--pick);stroke-opacity:0;transition:stroke-opacity .14s}.pickc:hover .pe,.pickc:focus-visible .pe{stroke-opacity:1}.pickc:hover .pb,.pickc:focus-visible .pb{fill:var(--pick)}.pickc:hover .key,.pickc:focus-visible .key{color:var(--ink)!important}.pickc .bg{transition:fill .14s}.pickc:hover,.pickc:focus-visible{transform:translateY(-10px)}.pickc:hover .bg,.pickc:focus-visible .bg{fill:#45434E}
+.pickc{outline:none;transition:transform .14s;animation:pkc .34s cubic-bezier(.1,.9,.2,1) both}@keyframes pkc{from{visibility:hidden;translate:0 420px;opacity:0}}.pickc .pb{transition:fill .14s}.pickc .pe{stroke:#17161B}.pickc:hover .pb,.pickc:focus-visible .pb{fill:var(--yellow)}.pickc:hover .key,.pickc:focus-visible .key{color:var(--pen)!important}.pickc .bg{transition:fill .14s}.pickc:hover,.pickc:focus-visible{transform:translateY(-10px)}.pickc:hover .bg,.pickc:focus-visible .bg{fill:#FFF9DC}
 .arw .bg{fill:#fff;transition:fill .1s}.arw.now .bg,.arw:hover .bg{fill:var(--pick)!important}.arw:hover:not(.dis){transform:none}
-button .ic{transition:fill .12s}button:not(.disc):hover:not(.dis):not(.on) .ic,button:not(.disc):focus-visible .ic{fill:var(--ink)}
-.srow{cursor:default!important}.srow>svg:first-child{transition:opacity .12s}.srow.off1{opacity:1}.srow.off1>.t{color:#B9B6C5!important}
+button .ic{transition:fill .12s}button:not(.disc):hover:not(.dis):not(.on) .ic,button:not(.disc):focus-visible .ic{fill:var(--pen)}
+.srow{cursor:default!important}.srow>svg:first-child{transition:opacity .12s}.srow.off1{opacity:1}.srow.off1>.t{color:#625F6A!important}
 .tad{animation:tad .5s ease-in-out infinite alternate}.tar{animation:tar .5s ease-in-out infinite alternate}@keyframes tad{to{transform:translateY(-10px)}}@keyframes tar{to{transform:translateX(-10px)}}
 @media (prefers-reduced-motion:reduce){.tad,.tar,.tring{animation:none}}
-.ordr{outline:none}.ordr .bg{transition:fill .1s}.ordr:not(.on):hover .bg,.ordr:not(.on):focus-visible .bg{fill:#45434E}.pk{cursor:help}
+.ordr{outline:none}.ordr .bg{transition:fill .1s}.ordr:not(.on):hover .bg,.ordr:not(.on):focus-visible .bg{fill:#FFF3B0}.pk{cursor:help}
 
 .drawer{transition:transform .28s cubic-bezier(.2,.8,.25,1)}.drawer.up{transform:translateY(-360px);visibility:hidden;transition:transform .2s cubic-bezier(.5,0,.9,.5),visibility 0s .2s}
 .disc{transition:transform .14s,filter .14s}.disc:hover,.disc:focus-visible{transform:scale(1.05);filter:brightness(1.18)}.disc:active{transform:scale(.97)}.poor2{opacity:.62}
 .shopc:hover{transform:translateY(6px)}.shopc .art{transition:transform .16s}.shopc:hover img.art{transform:scale(1.06)}
-.poor{filter:none}.poor .art{filter:saturate(.3) brightness(.55)}
+.poor{filter:none}.poor .art{filter:saturate(.25) opacity(.5)}
 @media (prefers-reduced-motion:reduce){.drawer,.drawer.up{transition:none}}
 .spop{transform-box:fill-box;transform-origin:center;animation:spop 1.5s cubic-bezier(.2,1.5,.4,1) both}@keyframes spop{0%{transform:scale(0) rotate(-90deg);opacity:0}16%{transform:scale(1.25);opacity:1}26%,72%{transform:scale(1);opacity:1}100%{transform:translateY(-26px) scale(.7);opacity:0}}
 
 /* ---------- การเคลื่อนไหวของ UI */
 /* ปุ่ม: พื้นขาวปาดเข้าจากซ้ายตอนชี้ ปุ่มหลักยุบลงตอนกด */
-button .sw{fill:var(--pick);transform:scaleX(0);transform-origin:0 0;transition:transform .17s cubic-bezier(.2,.8,.2,1)}
+button .sw{fill:var(--yellow);transform:scaleX(0);transform-origin:0 0;transition:transform .17s cubic-bezier(.2,.8,.2,1)}
 button:not(.disc):not(.mi):hover:not(.dis):not(.on) .sw,button:not(.disc):not(.mi):focus-visible:not(.on) .sw{transform:scaleX(1)}
-button:not(.disc):hover:not(.dis):not(.on):not(.onw) .bg,button:not(.disc):focus-visible:not(.on):not(.onw) .bg{fill:var(--ink)}
+button:not(.disc):hover:not(.dis):not(.on):not(.onw) .bg,button:not(.disc):focus-visible:not(.on):not(.onw) .bg{fill:#fff}
 button:not(.disc).bare:hover:not(.dis) .bg,button:not(.disc).bare:focus-visible .bg{fill-opacity:0}
-button.on:focus-visible,.hit:focus-visible{outline:3px solid #fff;outline-offset:3px}
-/* เมนู: แถบเลือกมีแถบเดียว เลื่อนตามรายการ */
-.mbar{transition:transform .2s cubic-bezier(.2,.9,.2,1);animation:inf .25s .3s both}
-.mi{animation:mi .34s cubic-bezier(.1,.9,.2,1) both}@keyframes mi{from{translate:-520px 52px;opacity:0}}
-button.mi:not(.sel) .t,button.mi:hover:not(.sel) .t{color:#fff!important}button.mi.sel .t{color:var(--ink)!important}
-button.mi .t{transition:color .1s,letter-spacing .2s}button.mi:hover,button.mi:focus-visible{transform:none!important;outline:none}button.mi:active{transform:scale(.985)!important}
-.mr{animation:mr .46s cubic-bezier(.1,.9,.2,1) both}@keyframes mr{from{transform:translateX(1150px)}}
-.mh{animation:mh .6s .1s cubic-bezier(.1,.9,.2,1) both}@keyframes mh{from{transform:translateX(420px);opacity:0}}
-.ml{animation:inl .4s cubic-bezier(.1,.9,.2,1) both}
+button.on:focus-visible,.hit:focus-visible{outline:4px solid #17161B;outline-offset:4px}
+/* ปุ่มหลัก: แผ่นดำซ้อนหลัง กดแล้วแผ่นเหลืองยุบลงไปทับ */
+button .sh{transform:translate(7px,7px);transition:transform .14s cubic-bezier(.2,1.6,.4,1)}button .bg{transition:transform .1s,fill .12s}
+button.bt.on:hover:not(.dis) .sh{transform:translate(11px,11px)}button.bt.on:hover:not(.dis) .row{transform:translateX(4px) scale(1.04)}button.bt .row{transition:transform .14s cubic-bezier(.2,1.6,.4,1)}
+button.bt.on:active:not(.dis) .sh{transform:translate(2px,2px)}
+/* ป้ายชื่อหน้า: แผ่นดำปาดก่อน แผ่นเหลืองทับ ตัวอักษรกระแทกตาม */
+.bar2{animation:barin .3s cubic-bezier(.1,.9,.2,1) both}.bar1{animation:barin .34s .05s cubic-bezier(.1,.9,.2,1) both}.bart{animation:bart .34s .12s cubic-bezier(.2,1.5,.4,1) both}@keyframes barin{from{transform:translateX(-900px)}}@keyframes bart{from{translate:-120px 0;opacity:0;scale:1.25}}
+.ghostt{animation:ghostt .7s .1s cubic-bezier(.1,.9,.2,1) both}@keyframes ghostt{from{transform:translateX(420px);opacity:0}}
+.rowin{pointer-events:none}.fresh .rowin,.fresh .deckp,.fresh .cpre,.fresh .cunit,.fresh .srow,.fresh .trow{animation:rowin .42s cubic-bezier(.15,1.1,.3,1) both}@keyframes rowin{from{translate:-90px 0;opacity:0}}.fresh .in-r .rowin,.fresh .cunit{animation-name:rowinr}@keyframes rowinr{from{translate:120px 0;opacity:0}}
+.fresh .deckp:nth-of-type(2),.fresh .cpre:nth-of-type(2),.fresh .srow:nth-of-type(3n+2),.fresh .cunit:nth-of-type(4n+2){animation-delay:.07s}.fresh .deckp:nth-of-type(3),.fresh .cpre:nth-of-type(3),.fresh .srow:nth-of-type(3n),.fresh .cunit:nth-of-type(4n+3){animation-delay:.13s}.fresh .deckp:nth-of-type(4),.fresh .cunit:nth-of-type(4n){animation-delay:.19s}
+/* ภาพเก่าโทนฟ้า: ย้อมเป็นหมึกดำบนพื้นเหลืองหรือเทา */
+.duo{filter:grayscale(1) contrast(1.5) brightness(1.15);mix-blend-mode:multiply}.mono{filter:grayscale(1) contrast(1.12)}
+/* เมนูหลัก */
+.mside{animation:mside .5s .1s cubic-bezier(.1,.9,.2,1) both}@keyframes mside{from{transform:translateX(-720px)}}
+.mrun{animation:mrun 34s linear infinite}@keyframes mrun{from{transform:translateY(0)}to{transform:translateY(-1650px)}}
+.mword{transform:rotate(-90deg)!important;transform-origin:0 0!important;font-style:normal!important}
+.mdive{transform-origin:30% 0;animation:mdive .78s .16s cubic-bezier(.15,1.25,.35,1) both}@keyframes mdive{from{transform:translate(160px,-1250px) rotate(-16deg)}}
+.mdive img{transform-origin:45% 0;animation:mfloat 5.2s ease-in-out infinite alternate}@keyframes mfloat{from{transform:translateY(-14px) rotate(-1.4deg)}to{transform:translateY(16px) rotate(1.6deg)}}
+.mwave{animation:mwave 9s ease-in-out infinite alternate}.mwave.w1{animation-duration:12s;animation-direction:alternate-reverse}.mwave.w2{animation-duration:15s}.mwave.w3{animation-duration:18s;animation-direction:alternate-reverse}@keyframes mwave{from{transform:translateX(-90px) scaleY(.9)}to{transform:translateX(90px) scaleY(1.25)}}
+.mdrop{animation:mdrop 14s linear infinite}@keyframes mdrop{from{transform:translateY(0)}to{transform:translateY(1260px)}}
+.mlist{transform-origin:1000px 540px;transform:translate(880px,0) rotate(-8deg);right:auto;bottom:auto;width:0;height:0}
+.mi{left:0;top:0;text-align:left;transition:transform .26s cubic-bezier(.2,1.35,.4,1)!important}.mi:focus-visible{outline:none}.mi .mw{transform-origin:0 60%;transition:transform .22s cubic-bezier(.2,1.5,.4,1)}.mi.sel{z-index:3}.mi.sel .mw{transform:scale(1.14)}
+.mfly{animation:mfly .5s cubic-bezier(.15,1.15,.3,1) both}@keyframes mfly{from{transform:translate(var(--fx),var(--fy)) rotate(var(--fr)) scale(.3);opacity:0}}
+.mshard polygon{transform:scaleX(0);transform-origin:0 50%;transition:transform .1s}.mi.sel .s2{transform:none;transition:transform .2s .03s cubic-bezier(.2,1.5,.4,1)}.mi.sel .s1{transform:none;transition:transform .2s cubic-bezier(.2,1.5,.4,1)}
+.mtab{clip-path:inset(0 100% 0 0);transition:clip-path .08s}.mi.sel .mtab{clip-path:inset(-20px -900px -900px 0);transition:clip-path .26s .08s cubic-bezier(.3,0,.2,1)}
+.menu button.mi .t{color:var(--pen)!important}.menu button.mi .mtab .t{color:#fff!important}.menu button.mi:hover{}
+.mhud{animation:inf .3s .55s both}.mpal{animation:mpal .36s cubic-bezier(.2,1.3,.4,1) both}@keyframes mpal{from{transform:translateX(260px)}}
+.mgo .mi.sel .s1{fill:var(--yellow);transform:scaleX(1.12)}.mgo .mi:not(.sel){opacity:0;transition:opacity .1s!important}
 .slash{transform-box:fill-box;transform-origin:0 100%;animation:slash .34s .18s cubic-bezier(.7,0,.2,1) both}@keyframes slash{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
 /* จอต้อนรับ */
 .wt{animation:inf .35s .42s both}
 .wp{transition:clip-path .36s cubic-bezier(.7,0,.2,1),transform .36s cubic-bezier(.7,0,.2,1)}
 .wa{animation:wa .5s .16s cubic-bezier(.1,.9,.2,1) both}@keyframes wa{from{transform:translateX(-1300px)}}
 .wb{animation:wb .5s .16s cubic-bezier(.1,.9,.2,1) both}@keyframes wb{from{transform:translateX(1000px)}}
-.wc{transition:filter .22s}.off2 .wc{filter:saturate(.9) brightness(.7)}
-.wk .bg{fill:var(--yellow);transition:fill .16s}.off2 .wk .bg{fill:#B9B6C5}
-.wc img{transition:transform .5s cubic-bezier(.2,.8,.2,1)}.off2 .wc img{transform:scale(.97)}
+.wc{transition:filter .22s}.off2 .wc{filter:saturate(.12)}.off2 .wc img{filter:contrast(.45) brightness(1.36)}
+.wk .bg{fill:var(--yellow);transition:fill .16s}.off2 .wk .bg{fill:#fff}
+.wc img{transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .22s}.off2 .wc img{transform:scale(.97)}
 .wh:focus-visible{outline:none}
 .wgo .wt,.wgo .slash,.wgo .wk{opacity:0;transition:opacity .12s;animation:none}.wgo .wc .t,.wgo .wc svg{opacity:0;transition:opacity .15s}
 /* หน้าต่างซ้อน: ป้ายชื่อปาดเข้ามาก่อน */
@@ -145,4 +170,6 @@ button.mi .t{transition:color .1s,letter-spacing .2s}button.mi:hover,button.mi:f
 /* จอชนะ: เศษแผ่นแตกออกจากกลางภาพครั้งเดียว */
 .brk{transform-box:fill-box;transform-origin:50% 50%;animation:brk .62s cubic-bezier(.1,.9,.2,1) both}@keyframes brk{from{transform:translate(var(--dx),var(--dy)) scale(.1) rotate(60deg);opacity:0}}
 .zoomc>.card{animation:zc .22s cubic-bezier(.1,.9,.2,1) both}@keyframes zc{from{translate:0 50px;opacity:0}}
-@media (prefers-reduced-motion:reduce){.mi,.mr,.mh,.ml,.wa,.wb,.wt,.slash,.plate,.brk,.pickc,.zoomc>.card{animation:inf .2s both}.mbar,.wp,button .sw,.wc img{transition:none}}
+@media (prefers-reduced-motion:reduce){.mfly,.mside,.mdive,.mpal,.bar1,.bar2,.bart,.ghostt,.fresh .rowin,.fresh .deckp,.fresh .cpre,.fresh .cunit,.fresh .srow,.fresh .trow,.wa,.wb,.wt,.slash,.plate,.brk,.pickc,.zoomc>.card{animation:inf .2s both}.wp,button .sw,.wc img{transition:none}}
+
+@media (prefers-reduced-motion:reduce){.mrun,.mdive img,.mwave,.mdrop{animation:none}.mi,.mi .mw,.mshard polygon,.mtab{transition:none!important}}

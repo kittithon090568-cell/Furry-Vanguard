@@ -13,3 +13,6 @@ old_tyre, rollershutter_door, utility_box_01, water_manhole_cover, wooden_crate_
 
 แก้ไขจากต้นฉบับ: hamburg_hbf ลบป้ายโฆษณาและเบลอชื่อร้าน, blue_metal_plate ปรับเป็นสีเทาอ่อนเพื่อย้อมสีในเกม
 ฉากหลังเนื้อเรื่อง art/story/bg-*.webp เรนเดอร์จากพื้นผิวชุดนี้ด้วย tools/story-sets.js
+
+ฟอนต์ใน art/font: Itim โดย Cadson Demak และ Lilita One โดย Juan Montoreano จาก Google Fonts สัญญาอนุญาต SIL Open Font License 1.1
+ภาพตัวละครใน art/scene/dive.webp, guide.webp และ win.webp สร้างด้วย AI สำหรับเกมนี้

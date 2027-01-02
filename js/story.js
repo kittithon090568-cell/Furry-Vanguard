@@ -3,7 +3,7 @@
   const FV = window.FV, D = FV.D, { poly, T, half, btn } = D, S = FV.Story = {};   // บทอยู่ใน chapter1.js ถึง chapter5.js
   const WHO = { H: 'hero', M: 'mira', V: 'voss', P: 'rider', O: 'owl', R: 'rivet' }, NAME = { hero: ['HERO', ''], mira: ['MIRA', 'นายตรวจตั๋ว'], voss: ['VOSS', 'กัปตันสาย'], rider: ['RIDER', 'ผู้โดยสารท่าน้ำ'], owl: ['???', 'ผู้โดยสารประจำ'], rivet: ['RIVET', 'ช่างประจำโรงซ่อม'] }, FACE = ['calm', 'angry', 'shocked', 'sad', 'happy', 'shy'];
   const SIZE = { hero: [900, 158], mira: [960, 134], voss: [985, 104], owl: [690, 118], rivet: [690, 118] }, CUT = { owl: 'GR-08', rivet: 'CI-02' }, SLOT = { mid: 575, left: 170, right: 1080, farleft: -90, midleft: 430, farright: 1170, front: 620, behind: 1390 };
-  const src = (w, f) => CUT[w] ? FV.URL[CUT[w]] : `art/story/${w}-${f}.webp`, KEY = 'fv-story';
+  const src = (w, f) => CUT[w] ? FV.URL[CUT[w]] : `art/story/${w}-${f}.webp?v=2`, KEY = 'fv-story';
   const parse = t => t.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('//')).map(l => {
     if (l[0] === '#') return { k: 'label', v: l.slice(1) };
     if (l[0] === '@') { const [c, ...a] = l.slice(1).split(/\s+/); return { k: c, a, v: a.slice(1).join(' ') } }
@@ -26,15 +26,15 @@
     const hit = document.createElement('div'); hit.className = 'hit'; hit.style.cssText = 'position:absolute;inset:0'; hit.onclick = () => tap(); L.cast.after(hit);
     const b = L.box, X = 1560, y0 = 832, y1 = 1044, sk = 34;   // กล่องคำพูดเป็นตั๋ว ฉีกตามรอยปรุด้านขวา
     const main = `M${96 + sk} ${y0}H${X + sk * .5 - 18}a18 18 0 0 0 36 0H1830L${1830 - sk} ${y1}H${X - sk * .5 + 18}a18 18 0 0 0 -36 0H96Z`;
-    D.svg(b, 1920, 1080, `<path d="${main}" transform="translate(12 14)" fill="#17161B" fill-opacity=".55"/><path d="${main}" fill="#F7F5EF"/><path d="M${X + sk * .5 + 18} ${y0}H1830L${1830 - sk} ${y1}H${X - sk * .5 + 18}Z" fill="#0B6478"/><path d="${main}" fill="none" stroke="#17161B" stroke-width="6" stroke-linejoin="round"/><line x1="${X + sk * .5 - 4}" y1="${y0 + 30}" x2="${X - sk * .5 + 4}" y2="${y1 - 30}" stroke="#17161B" stroke-width="5" stroke-dasharray="4 13" stroke-linecap="round"/>`);
-    L.text = T(b, '', { f: 'BB', s: 34, lh: 54, c: 'ink', x: 176, y: 866, w: 1330 }); L.name = D.layer(b);
-    L.next = D.svg(b, 120, 120, '<circle class="hole" cx="60" cy="60" r="46" fill="#17161B"/><path class="tri" d="M34 44H86L60 84Z" fill="#FFE600"/>', 1624, 880, 'vnext');
+    D.svg(b, 1920, 1080, `<path d="${main}" transform="translate(12 14)" fill="#17161B" fill-opacity=".55"/><path d="${main}" fill="#F7F5EF"/><path d="M${X + sk * .5 + 18} ${y0}H1830L${1830 - sk} ${y1}H${X - sk * .5 + 18}Z" fill="#FFD60A"/><path d="${main}" fill="none" stroke="#17161B" stroke-width="6" stroke-linejoin="round"/><line x1="${X + sk * .5 - 4}" y1="${y0 + 30}" x2="${X - sk * .5 + 4}" y2="${y1 - 30}" stroke="#17161B" stroke-width="5" stroke-dasharray="4 13" stroke-linecap="round"/>`);
+    L.text = T(b, '', { f: 'BB', s: 34, lh: 54, c: 'pen', x: 176, y: 866, w: 1330 }); L.name = D.layer(b);
+    L.next = D.svg(b, 120, 120, '<circle class="hole" cx="60" cy="60" r="46" fill="#17161B"/><path class="tri" d="M34 44H86L60 84Z" fill="#FFD60A"/>', 1624, 880, 'vnext');
     const mk = (x, w, t, key, go) => { const e = btn(b, x, 778, w, 44, t, { s: 30, sub: key, ss: 17, go }); e.sub.className = 't BB key'; return e };
     L.bAuto = mk(1196, 128, 'AUTO', 'A', () => setAuto(!auto)); L.bFast = mk(1338, 122, 'FAST', 'F', () => setFast(!fast)); mk(1074, 108, 'LOG', 'L', () => S.log()); mk(1474, 122, 'SKIP', 'S', () => skip()); mk(1610, 150, 'MENU', 'Esc', () => leave());
     setAuto(auto); setFast(false);
     FV.Screens.keys = e => { const c = e.code; if (asking && /^Digit[1-9]$/.test(c)) { const b = asking[+c.slice(5) - 1]; if (b) b.click() } else if (c === 'Space' || c === 'Enter') { if (e.target.tagName === 'BUTTON') return; e.preventDefault(); tap() } else if (c === 'KeyL') S.log(); else if (c === 'KeyA') setAuto(!auto); else if (c === 'KeyF') setFast(!fast); else if (c === 'KeyS') skip(); else if (c === 'Escape') leave() };
   };
-  const lit = (b, v) => { b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); b.main.style.color = b.sub.style.color = v ? 'var(--ink)' : '#fff' };
+  const lit = (b, v) => { b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); b.main.style.color = b.sub.style.color = 'var(--pen)' };
   const setAuto = v => { auto = v; lit(L.bAuto, v); if (v) { if (fast) setFast(false); if (full && !wordsLeft && !asking) wait() } else clearTimeout(timer) };
   const setFast = v => { fast = v; lit(L.bFast, v); if (v) { if (auto) { auto = false; lit(L.bAuto, false) } if (!asking && !busy && !away) tap() } };
   const quit = f => { if (away) return; stop(); away = true; f() }, leave = () => quit(on.menu);
@@ -112,9 +112,9 @@
   const DONE = 'fv-done', cleared = () => { try { return JSON.parse(localStorage.getItem(DONE)) || [] } catch (e) { return [] } }, mark = id => { try { localStorage.setItem(DONE, JSON.stringify([...new Set([...cleared(), id])])) } catch (e) { } };
   const map = (title, sub, pick) => {
     const s = FV.UI.screen(), a = D.layer(s), c = D.layer(s, 'in-f'), R = FV.ROUTE, got = cleared(), CH = FV.CHAPTERS; poly(a, [0, 0, 1920, 0, 1920, 1080, 0, 1080], 'navy'); D.foot(a); D.bar(a, title, sub);
-    const nx = CH.findIndex(k => !got.includes(k)), P = R.map((r, i) => [190 + i * 340, 560 - i * 44]), last = CH.reduce((m, k, i) => got.includes(k) ? i : m, -1), way = q => `M-40 590L${q.map(p => p.join(' ')).join('L')}`; let q = `<path d="${way(P)}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="8"/>`; if (last >= 0) q += `<path d="${way(P.slice(0, last + 1))}" fill="none" stroke="#fff" stroke-width="8"/>`;
-    P.forEach(([x, y], i) => { const ok = got.includes(CH[i]); q += `<circle cx="${x}" cy="${y}" r="${ok ? 26 : 22}" fill="${ok ? '#fff' : i === nx ? 'var(--yellow)' : '#26252C'}" stroke="${ok ? '#26252C' : '#fff'}" stroke-width="7"/>` }); D.svg(c, 1920, 1080, q);
-    R.forEach((r, i) => { const [x, y] = P[i], k = CH[i], ok = got.includes(k); T(c, i + 1, { s: 96, c: i === nx ? 'yellow' : 'white', op: ok || i === nx ? 1 : .6, x: x - 26, y: y - 158 }); T(c, r[0], { f: 'TH', s: 30, x: x - 28, y: y + 48 }); T(c, r[1], { f: 'BB', s: 22, op: .85, x: x - 28, y: y + 94 }); if (pick && k) btn(c, x - 32, y + 144, 210, 54, 'EP ' + (i + 1), { on: i === nx, s: 36, sub: ok ? 'เล่นอีกครั้ง' : 'เริ่มตอนนี้', go: () => pick(k) }); else if (ok) T(c, 'เล่นแล้ว', { f: 'BB', s: 22, x: x - 28, y: y + 138 }) }); return D.layer(s);
+    const nx = CH.findIndex(k => !got.includes(k)), P = R.map((r, i) => [190 + i * 340, 560 - i * 44]), last = CH.reduce((m, k, i) => got.includes(k) ? i : m, -1), way = q => `M-40 590L${q.map(p => p.join(' ')).join('L')}`; let q = `<path d="${way(P)}" fill="none" stroke="#17161B" stroke-opacity=".18" stroke-width="10"/>`; if (last >= 0) q += `<path d="${way(P.slice(0, last + 1))}" fill="none" stroke="#17161B" stroke-width="10"/>`;
+    P.forEach(([x, y], i) => { const ok = got.includes(CH[i]); q += `<circle cx="${x}" cy="${y}" r="${ok ? 26 : 22}" fill="${ok ? '#17161B' : i === nx ? 'var(--yellow)' : '#fff'}" stroke="${ok ? '#FFD60A' : '#17161B'}" stroke-width="7"/>` }); D.svg(c, 1920, 1080, q);
+    R.forEach((r, i) => { const [x, y] = P[i], k = CH[i], ok = got.includes(k); T(c, i + 1, { s: 96, c: 'pen', op: ok || i === nx ? 1 : .6, x: x - 26, y: y - 158 }); T(c, r[0], { f: 'TH', s: 30, x: x - 28, y: y + 48 }); T(c, r[1], { f: 'BB', s: 22, op: .85, x: x - 28, y: y + 94 }); if (pick && k) btn(c, x - 32, y + 144, 210, 54, 'EP ' + (i + 1), { on: i === nx, s: 36, sub: ok ? 'เล่นอีกครั้ง' : 'เริ่มตอนนี้', go: () => pick(k) }); else if (ok) T(c, 'เล่นแล้ว', { f: 'BB', s: 22, x: x - 28, y: y + 138 }) }); return D.layer(s);
   };
   S.route = (h, begin) => { const c = map('STORY', 'เลือกตอนที่จะเล่น', begin); btn(c, 64, 1012, 220, 54, 'MENU', { s: 34, sub: 'กลับเมนู', go: h }); FV.Screens.keys = e => { if (e.code === 'Escape') h() } };
   S.end = () => {

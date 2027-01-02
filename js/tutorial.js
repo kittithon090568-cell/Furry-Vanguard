@@ -173,7 +173,7 @@
       if (t === 'retire' && d.u.S === me && me.live.length && op.live.length && !me.ignited && !this.ice && E.canAct(me)) this.freeze();
       if (t === 'ignite' && d.S === me) { this.thaw(); for (const u of op.live) u.hurt = Math.max(u.hurt, E.max(u) * .55); for (const u of me.live) E.buff(u, 3000) }
     }
-    box(o, x, y, a, b, w = 640) { poly(o, [x + 16, y, x + w, y, x + w - 16, y + 92, x, y + 92], 'yellow'); T(o, a, { f: 'TH', s: 26, c: 'ink', x: x + 34, y: y + 7 }); T(o, b, { f: 'BB', s: 20, lh: 28, c: 'ink', x: x + 32, y: y + 50, w: w - 50 }) }
+    box(o, x, y, a, b, w = 640) { poly(o, [x + 16, y, x + w, y, x + w - 16, y + 92, x, y + 92], 'yellow'); T(o, a, { f: 'TH', s: 26, c: 'pen', x: x + 34, y: y + 7 }); T(o, b, { f: 'BB', s: 20, lh: 28, c: 'pen', x: x + 32, y: y + 50, w: w - 50 }) }
     // กรอบของสิ่งที่อยู่บนสนาม: รถ พื้นพิเศษ ธง ยูนิต ที่นั่ง และการ์ดในมือ ไม่มีของนั้นคืนค่า null
     at(k, x) {
       const { M, me } = this, st = M.st, pr = st.props, B = (a, b, m = 0) => [Math.min(a.x, b.x) - m, Math.min(a.y, b.y) - m, Math.abs(b.x - a.x) + m * 2, Math.abs(b.y - a.y) + m * 2];

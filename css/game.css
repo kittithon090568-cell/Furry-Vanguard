@@ -115,7 +115,7 @@ button .ic{transition:fill .12s}button:not(.disc):hover:not(.dis):not(.on) .ic,b
 
 .drawer{transition:transform .28s cubic-bezier(.2,.8,.25,1)}.drawer.up{transform:translateY(-360px);visibility:hidden;transition:transform .2s cubic-bezier(.5,0,.9,.5),visibility 0s .2s}
 .disc{transition:transform .14s,filter .14s}.disc:hover,.disc:focus-visible{transform:scale(1.05);filter:brightness(1.18)}.disc:active{transform:scale(.97)}.poor2{opacity:.62}
-.shopc:hover{transform:translateY(6px)}.shopc .art{transition:transform .16s}.shopc:hover img.art{transform:scale(1.06)}
+.shopc:hover{transform:translateY(6px)}.shopc .art{transform-origin:50% 100%;transition:transform .16s}.shopc:hover img.art{transform:scale(1.06)}
 .poor{filter:none}.poor .art{filter:saturate(.25) opacity(.5)}
 @media (prefers-reduced-motion:reduce){.drawer,.drawer.up{transition:none}}
 .spop{transform-box:fill-box;transform-origin:center;animation:spop 1.5s cubic-bezier(.2,1.5,.4,1) both}@keyframes spop{0%{transform:scale(0) rotate(-90deg);opacity:0}16%{transform:scale(1.25);opacity:1}26%,72%{transform:scale(1);opacity:1}100%{transform:translateY(-26px) scale(.7);opacity:0}}

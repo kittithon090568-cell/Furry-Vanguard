@@ -176,3 +176,72 @@ button.bt.on:active:not(.dis) .sh{transform:translate(2px,2px)}
 .mis{text-shadow:-5px 4px 0 var(--edge),6px -4px 0 var(--sky)}
 .bloom{transform-box:fill-box;transform-origin:50% 50%;animation:bloom .6s .3s cubic-bezier(.2,1.5,.4,1) both}@keyframes bloom{from{transform:scale(0) rotate(-120deg)}}
 @media (prefers-reduced-motion:reduce){.bloom{animation:inf .2s both}}
+
+/* ---------- โลกสี: สีเจ้าของจอหนึ่งสี w0 เข้ม w1 พื้น w2 สว่าง wg ตัวอักษรยักษ์จาง wm ตัวรอง bk ดำพลัมใช้ร่วมทุกโลก */
+@property --w0{syntax:"<color>";inherits:true;initial-value:#2A0840}
+@property --w1{syntax:"<color>";inherits:true;initial-value:#5A1FB0}
+@property --w2{syntax:"<color>";inherits:true;initial-value:#8A3BE8}
+@property --wg{syntax:"<color>";inherits:true;initial-value:#F7F0FD}
+@property --wm{syntax:"<color>";inherits:true;initial-value:#65527A}
+:root{--bk:#1C0630;--bst:#2A0840;--spr:cubic-bezier(.2,1.3,.35,1);--out:cubic-bezier(.16,1,.3,1)}
+@supports (transition-timing-function:linear(0,1)){:root{--spr:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)}}
+.wd{--fg:#fff;--navy:var(--w1);--ink:var(--w0);--royal:var(--bk);--mute:var(--wm);--warn:#FFE56B;--edge:#fff;transition:--w0 .7s var(--out),--w1 .7s var(--out),--w2 .7s var(--out),--wg .7s var(--out),--wm .7s var(--out)}
+.wd[data-w=CI]{--w0:#860F0E;--w1:#C8240F;--w2:#FF6A2B;--wg:#AE1B0D;--wm:#FFF0E8}
+.wd[data-w=TI]{--w0:#0B2C94;--w1:#1553E0;--w2:#2BA6FF;--wg:#0F45C4;--wm:#D6E6FF}
+.wd[data-w=GR]{--w0:#06492F;--w1:#0B7A45;--w2:#3CC46A;--wg:#08663A;--wm:#D2F7DF}
+.wd[data-w=EC]{--w0:#43109A;--w1:#7420CF;--w2:#B562FF;--wg:#6119B5;--wm:#EEDDFF}
+.wd[data-w=HQ]{--w0:#32096B;--w1:#5518AE;--w2:#7D35DE;--wg:#48129A;--wm:#E6D6FB;--edge:#FF3D8B}
+.wd[data-w=SUN]{--w0:#FFB800;--w1:#FFD60A;--w2:#FFEA5C;--wg:#FFC600;--wm:#4A1F63;--fg:#2A0840;--royal:#FF9A1F;--warn:#9E2408;--edge:#FF3D8B}
+.wd button.bt:not(.on):not(.onw){--fg:#fff;--btn:var(--w0);--bst:rgba(255,255,255,.72)}
+.wd[data-w=SUN] button.bt:not(.on):not(.onw){--btn:var(--bk);--bst:#1C0630}
+.wd button.bt.ftb:not(.on):not(.onw){--fg:#2A0840;--btn:#fff;--bst:#2A0840}
+.wd button.bt.dis:not(.ftb) .bg{fill:var(--w0)!important;fill-opacity:.55;stroke:rgba(255,255,255,.35)}.wd button.bt.dis:not(.ftb) .t{color:var(--wm)!important}
+.wd .vlog p{color:var(--fg)}.wd .vlog{scrollbar-color:#FFD60A transparent}
+.wd .srow.off1>.t{color:var(--wm)!important}
+.fld{overflow:hidden}.fld>div{position:absolute}
+.fb{left:-400px;top:-300px;width:900px;height:1700px;transform:rotate(24deg);background:linear-gradient(90deg,transparent,var(--w2),transparent);opacity:.3;animation:fb 17s ease-in-out infinite alternate}.fb.b2{width:420px;opacity:.22;animation-duration:25s;animation-direction:alternate-reverse}
+@keyframes fb{from{translate:-200px 0}to{translate:1900px 0}}
+.fp{left:-240px;top:-240px;width:2400px;height:1560px;background:var(--w0);opacity:.17;-webkit-mask-size:240px 240px;mask-size:240px 240px;animation:fp 26s linear infinite}@keyframes fp{to{transform:translate(240px,240px)}}
+.slabp{animation:slabp 9s ease-in-out infinite alternate;transform-origin:50% 60%}@keyframes slabp{from{transform:rotate(-20deg) scale(.96)}to{transform:rotate(-8deg) scale(1.05)}}
+.slabt{transition:opacity .4s}
+.hero{position:absolute}.hfl{position:absolute;inset:0;transform-origin:50% 92%;animation:hfl 3.4s ease-in-out infinite alternate}@keyframes hfl{from{transform:translateY(5px) scale(1.012,.988)}to{transform:translateY(-9px) scale(.994,1.012)}}
+.cut{filter:drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(14px 12px 0 rgba(28,6,48,.55))}
+.hbk{position:absolute;animation:hbk .7s .08s var(--spr) backwards}@keyframes hbk{from{transform:scale(.2) rotate(-50deg);opacity:0}}
+.hst{animation:hst 60s linear infinite}@keyframes hst{to{transform:rotate(360deg)}}
+.hec{position:absolute;inset:0;background:#FF2E7E;animation:hec 3.4s -1.1s ease-in-out infinite alternate}@keyframes hec{from{transform:translate(-20px,14px)}to{transform:translate(-32px,20px)}}
+.hout .hbk{transition:transform .3s,opacity .3s;transform:scale(.6);opacity:0;animation:none}
+.wd{--hb:#FFF3CF}.wd[data-w=TI]{--hb:#DDF5FF}.wd[data-w=GR]{--hb:#EBFFCF}.wd[data-w=EC]{--hb:#FFE4FB}
+.mdive img{filter:drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(18px 14px 0 #2A0840)}
+.hin{animation:hin .8s var(--out) both}@keyframes hin{from{transform:translateX(-420px) rotate(-9deg) scale(.86);opacity:0}}
+.hout{animation:hout .34s cubic-bezier(.5,0,.9,.4) both}@keyframes hout{to{transform:translateX(420px) rotate(7deg) scale(.92);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fb,.fp,.slabp,.hfl,.hst,.hec,.hbk{animation:none}.hec{transform:translate(-26px,16px)}.hin,.hout{animation:inf .2s both}.hout{animation-direction:reverse}.wd{transition:none}}
+.selp{transition:transform .5s var(--spr)}.deckp .t{transition:color .2s}.deckp.on{--fg:#2A0840}.deckp{transition:transform .5s var(--spr),filter .2s}.deckp.on{transform:translateX(0)}.deckp .dkimg{transition:transform .5s var(--spr)}.deckp.on .dkimg{transform:scale(1.16) translateY(-4px)}
+.swap{animation:swap .5s var(--out) both}@keyframes swap{from{transform:translateX(70px);opacity:0}}
+.dku{animation:dku .5s var(--out) backwards;transition:transform .3s var(--spr)}.dku:hover{transform:translateY(-6px) scale(1.06)}@keyframes dku{from{transform:translateY(34px) scale(.8);opacity:0}}
+.segp{position:absolute;transition:transform .42s var(--spr),opacity .2s}.seg .t{transition:color .18s!important}.seg.cur{--fg:#2A0840!important}.wd button.bt.seg:hover:not(.dis):not(.cur) .t{color:var(--yellow)!important}.seg:hover{transform:none!important}
+.wd button.bt.seg.cur{--fg:#2A0840}.wd button.bt.seg.dis.cur .t{color:#2A0840!important}
+@media (prefers-reduced-motion:reduce){.selp,.segp,.deckp,.deckp .dkimg{transition:none}.swap,.dku{animation:inf .2s both}}
+.inked{text-shadow:0 0 10px var(--bk),3px 3px 0 var(--bk),-2px 2px 0 var(--bk),2px -2px 0 var(--bk),-2px -2px 0 var(--bk)}
+.cim{filter:saturate(.8);transition:transform .35s var(--spr);transform-origin:50% 100%}.cunit.on .cim{filter:none;transform:scale(1.06)}.cunit:hover .cim{transform:scale(1.1) translateY(-3px)}
+.pop1{animation:pop1 .45s var(--spr) both!important}@keyframes pop1{from{transform:scale(.9)}}
+.cunit,.cpre{transition:transform .3s var(--spr),filter .2s}
+@media (prefers-reduced-motion:reduce){.pop1{animation:none!important}}
+/* เมนู: เมฆลอยช้า ๆ และสีในคำที่เลือกไหลผ่านตัวอักษร */
+.msky{transform-origin:60% 40%;animation:msky 24s ease-in-out infinite alternate}@keyframes msky{from{transform:scale(1.16) translateX(-90px)}to{transform:scale(1.16) translateX(90px)}}
+.menu button.mi.sel .mw{background:linear-gradient(100deg,#2A0840 0 26%,#7B2BD6 34% 42%,#FF3D8B 50%,#0F86DB 58% 66%,#2A0840 74%) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;animation:mflow 5s linear infinite}@keyframes mflow{from{background-position:110% 0}to{background-position:-110% 0}}
+.mi{transition:transform .5s var(--spr)!important}.mi .mw{transition:transform .45s var(--spr)}
+.mi.sel .s1{transition:transform .42s var(--spr)}.mi.sel .s2{transition:transform .46s .04s var(--spr)}
+@media (prefers-reduced-motion:reduce){.msky,.menu button.mi.sel .mw{animation:none}}
+/* HUD ในสนาม: ป้ายดำพลัมตัวขาว เหลืองคือสิ่งที่ควรทำต่อ */
+.hudw{--fg:#fff;--sf:#26083D;--ink:#26083D;--royal:#43126B;--mute:#DCCBF0;--warn:#FFB59A;--btn:#26083D;--bst:rgba(255,255,255,.8)}
+.hudw button.bt.on,.hudw button.bt.onw{--fg:#2A0840;--bst:#26083D}
+.hudw button.bt.dis .bg{fill:#26083D!important;fill-opacity:.72;stroke:rgba(255,255,255,.35)}.hudw button.bt.dis .t{color:#BFA9D8!important}
+.hudw .tb .nm{fill:#43126B}.hudw .tb.hot .nm{fill:#6A2AA8}.hudw .tb.on .nm{fill:var(--yellow)}.hudw .tb .ol{stroke:#FFD60A}
+.hudw .ordr:not(.on):hover .bg,.hudw .ordr:not(.on):focus-visible .bg{fill:#43126B}
+.hudw .pickc .pe{stroke:#fff}.hudw .pickc:hover .bg,.hudw .pickc:focus-visible .bg{fill:#43126B}.hudw .pickc:hover .pe,.hudw .pickc:focus-visible .pe{stroke:#FFD60A}
+.pickc{transition:transform .35s var(--spr)}.shopc{transition:transform .32s var(--spr)}.shopc .art{transition:transform .35s var(--spr)}.bu{transition:transform .3s var(--spr)}.disc{transition:transform .32s var(--spr),filter .2s}
+.hudw .arw .bg{fill:#26083D}.hudw .arw .ic{fill:#fff}
+/* หน้าการ์ดใช้สีของมันเองทุกที่ */
+.card,.zoomc{--fg:#2A0840;--ink:#F1E6FB;--royal:#DFCDF0;--mute:#65527A;--navy:#fff;--btn:#fff;--bst:#2A0840}
+.zoomc .hudw{--fg:#fff;--ink:#26083D}
+.fk{opacity:.5}.wd[data-w=SUN] .fk,.in-l>.ly>.fld .fk{display:none}

@@ -29,10 +29,17 @@
     const deck = deckOk(FV.opt.deck), d = FV.TEAM[deck], C = FV.combo(deck), pc = FV.COMBO[deck].find(q => q.ids.length === C.length && q.ids.every(n => C.includes(FV.id(deck, n)))); D.slab(l, -60, 112, 980, 856, d, 'r'); D.hero(l, deck + '-06', 300, 96, 640, 560);
     T(l, d.name, { s: 120, c: '#fff', x: 64, y: 108, k: 'inked' }); const hw = T(l, d.how, { f: 'TH', s: 26, c: 'yellow', x: 90, y: 249 }); hw.before(D.path(l, D.rr(66, 244, hw.offsetWidth + 48, 48, 16), 'bk')); D.path(l, D.rr(30, 656, 850, 236, 34), 'bk'); T(l, pc ? pc.en : 'MY COMBO', { s: 44, c: 'yellow', x: 64, y: 676 }); T(l, pc ? pc.th : 'จัดเอง', { f: 'TH', s: 22, c: '#fff', op: .9, x: 64, y: 728 }).style.left = '64px';
     C.forEach((id, i) => { const w = Math.min(100, 690 / C.length), x = 64 + i * w, e = document.createElement('div'); e.className = 'hit'; e.dataset.card = id; e.dataset.star = 1; e.style.cssText = `position:absolute;left:${x}px;top:766px;width:${w - 6}px;height:104px`; l.appendChild(e); D.svg(e, w - 6, 104, D.pg([10, 0, w - 6, 0, w - 16, 104, 0, 104], 'hb')); S.img(e, id, 2, 8, w - 12, 88, 'contain'); D.svg(e, 26, 26, D.role(FV.CARDS[id].role, 0, 0, 25), 4, 2) }); btn(l, 64, 912, 370, 58, 'CHANGE DECK', { s: 40, sub: 'เด็คและคอมโบ', go: go.deck });
-    const line = (y, h, b) => { T(c, h, { s: 76, x: 1060, y }); T(c, b, { f: 'BB', s: 24, lh: 38, c: 'mute', x: 1062, y: y + 98, w: 460 }) };
+    const line = (y, h, b) => {
+      const create = h === 'CREATE';
+      D.path(c, D.rr(1018, y - 30, 850, 248, 32), 'edge').style.translate = '6px 9px';
+      D.path(c, D.rr(1018, y - 30, 850, 248, 32), 'ink', { st: 'bk', sw: 5 });
+      D.path(c, D.stub(1056, y, 284, 82), create ? 'yellow' : '#85dcff');
+      T(c, h, { s: 68, cx: 1198, y });
+      T(c, b, { f: 'BB', s: 27, lh: 40, x: 1062, y: y + 101, w: 466 });
+    };
     line(236, 'CREATE', 'สร้างห้องแล้วส่งรหัสให้เพื่อน\nเล่นคนเดียวก็เติมบอตให้ครบได้'); btn(c, 1560, 338, 270, 60, 'NEW ROOM', { on: !pre, s: 40, go: () => run(async () => { say('กำลังสร้างห้อง'); await go.create(say) }) });
-    poly(c, [1062, 480, 1836, 480, 1836, 482, 1062, 482], 'fg', { op: .35 }); line(536, 'JOIN', 'ใส่รหัส 5 ตัวที่เพื่อนส่งให้'); const code = input(c, 1560, 560, 276, 60, { s: 44, max: 5, ph: 'CODE', v: pre || '', ls: .1, label: 'รหัสห้อง' }); code.oninput = () => { code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, '') }; const join = () => run(async () => { if (code.value.length !== 5) return say('รหัสห้องมี 5 ตัว'); say('กำลังเข้าห้อง ' + code.value); await go.join(code.value, say) }); code.onkeydown = e => { if (e.code === 'Enter') join() }; btn(c, 1560, 638, 270, 60, 'ENTER', { on: !!pre, s: 40, go: join });
-    poly(c, [1062, 768, 1836, 768, 1836, 770, 1062, 770], 'fg', { op: .35 }); T(c, 'ความเร็ว 1X และเวลา Guard เท่ากันทุกคน\nภาพและเสียงตั้งได้ก่อนเริ่ม', { f: 'BB', s: 22, lh: 36, c: 'mute', x: 1062, y: 800 }); btn(c, 1560, 806, 270, 56, 'SETTINGS', { s: 38, sub: 'ตั้งค่า', go: () => S.settings(null, 1) });
+    line(536, 'JOIN', 'ใส่รหัส 5 ตัวที่เพื่อนส่งให้'); const code = input(c, 1560, 560, 276, 60, { s: 44, max: 5, ph: 'CODE', v: pre || '', ls: .1, label: 'รหัสห้อง' }); code.oninput = () => { code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, '') }; const join = () => run(async () => { if (code.value.length !== 5) return say('รหัสห้องมี 5 ตัว'); say('กำลังเข้าห้อง ' + code.value); await go.join(code.value, say) }); code.onkeydown = e => { if (e.code === 'Enter') join() }; btn(c, 1560, 638, 270, 60, 'ENTER', { on: !!pre, s: 40, go: join });
+    T(c, 'ความเร็ว 1X และเวลา Guard เท่ากันทุกคน\nภาพและเสียงตั้งได้ก่อนเริ่ม', { f: 'BB', s: 22, lh: 36, c: 'mute', x: 1062, y: 800 }); btn(c, 1560, 806, 270, 56, 'SETTINGS', { s: 38, sub: 'ตั้งค่า', go: () => S.settings(null, 1) });
     btn(t, 64, 1012, 150, 54, 'BACK', { s: 34, key: 'Esc', go: go.back }); S.keys = e => { if (e.code === 'Escape') go.back() };
   };
 

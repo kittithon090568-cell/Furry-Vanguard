@@ -41,7 +41,7 @@
         // ล่าง: ชื่อกับราคา บรรทัดบทบาทอยู่มุมภาพ
         D.svg(g, W, H, `<path d="M0 ${A}H${W}V${H - 10}A10 10 0 0 1 ${W - 10} ${H}H10A10 10 0 0 1 0 ${H - 10}Z" fill="${best ? 'var(--yellow)' : poor ? 'var(--bk)' : 'var(--royal)'}"/><path d="M10 0H${W - 10}A10 10 0 0 1 ${W} 10V${H - 10}A10 10 0 0 1 ${W - 10} ${H}H10A10 10 0 0 1 0 ${H - 10}V10A10 10 0 0 1 10 0Z" fill="none" stroke="#fff" stroke-width="3"/>` + (up || best ? `<rect x="-2" y="-2" width="${W + 4}" height="${H + 4}" rx="12" fill="none" stroke="#2A0840" stroke-width="10"/><rect x="-2" y="-2" width="${W + 4}" height="${H + 4}" rx="12" fill="none" stroke="${up ? MINT : 'var(--yellow)'}" stroke-width="6"/>` : ''));
         // บทบาทคร่อมรอยต่อ ใต้ชื่อบอกว่าตัวนี้ทำอะไร
-        const rt = T(g, R.name, { f: 'TH', s: 20, x: 42, y: A - 22 }); rt.before(D.svg(g, 42 + rt.offsetWidth + 24, 34, `<path d="${D.rr(0, 0, 58 + rt.offsetWidth, 34, 0, 12)}" fill="var(--bk)" stroke="#fff" stroke-width="2"/>` + D.role(c.role, 5, 1, 32), 0, A - 24)); T(g, R.sum, { f: 'BB', s: 17.5, c: tx, op: .85, x: 14, y: A + 57 });
+        const rt = T(g, R.name, { f: 'TH', s: 20, c: 'pen', x: 42, y: A - 22 }); rt.before(D.svg(g, 42 + rt.offsetWidth + 24, 34, `<path d="${D.rr(0, 0, 58 + rt.offsetWidth, 34, 0, 12)}" fill="${FV.mix(R.col, '#FFFFFF', .68)}" stroke="var(--bk)" stroke-width="2"/>` + D.role(c.role, 5, 1, 32), 0, A - 24)); T(g, R.sum, { f: 'BB', s: 17.5, c: tx, op: .85, x: 14, y: A + 57 });
         D.svg(g, 72, 30, `<rect width="68" height="30" rx="8" fill="#2A0840" fill-opacity=".86"/>`, 6, 7); T(g, 'เกรด ' + c.g, { f: 'TH', s: 18, c: late ? '#FF9A85' : '#fff', cx: 40, y: 9 });
         const nm = nameOf(c), z = c.latin ? 32 : nm.length > 9 ? 18 : 21, tn = T(g, nm, { f: c.latin ? 'L' : 'TH', s: z, c: tx, x: 14, y: A + 37 - z * (c.latin ? .6 : .75) }); if (tn.offsetWidth > 138) { tn.style.fontSize = z * 138 / tn.offsetWidth + 'px' }
         D.svg(g, 30, 30, D.icon('gold', 0, 0, 24, best ? '#2A0840' : poor ? '#FF9A85' : '#FDD741'), W - 60, A + 25); T(g, c.cost, { s: 42, c: best ? 'pen' : poor ? '#FF9A85' : 'yellow', x: W - 31, y: A + 11 });
@@ -59,7 +59,7 @@
     // ---------- ปุ่มที่มุม: ซื้อ XP ซ้าย ทองกับร้านค้าขวา
     drawEcon() {
       const s = this.econ, me = this.me, E = this.E, top = me.lv >= FV.CFG.lvMax, need = FV.XP(me.lv), f = top ? 1 : me.xp / need, st = E.o.wait || 10, cap = E.intCap(), n = E.interest(me.gold); s.innerHTML = '';
-      const R = 92, xp = D.disc(s, 120, 962, R, 'BUY XP 4 G', D.arc(R, 77, 0, 1, '#1C0630', 13, .2) + (f > 0 ? D.arc(R, 77, 0, f, '#1C0630', 13) : ''), () => this.xp()); xp.classList.toggle('poor2', me.gold < 4 || top);
+      const R = 92, xp = D.disc(s, 120, 962, R, 'BUY XP 4 G', D.arc(R, 77, 0, 1, '#1C0630', 13, .2) + (f > 0 ? D.arc(R, 77, 0, f, '#1C0630', 13) : ''), () => this.xp(), { bg: '#86DCFF' }); xp.classList.toggle('poor2', me.gold < 4 || top);
       T(xp, 'LV', { s: 26, c: 'pen', cx: R, y: 22 }); T(xp, me.lv, { s: 84, c: 'pen', cx: R - 2, y: 32 }); T(xp, top ? 'MAX' : `${me.xp}/${need} XP`, { s: 26, c: 'pen', cx: R, y: 116 });
       this.tab(s, 120, 1022, top ? 'เลเวลสูงสุด' : 'ซื้อ XP  4 G', top ? '' : 'F');
       // วงแหวนรอบทองแบ่งเป็นช่อง ช่องละ 10 ทอง คือดอกเบี้ยรอบหน้า

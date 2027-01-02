@@ -36,22 +36,79 @@
   const sheets = async t => { if (got[t]) return; if (WEB) for (const i of [...FV.POOL.map(n => FV.id(t, n)), ...(t === 'GR' ? ['GR-T'] : [])]) FV.SHEET[i] = `art/sheet/${i}.webp?v=2`; else await FV.loadJs(`art/sheets-${t}.js`); got[t] = 1 }, idsOf = t => Object.keys(FV.SHEET).filter(i => i.startsWith(t));
   // ของที่จะใช้แน่ ๆ ในแมตช์หน้า โหลดเงียบ ๆ ระหว่างอยู่ในเมนู
   const warm = async () => { const k = FV.opt.deck; await sheets(k); fetchArt([...idsOf(k).map(i => FV.SHEET[i]), ...Object.keys(FV.CARDS).filter(i => i.startsWith(k)).map(i => FV.URL[i])]); FV.Props.need().catch(() => { }); FV.needMap('common').catch(() => { }) };
-  const wait = L => { const n0 = J.n, d0 = J.d, B = FV.D.layer(L); let k = 0; FV.D.poly(B, [64, 1046, 664, 1046, 661, 1054, 61, 1054], 'bk', { op: .6 }); const b = FV.D.poly(B, [64, 1046, 664, 1046, 661, 1054, 61, 1054], 'yellow'); b.style.transformOrigin = '64px 0'; const f = () => { if (J.n > n0) k = Math.max(k, (J.d - d0) / (J.n - n0) || 0); b.style.transform = `scaleX(${Math.max(.02, Math.min(1, k))})`; if (!L.isConnected && k !== null && f.on) return clearInterval(iv); f.on = 1 }, iv = setInterval(f, 100); f() };
-  FV.prep = (k, foe = k, mate) => { const p = chain.then(async () => { const need = [...new Set([k, foe, mate && mate.slice(0, 2)].filter(Boolean))]; st.drop(need); await Promise.all(need.map(sheets)); fetchArt(need.flatMap(t => t !== k && t !== foe ? [FV.SHEET[mate]] : idsOf(t).map(i => FV.SHEET[i]))); for (const t of need) { const ids = idsOf(t); if (mate && t !== k && t !== foe) { await st.load([mate]); continue } for (let i = 0; i < ids.length; i += 4) await st.load(ids.slice(i, i + 4)) } }); chain = p.catch(() => { }); return p };
+  // นับยูนิตที่เตรียมเสร็จในแมตช์นี้ แยกจากงานโหลดล่วงหน้าของเมนู
+  const wait = L => {
+    const D = FV.D, k = L.dataset.w, d = FV.TEAM[k];
+    const ticket = D.perf(364, 346, 1192, 388, { e: 'lr', r: 44, R: 12, st: 44 });
+    D.path(L, ticket, 'edge').style.translate = '12px 16px';
+    D.path(L, ticket, 'ink', { st: 'bk', sw: 8 });
+    D.svg(L, 328, 328, '<circle cx="164" cy="164" r="156" fill="var(--d1)" stroke="var(--bk)" stroke-width="7"/><circle cx="164" cy="164" r="142" fill="none" stroke="#fff" stroke-width="5"/>', 410, 376);
+    FV.Screens.img(L, k + '-06', 384, 387, 380, 306, 'contain');
+    D.path(L, D.stub(798, 405, 256, 65), 'bk');
+    D.T(L, d.name, { s: 48, cx: 926, y: 408, c: 'yellow' });
+    const msg = D.T(L, 'กำลังเรียกยูนิต', { f: 'TH', s: 52, x: 798, y: 493 });
+    msg.setAttribute('role', 'status');
+    const count = D.T(L, '', { s: 44, x: 1482, y: 505, c: 'mute' });
+    count.style.transform = 'translateX(-100%)';
+    const track = document.createElement('div');
+    track.className = 'unit-load pending';
+    track.setAttribute('role', 'progressbar');
+    track.setAttribute('aria-label', 'ยูนิตที่พร้อมแล้ว');
+    track.appendChild(document.createElement('span'));
+    L.appendChild(track);
+    return {
+      update(done, total) {
+        if (!total || !L.isConnected) return;
+        count.textContent = done + ' / ' + total;
+        track.classList.remove('pending');
+        track.setAttribute('aria-valuemax', total);
+        track.setAttribute('aria-valuenow', done);
+        track.firstChild.style.width = (100 * done / total) + '%';
+        if (done === total) msg.textContent = 'กำลังเข้าสนาม';
+      },
+      fail() {
+        track.hidden = true;
+        count.textContent = '';
+        msg.textContent = 'โหลดยูนิตไม่สำเร็จ';
+        msg.style.color = 'var(--warn)';
+      }
+    };
+  };
+  FV.prep = (k, foe = k, mate, progress) => {
+    const p = chain.then(async () => {
+      const need = [...new Set([k, foe, mate && mate.slice(0, 2)].filter(Boolean))];
+      st.drop(need);
+      await Promise.all(need.map(sheets));
+      const groups = need.map(t => mate && t !== k && t !== foe ? [mate] : idsOf(t));
+      const all = groups.flat();
+      fetchArt(all.map(id => FV.SHEET[id]));
+      let done = 0;
+      for (const ids of groups) {
+        for (let i = 0; i < ids.length; i += 4) {
+          const batch = ids.slice(i, i + 4);
+          await st.load(batch);
+          done += batch.length;
+          if (progress) progress(done, all.length);
+        }
+      }
+    });
+    chain = p.catch(() => { });
+    return p;
+  };
   let inv = ''; const invite = () => { const c = inv; inv = ''; return c || undefined };   // รหัสห้องจากลิงก์ของเพื่อน ใช้ต่อหลังเลือกเรียนหรือไม่เรียน
   const duel = async key => {
     const o = FV.DUELS[key || 'ch1'], story = !!key && !o.tut && !o.lab, deck = o.use || FV.opt.deck;
-    U.clear(); const L = scr = FV.D.world(FV.D.layer(ui), deck); FV.D.field(L); const m = FV.D.T(L, 'กำลังเรียกยูนิต', { f: 'TH', s: 30, x: 64, y: 990 }); wait(L);
-    try { await Promise.all([FV.prep(deck, o.deck, o.mate && o.mate.id), st.setPlace(o.place), o.tut && FV.Story.faces && Promise.all(['mira', 'hero'].flatMap(w => FV.Story.faces.map(f => { const i = new Image(); i.src = FV.URL[w + '-' + f]; return i.decode().catch(() => { }) })))]) } catch (e) { console.error(e); m.textContent = 'โหลดยูนิตไม่สำเร็จ'; FV.D.btn(L, 1576, 1000, 270, 58, 'MENU', { on: 1, s: 42, go: () => U.wipe(show.menu) }); return }
+    U.clear(); const L = scr = FV.D.world(FV.D.layer(ui), deck); FV.D.field(L); const loading = wait(L);
+    try { await Promise.all([FV.prep(deck, o.deck, o.mate && o.mate.id, loading.update), st.setPlace(o.place), o.tut && FV.Story.faces && Promise.all(['mira', 'hero'].flatMap(w => FV.Story.faces.map(f => { const i = new Image(); i.src = FV.URL[w + '-' + f]; return i.decode().catch(() => { }) })))]) } catch (e) { console.error(e); loading.fail(); FV.D.btn(L, 1576, 1000, 270, 58, 'MENU', { on: 1, s: 42, go: () => U.wipe(show.menu) }); return }
     if (!L.isConnected) return; U.clear(); M = FV.M = new FV.Match(st, deck, (w, E, win) => { M = FV.M = null; w === 'menu' ? o.tut && inv ? show.multi(invite()) : show.menu() : FV.Screens.result(E, win, { tut: o.tut && { play: () => U.wipe(() => show.multi(invite())), story: () => U.wipe(() => FV.Story.route(() => U.wipe(show.menu), k => U.wipe(() => FV.Story.start(k, tale)))) }, story: story && (() => U.wipe(() => FV.Story.resume({ win: win ? 'yes' : 'no' }))), again: () => U.wipe(() => duel(key)), deck: () => U.wipe(show.deck), menu: () => U.wipe(show.menu) }, o) }, o); if (o.tut) { M.tut = new FV.Tutor(M); FV.opt.tut = 1; FV.saveOpt() } M.start();
   };
   // ---------- แมตช์ 6 คน
   let P = null; const nameNow = () => FV.cleanName(FV.opt.name) || 'PLAYER', me = () => ({ name: nameNow(), deck: FV.opt.deck });
   const party = async (net, seats) => {
-    U.clear(); const L = scr = FV.D.world(FV.D.layer(ui), (seats.find(p => p.id === net.id) || {}).deck || FV.opt.deck); FV.D.field(L); FV.D.T(L, 'กำลังเรียกยูนิต', { f: 'TH', s: 30, x: 64, y: 990 }); wait(L); const mine = seats.find(p => p.id === net.id); const drop = () => { if (M) { M.dispose(); M = FV.M = null } }, again = () => U.wipe(() => { if (P) P.leave(); P = null; show.play() }), menu = () => U.wipe(() => { if (P) P.leave(); P = null; show.menu() });
+    U.clear(); const L = scr = FV.D.world(FV.D.layer(ui), (seats.find(p => p.id === net.id) || {}).deck || FV.opt.deck); FV.D.field(L); const loading = wait(L); const mine = seats.find(p => p.id === net.id); const drop = () => { if (M) { M.dispose(); M = FV.M = null } }, again = () => U.wipe(() => { if (P) P.leave(); P = null; show.play() }), menu = () => U.wipe(() => { if (P) P.leave(); P = null; show.menu() });
     const table = win => U.wipe(() => { drop(); FV.Screens.rank(P, win, { again, menu }) }); let q = Promise.resolve();
     P = FV.P = new FV.Party(net, seats, {
-      round: (m, d) => { q = q.then(async () => { if (P.over || P.r !== m.r) return; if (!M) { await Promise.all([FV.prep(mine.deck, mine.deck), st.setPlace(m.place)]); if (P.over) return; U.clear(); M = FV.M = new FV.Match(st, mine.deck, () => { M = FV.M = null; P = null; show.menu() }, { party: P, me: mine.name, place: m.place, th: '' }); P.M = M; await M.start(); if (P.late && P.late.r === P.r) M.goIn(P.late.f, P.late.d); else M.roundIn(m, d) } else { M.roundIn(m, d) } }).catch(e => console.error(e)) },
+      round: (m, d) => { q = q.then(async () => { if (P.over || P.r !== m.r) return; if (!M) { await Promise.all([FV.prep(mine.deck, mine.deck, null, loading.update), st.setPlace(m.place)]); if (P.over) return; U.clear(); M = FV.M = new FV.Match(st, mine.deck, () => { M = FV.M = null; P = null; show.menu() }, { party: P, me: mine.name, place: m.place, th: '' }); P.M = M; await M.start(); if (P.late && P.late.r === P.r) M.goIn(P.late.f, P.late.d); else M.roundIn(m, d) } else { M.roundIn(m, d) } }).catch(e => { console.error(e); if (L.isConnected && !L.querySelector('button')) { loading.fail(); FV.D.btn(L, 1200, 600, 270, 58, 'MENU', { on: 1, go: menu }) } }) },
       out: () => { FV.Sfx.lose(); table(false) }, win: () => { FV.Sfx.win(); table(true) }, table: () => { if (!M && FV.Screens.rankTable) FV.Screens.rankTable() }, lost: () => { drop(); P = null; U.wipe(() => { show.play(); note('หลุดจากเซิร์ฟเวอร์ เข้าห้องใหม่ได้') }) }
     });
     for (const t of new Set(seats.map(p => p.deck))) chain = chain.then(async () => { await sheets(t); fetchArt(idsOf(t).map(i => FV.SHEET[i])) }).catch(() => { }); behind();

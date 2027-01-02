@@ -183,7 +183,11 @@ button.bt.on:active:not(.dis) .sh{transform:translate(1px,1px)}button.bt.on:acti
 .wd button.bt.on:not(.ftb),.wd button.bt.onw{--yellow:#1C0630;--pick:#1C0630;--pen:#FDD741;--bst:#1C0630}
 .night button.bt.on:not(.ftb),.night button.bt.onw{--yellow:#FDD741;--pick:#FDD741;--pen:#2A0840}
 .wd button.bt.ftb:not(.on):not(.onw){--fg:#2A0840;--btn:#fff;--bst:#2A0840}
-.wd button.bt.dis:not(.ftb) .bg{fill:#F1BD61!important;stroke:#8A5A2A}.wd button.bt.dis:not(.ftb) .t{color:#54245F!important}
+.wd button.bt.dis:not(.ftb) .bg{fill:#E6DBF1!important;stroke:#796588}.wd button.bt.dis:not(.ftb) .t{color:#543F6B!important}
+.wd button.bt:not(.on):not(.onw):not(.dis):not(.seg):is(:hover,:focus-visible) .bg{fill:#85dcff}
+.wd .trow{background:#fff6d6;border-radius:15px}
+.wd .trow:is(:hover,:focus-visible){background:#85dcff}
+.wd .trow[aria-pressed=true]{background:var(--sel);--fg:var(--selt);box-shadow:4px 5px 0 var(--edge)}
 .wd .vlog p{color:var(--fg)}.wd .vlog{scrollbar-color:#FDD741 transparent}
 .wd .srow.off1>.t{color:var(--wm)!important}
 .fld{overflow:hidden}.fld>div{position:absolute}
@@ -228,6 +232,14 @@ button.bt.on:active:not(.dis) .sh{transform:translate(1px,1px)}button.bt.on:acti
 .zoomc .hudw{--fg:#fff;--ink:#26083D}
 .wd button.bt.seg.seg:not(.on){--fg:#fff;--btn:transparent}.wd button.bt.seg.seg.cur{--fg:#2A0840}.wd button.bt.seg.seg.dis:not(.cur) .t{color:#E4D3F4!important}
 .deckp.on{--fg:var(--selt)}
+.deck-select .dku{background:#fff;border-radius:19px;box-shadow:0 0 0 3px #e4c479,0 5px 0 2px #eac05c}
+.deck-select .dku:is(:hover,:focus-visible){background:#ffeb8c;box-shadow:0 0 0 4px var(--pen),0 6px 0 3px var(--edge)}
+.deck-select .deckp:focus-visible{outline-color:var(--pen);border-radius:44px}
+.unit-load{position:absolute;left:798px;top:600px;width:686px;height:46px;border:8px solid var(--bk);border-radius:30px;background:var(--bk);overflow:hidden}
+.unit-load span{display:block;height:100%;background:#36cbff;border-radius:20px;transition:width .15s ease-out}
+.unit-load.pending span{width:30%;animation:unit-wait 1s ease-in-out infinite alternate}
+@keyframes unit-wait{to{transform:translateX(233%)}}
+@media(prefers-reduced-motion:reduce){.unit-load.pending span{animation:none}.unit-load span{transition:none}}
 /* เมนูหลัก: ตัวหนังสือล้วนเอียง 11 องศา .mon คือชุดที่เห็นเฉพาะบนกระดาษ */
 .mi{left:0;top:0;transform-origin:0 50%;color:#1C0630;transition:transform .42s cubic-bezier(.2,1.25,.35,1)!important}div.mi{position:absolute}.mlist{isolation:isolate}.mi .mw{color:inherit!important}
 button.mi:not(.disc):hover:not(.dis){transform:none}.mi.sel,.mon .mi.sel{color:#fff;z-index:3}.mon .mi.sel{color:#FFCF24}.mi.sel .mw{-webkit-text-stroke:20px #1C0630;paint-order:stroke fill;filter:drop-shadow(8px 9px 0 #fff)}.mon .mi.sel .mw{filter:drop-shadow(8px 9px 0 #EE9A00)}

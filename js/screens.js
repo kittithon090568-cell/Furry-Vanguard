@@ -13,29 +13,70 @@
   // ---------- เลือกเด็ค: รายชื่อซ้าย ตัวเอกกลาง รายละเอียดและยูนิตในเด็คขวา
   const PANEL = ['CI', 'TI', 'GR', 'EC'];
   S.deck = (cur, go, line) => {
-    const s = D.world(FV.UI.screen(), cur), a = D.layer(s), m = D.layer(s), l = D.layer(s, 'in-l'), r = D.layer(s, 'in-r night'), t = D.layer(s); D.field(a); D.bar(t, 'DECK SELECT', line || 'เลือกขบวนที่จะพาไปเจอ Mira', { ghost: 0 }); D.foot(t);
-    let sel = cur, hero = null; const next = () => { S.keys = null; S.combo(sel, { ok: () => go.ok(sel), back: () => S.deck(sel, go, line) }) }; btn(t, 1560, 1012, 290, 56, 'CONFIRM', { on: 1, s: 42, sub: 'ใช้เด็คนี้', go: next }); btn(t, 64, 1014, 160, 52, 'BACK', { s: 34, key: 'Esc', go: go.back });
+    const s = D.world(FV.UI.screen(), cur), a = D.layer(s), m = D.layer(s), l = D.layer(s, 'in-l'), r = D.layer(s, 'in-r'), t = D.layer(s); D.field(a); D.bar(t, 'DECK SELECT', line || 'เลือกขบวนที่จะพาไปเจอ Mira', { ghost: 0 }); D.path(t, D.perf(0, 992, 1920, 110, { e: 't' }), 'ink');
+    s.classList.add('deck-select');
+    T(t, '← →  เลือกเด็ค', { f: 'TH', s: 28, x: 266, y: 1019 });
+    let sel = cur, hero = null; const next = () => { S.keys = null; S.combo(sel, { ok: () => go.ok(sel), back: () => S.deck(sel, go, line) }) }; btn(t, 1490, 1010, 360, 56, 'NEXT', { on: 1, s: 42, sub: 'เลือกคอมโบ', ss: 25, go: next }); btn(t, 64, 1014, 160, 52, 'BACK', { s: 34, key: 'Esc', go: go.back });
     // เส้นทางเดินรถ: เด็คแต่ละเด็คคือสถานีหนึ่ง ป้ายดำใบเดียวเลื่อนไปหาสถานีที่เลือก
     const Y = i => 148 + i * 208, path = (x, y, w, h, q) => `<path d="${D.rr(x, y, w, h, q)}"`; D.svg(l, 1920, 1080, path(116, 130, 20, 830, 10) + ' fill="var(--bk)"/>' + path(122, 136, 8, 818, 4) + ' fill="#fff"/>');
     PANEL.forEach((k, i) => D.svg(l, 1920, 1080, path(126, Y(i) + 22, 308, 116, 34) + ' fill="var(--ink)" stroke="var(--bk)" stroke-width="5"/>')); const pl = D.layer(l, 'selp'); D.svg(pl, 1920, 1080, path(126, Y(0) + 22, 322, 116, 34) + ' fill="var(--edge)" transform="translate(6 9)"/>' + path(126, Y(0) + 22, 322, 116, 34) + ' fill="var(--sel)"/>');
-    const rows = PANEL.map((k, i) => { const q = FV.TEAM[k], e = hit(l, 44, Y(i), 400, 160, `เด็ค ${q.name} ${q.how}`, () => pick(k, 1), 'deckp'); D.svg(e, 160, 160, `<circle cx="82" cy="80" r="70" fill="${q.lt}" stroke="var(--bk)" stroke-width="7"/><circle cx="82" cy="80" r="63" fill="none" stroke="#fff" stroke-width="5"/>`); const p = img(e, k + '-06', 6, 12, 152, 130, 'contain'); p.className = 'dkimg'; T(e, q.name, { s: 54, x: 172, y: 32 }); T(e, q.how, { f: 'TH', s: 24, x: 173, y: 91 }); return e });
-    const slab = D.layer(m), hl = D.layer(m), body = D.layer(r); D.path(r, D.rr(1226, 112, 640, 856, 36), 'bk'); r.appendChild(body);
+    const rows = PANEL.map((k, i) => { const q = FV.TEAM[k], e = hit(l, 44, Y(i), 400, 160, `เด็ค ${q.name} ${q.how}`, event => !event && sel === k ? next() : pick(k), 'deckp'); D.svg(e, 160, 160, `<circle cx="82" cy="80" r="70" fill="${q.lt}" stroke="var(--bk)" stroke-width="7"/><circle cx="82" cy="80" r="63" fill="none" stroke="#fff" stroke-width="5"/>`); const p = img(e, k + '-06', 6, 12, 152, 130, 'contain'); p.className = 'dkimg'; T(e, q.name, { s: 54, x: 172, y: 32 }); T(e, q.how, { f: 'TH', s: 28, x: 173, y: 87 }); return e });
+    const slab = D.layer(m), hl = D.layer(m);
+    const ticket = D.perf(1148, 112, 716, 856, { e: 'b', r: 32, R: 8 });
+    D.path(r, ticket, 'edge').style.translate = '8px 10px';
+    D.path(r, ticket, 'ink', { st: 'bk', sw: 6 });
+    const body = D.layer(r);
+    const summary = {
+      CI: 'เลือกเพื่อนที่เก่งที่สุดจากกลุ่มที่ล้มไป\nชุบชีวิต 1 ตัวให้กลับมาสู้ด้วยเลือด 60%',
+      TI: 'ล้มศัตรูครบ 4 ตัวในรอบเดียว จั่วการ์ด 1 ใบ\nแล้วโจมตีศัตรูที่เลือดมากที่สุด',
+      GR: 'เรียกพืช 3 ตัวไปขวางศัตรูที่บุกลึกที่สุด\nพืชแต่ละตัวลดโล่ที่ต้องใช้ 1,000 สูงสุด 5 ตัว',
+      EC: 'ล็อกศัตรูที่อยู่ใกล้กันสูงสุด 3 ตัว นาน 2.5 วินาที\nขยับและตีไม่ได้ แต่รับดาเมจจากยูนิตทั่วไปครึ่งเดียว'
+    };
     const draw = first => {
-      const d = FV.TEAM[sel], at = PANEL.indexOf(sel); D.world(s, sel); rows.forEach((e, i) => { e.classList.toggle('on', i === at); e.setAttribute('aria-pressed', i === at) }); pl.style.transform = `translateY(${at * 208}px)`; slab.innerHTML = body.innerHTML = ''; D.slab(slab, 492, 112, 690, 856, d); T(slab, d.name, { s: 148, c: '#fff', cx: 837, y: 116, k: 'inked' });
-      if (hero) { const o = hero; o.className = 'hero hout'; setTimeout(() => o.remove(), 360) } hero = D.hero(hl, sel + '-06', 438, 280, 800, 690); const r = D.layer(body, first === 1 ? '' : 'swap');
-      T(r, d.how, { f: 'TH', s: 44, c: 'acc', x: 1266, y: 130 }); T(r, d.tip, { f: 'BB', s: 24, lh: 36, x: 1266, y: 198, w: 560 }); T(r, `ใช้ ${d.need} ชื่อเปิดโบนัสทีม\nสกิลแวนการ์ด ${d.ace}: ${d.act || 'ล้มครบ 4 ตัว'}`, { f: 'BB', s: 22, lh: 34, c: 'mute', x: 1266, y: 286, w: 570 });
-      D.svg(r, 560, 12, Array.from({ length: 24 }, (_, i) => `<circle cx="${i * 24 + 6}" cy="6" r="5" fill="var(--w1)"/>`).join(''), 1266, 376);
-      ['T', 'F', 'R', 'S'].forEach((q, i) => { const y = 412 + i * 124, R = FV.ROLE[q]; D.svg(r, 40, 40, D.role(q, 0, 0, 40), 1262, y + 36); T(r, R.name, { f: 'TH', s: 24, x: 1310, y: y + 36 }); FV.POOL.map(n => FV.id(sel, n)).filter(id => FV.CARDS[id].role === q).forEach((id, j) => { const e = document.createElement('div'); e.className = 'hit dku'; e.dataset.card = id; e.dataset.star = 1; e.style.cssText = `position:absolute;left:${1412 + j * 108}px;top:${y}px;width:100px;height:112px;animation-delay:${(.05 + (i + j) * .035).toFixed(3)}s`; r.appendChild(e); D.svg(e, 100, 112, `<path d="${D.rr(0, 0, 100, 112, 20)}" fill="var(--hb)"/><path d="${D.rr(0, 0, 100, 112, 20)}" fill="var(--d2)" fill-opacity=".3"/>`); img(e, id, 3, 9, 94, 94, 'contain') }) });
-      T(r, 'คลิกขวาที่ตัวละครเพื่ออ่านการ์ด', { f: 'BB', s: 20, c: 'mute', x: 1266, y: 918 });
-    }, pick = k => { if (sel === k) return; sel = k; FV.Sfx.ui(1); draw() }; draw(1);
-    s.tabIndex = -1; S.keys = e => { const i = PANEL.indexOf(sel), v = { ArrowDown: 1, ArrowRight: 1, ArrowUp: 3, ArrowLeft: 3 }[e.code]; if (v) { const j = (i + v) % 4, on = rows.includes(document.activeElement); pick(PANEL[j]); if (on) rows[j].focus({ preventScroll: true }) } else if (e.code === 'Enter' && e.target === document.body) next(); else if (e.code === 'Escape') go.back() };
+      const d = FV.TEAM[sel], at = PANEL.indexOf(sel); D.world(s, sel); rows.forEach((e, i) => { e.classList.toggle('on', i === at); e.setAttribute('aria-pressed', i === at) }); pl.style.transform = `translateY(${at * 208}px)`; slab.innerHTML = body.innerHTML = ''; D.slab(slab, 492, 112, 604, 856, d); T(slab, d.name, { s: 124, c: '#fff', cx: 794, y: 130, k: 'inked' });
+      if (hero) { const o = hero; o.className = 'hero hout'; setTimeout(() => o.remove(), 360) } hero = D.hero(hl, sel + '-06', 484, 283, 620, 572); const r = D.layer(body, first === 1 ? '' : 'swap');
+      T(slab, d.ace.toUpperCase(), { s: 54, cx: 794, y: 884, c: '#fff', k: 'inked' });
+      T(r, d.act || 'ล้มครบ 4 ตัว', { f: d.act ? 'L' : 'TH', s: d.act ? 68 : 46, x: 1186, y: 128 });
+      D.path(r, D.stub(1522, 143, 306, 54), 'yellow');
+      T(r, d.act ? 'กด R  ·  1 CB  ·  รอบละครั้ง' : 'ทำงานอัตโนมัติ', { f: 'TH', s: 24, cx: 1675, y: 151 });
+      T(r, summary[sel], { f: 'B', s: 28, lh: 41, x: 1188, y: 216 });
+      T(r, 'แวนการ์ด', { f: 'TH', s: 25, x: 1188, y: 312, c: 'mute' });
+      T(r, d.ace, { f: 'TH', s: 29, x: 1340, y: 308 });
+      T(r, 'โบนัสทีม', { f: 'TH', s: 25, x: 1188, y: 355, c: 'mute' });
+      T(r, `ลง ${d.need} ชื่อไม่ซ้ำกัน รวมแวนการ์ด`, { f: 'TH', s: 27, x: 1340, y: 352 });
+      D.svg(r, 716, 32, '<path d="M18 16H698" stroke="#D69C32" stroke-width="4" stroke-dasharray="3 14" stroke-linecap="round"/><path d="M-3 0a16 16 0 0 1 0 32M719 0a16 16 0 0 0 0 32" fill="var(--w1)" stroke="var(--bk)" stroke-width="5"/>', 1148, 397);
+      T(r, 'ยูนิตในเด็ค', { f: 'TH', s: 32, x: 1186, y: 430 });
+      const hint = 'แตะหรือคลิกตัวละครเพื่อดูการ์ด';
+      const caption = T(r, hint, { f: 'B', s: 25, x: 1826, y: 438, c: 'mute' });
+      caption.style.transform = 'translateX(-100%)';
+      ['T', 'F', 'R', 'S'].forEach((q, i) => {
+        const y = 493 + i * 111, role = FV.ROLE[q].name;
+        D.path(r, D.rr(1170, y + 14, 160, 70, 22), FV.mix(FV.ROLE[q].col, '#FFFFFF', .74));
+        D.svg(r, 40, 40, D.role(q, 0, 0, 40), 1178, y + 29);
+        T(r, role, { f: 'TH', s: 26, x: 1226, y: y + 30 });
+        FV.POOL.map(n => FV.id(sel, n)).filter(id => FV.CARDS[id].role === q).forEach((id, j) => {
+          const label = FV.CARDS[id].name + ' · ' + role;
+          const e = hit(r, 1342 + j * 124, y, 112, 98, label, event => {
+            if (event && FV.UI.zoomed()) return;
+            FV.UI.look({ x: 1400 }, e);
+          }, 'dku');
+          e.dataset.card = id; e.dataset.star = 1;
+          e.style.animationDelay = (.05 + (i + j) * .035).toFixed(3) + 's';
+          e.onfocus = e.onpointerenter = () => { caption.textContent = label };
+          e.onblur = e.onpointerleave = () => { caption.textContent = hint };
+          img(e, id, 5, 3, 102, 92, 'contain');
+        });
+      });
+
+    }, pick = k => { if (sel === k) return; FV.UI.zoom(null); sel = k; FV.Sfx.ui(1); draw() }; draw(1);
+    s.tabIndex = -1; S.keys = e => { const i = PANEL.indexOf(sel), v = { ArrowDown: 1, ArrowRight: 1, ArrowUp: 3, ArrowLeft: 3 }[e.code]; if (v) { const j = (i + v) % 4, on = rows.includes(document.activeElement) || e.target.classList?.contains('dku'); pick(PANEL[j]); if (on) rows[j].focus({ preventScroll: true }) } else if (e.code === 'Enter' && e.target === document.body) next(); else if (e.code === 'Escape') go.back() };
   };
 
   // หน้าต่างซ้อน: เห็นเกมข้างหลัง แผงกว้างเท่าที่เนื้อหาใช้
   const sheet = (title, x, y, w, h) => { const o = D.world(FV.UI.modal(), 'HQ'), a = D.layer(o, 'in-f'), b = D.layer(o, 'in-u'), p = poly(a, [0, 0, 1920, 0, 1920, 1080, 0, 1080], 'bk', { op: .82 }); p.classList.add('hit'); p.style.cursor = 'default'; const P = D.perf(x, y, w, h, { e: 'lr', r: 40, R: 11, st: 42 }); D.path(b, P, 'edge').style.transform = 'translate(0,14px)'; D.path(b, P, 'navy'); const fx = D.layer(b); fx.style.clipPath = `path("${P}")`; D.field(fx).remove(); D.path(b, P, 'none', { st: 'bk', sw: 7 }); const g = D.layer(b), t = T(g, title, { s: 66, c: 'pen', x: x + 126, y: y - 46 }), W = t.offsetWidth + 114, r = D.rr(x + 42, y - 50, W, 90, 28); g.prepend(D.svg(g, 1920, 1080, `<path d="${r}" fill="#fff" stroke="var(--bk)" stroke-width="6"/><circle cx="${x + 84}" cy="${y - 5}" r="27" fill="#23B4FF" stroke="var(--bk)" stroke-width="5"/><g transform="translate(${x + 66} ${y - 24}) scale(.36)">${D.pawG('#fff')}</g>`)); g.classList.add('plate'); return [o, b] };
   S.sheet = sheet;
   S.rules = () => {
-    const X = 300, Y = 190, [o, b] = sheet('RULES', X, Y, 1320, 740), R = [
+    const X = 210, Y = 112, [o, b] = sheet('RULES', X, Y, 1500, 872), R = [
       ['เป้าหมาย', 'โหมดแข่งมีป้อมเลือด 13 เนื้อเรื่องมี 6\nแพ้หนึ่งรอบป้อมเสีย 1 ป้อมแตกคือตกรอบ\nโหมดแข่งมี 6 คน ย้ายไปแมปใหม่ทุกสเตจ จับคู่ใหม่ทุกรอบ\nคนสุดท้ายที่เหลือชนะ'],
       ['ทองและร้านค้า', 'ได้ทองรอบละ 5 บวกดอกเบี้ย ดูที่วงแหวนรอบทอง\nดอกเบี้ย: ทองที่เหลือข้ามรอบทุก 10 ได้เพิ่ม 1\nเพดานสเตจ 1 คือ +3 แล้วเพิ่มสเตจละ 1 จนถึง +6 ตั้งแต่สเตจ 4\nBUY XP จ่าย 4 ทอง เลเวลคือจำนวนยูนิตที่วางได้\nREFRESH จ่าย 2 ทอง สุ่มการ์ดชุดใหม่ 5 ใบ\nปุ่มแม่กุญแจใต้ REFRESH เก็บการ์ดชุดนี้ไว้ถึงรอบหน้า'],
       ['เตรียมทีม', 'ซื้อการ์ดจากร้าน แล้วลากจากที่นั่งสำรองลงช่องฝั่งเรา 10 × 10\nการ์ดชื่อเดียวกันครบ 3 ใบรวมดาวเอง\nกด RIDE เพิ่มเกรดแวนการ์ด ยูนิตลงสนามได้เมื่อเกรดไม่เกินแวนการ์ด\nหมดเวลาแล้วทีมจะล็อก วางเพิ่มไม่ได้'],
@@ -50,13 +91,30 @@
       ['แวนการ์ด', 'เฝ้าป้อมจนกว่ายูนิตจะหมด แล้วจะออกมาสู้เอง\nล้มศัตรูได้หมดจะบุกไปตีป้อมคู่แข่ง\nยูนิตที่รอดช่วยเพิ่มพลังตัวละ 1000\nเปิด Drive ได้การ์ดเข้ามือ ถ้าเจอทริกเกอร์ได้พลังเพิ่ม 10000'],
       ['ห้องและบอต', 'เลือกเด็คและคอมโบก่อน แล้วสร้างห้องหรือใส่รหัสที่ JOIN\nที่ว่างเติมบอตได้จนครบ 6 คน อยากเล่นคนเดียวก็เติมบอตให้เต็ม\nใครหลุดระหว่างแข่ง ระบบเล่นแทนให้'],
       ['คีย์ลัด', [['W A S D', 'เลื่อนกล้อง'], ['Space', 'เปิดหรือซ่อนร้านค้า'], ['X', 'รีเฟรชร้าน'], ['F', 'ซื้อ XP'], ['R', 'ไรด์ หรือใช้สกิลแวนการ์ดตอนสู้'], ['คลิกขวา', 'ดูข้อมูลยูนิต การ์ด หรือของบนสนาม จอสัมผัสใช้กดค้าง'], ['T', 'เปลี่ยนคำสั่งของยูนิตที่ชี้อยู่'], ['E', 'ขายยูนิต หรือเก็บของที่ชี้อยู่'], ['B', 'วางของ เลือกชิ้นด้วย 1-5'], ['Q', 'หันของที่เลือกทีละทิศ'], ['Enter', 'พร้อมสู้'], ['1-9', 'เลือกการ์ดตอน Guard'], ['N', 'ไม่ Guard'], ['+ -', 'ซูม หรือหมุนล้อเมาส์ กด 0 กลับมุมเดิม'], ['P', 'พัก']]],
-    ]; let at = 0; const l = D.layer(b), c = D.layer(b), draw = () => {
-      l.innerHTML = c.innerHTML = ''; R.forEach((r, i) => { const y = Y + 66 + i * 46.5, on = i === at, e = hit(l, X + 36, y, 270, 45, r[0], () => { at = i; FV.Sfx.ui(1); draw() }, 'trow' + (on ? ' on' : '')); e.setAttribute('aria-pressed', on); D.svg(e, 270, 45, `<path class="bg" d="${D.rr(4, 0, 262, 43, 14)}" fill="${on ? 'var(--sel)' : '#fff'}" fill-opacity="${on ? 1 : 0}"/>`); T(e, r[0], { f: 'TH', s: 26, c: on ? 'selt' : 'fg', x: 32, y: 3 }) });
-      const x = X + 372, y = Y + 84, q = R[at][1]; T(c, R[at][0], { f: 'TH', s: 44, c: 'acc', x, y: y - 8 });
-      if (typeof q === 'string') T(c, q, { f: 'BB', s: 26, lh: 44, x, y: y + 76, w: 880 });
-      else if (q) q.forEach(([k, t], i) => { const Q = y + 72 + i * 41; T(c, k, { f: 'BB key', s: 20, x, y: Q + 4 }); T(c, t, { f: 'BB', s: 24, x: x + 110, y: Q }) });
+    ];
+    D.path(b, D.rr(X + 346, Y + 32, 1110, 750, 28), 'ink', { st: 'bk', sw: 4 });
+    let at = 0;
+    const l = D.layer(b), c = D.layer(b);
+    const tabs = R.map(([name], i) => {
+      const e = hit(l, X + 42, Y + 64 + i * 56, 282, 50, name, () => { at = i; FV.Sfx.ui(1); draw() }, 'trow');
+      T(e, name, { f: 'TH', s: 27, x: 24, y: 5 });
+      return e;
+    });
+    const draw = () => {
+      c.replaceChildren();
+      tabs.forEach((e, i) => e.setAttribute('aria-pressed', i === at));
+      c.setAttribute('aria-live', 'polite');
+      const x = X + 388, y = Y + 56, q = R[at][1]; T(c, R[at][0], { f: 'TH', s: 44, c: 'acc', x, y: y - 8 });
+      if (typeof q === 'string') T(c, q, { f: 'B', s: 30, lh: 47, x, y: y + 76, w: 1030 });
+      else if (q) q.forEach(([k, t], i) => {
+        const Q = y + 70 + i * 42;
+        if (i % 2 === 0) D.path(c, D.rr(x - 14, Q - 2, 1054, 41, 12), '#FFE9A2');
+        D.path(c, D.rr(x, Q + 1, 118, 35, 10), 'bk');
+        T(c, k, { f: 'BB', s: 23, c: 'white', cx: x + 59, y: Q + 2 });
+        T(c, t, { f: 'B', s: 27, x: x + 144, y: Q });
+      });
       else { ['T', 'F', 'R', 'S'].forEach((k, i) => { const V = FV.ROLE[k], Q = y + 78 + i * 104; D.svg(c, 56, 56, D.role(k, 0, 0, 56), x, Q + 6); T(c, V.name, { f: 'TH', s: 28, c: 'acc', x: x + 80, y: Q - 4 }); T(c, V.tip, { f: 'BB', s: 22, x: x + 210, y: Q + 1 }); T(c, `ครบ 2 ตัว ${V.team[0]}   ครบ 4 ตัว ${V.team[1]}`, { f: 'BB', s: 20, op: .8, x: x + 80, y: Q + 38 }) }); T(c, 'มานาเต็มแล้วยูนิตใช้สกิลเอง', { f: 'BB', s: 22, x, y: y + 500 }) }
-    }; draw(); btn(b, X + 1130, Y + 662, 150, 54, 'BACK', { on: 1, s: 38, key: 'Esc', go: () => FV.UI.closeModal(o) }); btn(b, X + 870, Y + 662, 230, 54, 'PICTURES', { s: 36, sub: 'ภาพสอน', go: () => S.guide(FV.M ? FV.M.t.key : FV.opt.deck) });
+    }; draw(); btn(b, X + 1296, Y + 798, 150, 54, 'BACK', { on: 1, s: 38, key: 'Esc', go: () => FV.UI.closeModal(o) }); btn(b, X + 1036, Y + 798, 230, 54, 'PICTURES', { s: 36, sub: 'ภาพสอน', go: () => S.guide(FV.M ? FV.M.t.key : FV.opt.deck) });
   };
   // ตั้งค่า: แท็บบนสุดคือหมวด ในแท็บแบ่งเป็นกลุ่มมีหัวข้อ ชี้แถวไหนช่องขวาอธิบายแถวนั้น กดแล้วมีผลทันที
   // STORY = จังหวะการเล่น ใช้ได้เฉพาะเล่นคนเดียว ห้องแข่งใช้ค่ามาตรฐานเท่ากันทุกคน

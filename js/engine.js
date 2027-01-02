@@ -28,7 +28,7 @@
   // คำสั่งประจำตัวยูนิต ผู้เล่นตั้งก่อนเริ่มสู้ มีได้มีเสียทุกแบบ
   const ORD = FV.ORD = {
     roam: { en: 'ROAM', th: 'เดินอิสระ', tip: 'เดินหาศัตรูเอง ตามธง ถอยเมื่อโดนประชิด', col: '#fff' },
-    hold: { en: 'HOLD', th: 'อยู่กับที่', tip: 'เฝ้าจุดที่วาง ให้ศัตรูเดินเข้ามาหา แต่ตีเบาลง 25% และไม่เก็บของ', col: '#8FD8FF', post: 2.2, atk: .75 },
+    hold: { en: 'HOLD', th: 'อยู่กับที่', tip: 'เฝ้าจุด ตีเบาลง 25% ไม่เก็บของ เหลือแต่ HOLD สองฝั่งจะเดินเอง', col: '#8FD8FF', post: 2.2, atk: .75 },
     die: { en: 'ALL IN', th: 'สู้จนตาย', tip: 'พุ่งใส่ทันที ไม่ถอย เลือดต่ำกว่าครึ่งตีแรงขึ้น 15%', col: '#FF6A3D', up: 1.15, sp: 1.12 },
   };
   let uid = 1;
@@ -226,7 +226,7 @@
     // ---------- ช่วงต่อสู้
     // seed = เมล็ดสุ่มของรอบนี้ ใส่ค่าเดียวกันทั้งสองเครื่องแล้วผลจะตรงกัน
     startBattle(seed) {
-      this.phase = 'battle'; this.evt = this.evOf(this.round); this.R = seeded(seed === undefined ? rnd(1e9) : seed); this.t = CFG.battle; this.clock = 0; this.n = 0; this.acc = 0; this.seq = 1; this.limit = 1e9; this.busy = false; this.won = null; this.hitFort = false; this.aiT = 0; this.opened = false; this.items = []; this.shots = []; this.makeGrid(); this.dropAt = (this.evt === 'gold' ? [3, 5, 8, 11, 15, 19, 24, 30, 36] : LOOT.at).map(a => a + this.R() * LOOT.spread); if (this.evt === 'quake') for (const S of this.sides) for (const b of S.blocks) if (b.hp > 0) b.hp = Math.max(100, Math.round(b.hp * .6 / 100) * 100);
+      this.phase = 'battle'; this.evt = this.evOf(this.round); this.R = seeded(seed === undefined ? rnd(1e9) : seed); this.t = CFG.battle; this.clock = 0; this.n = 0; this.acc = 0; this.seq = 1; this.limit = 1e9; this.busy = false; this.won = null; this.hitFort = false; this.aiT = 0; this.opened = this.loose = false; this.items = []; this.shots = []; this.makeGrid(); this.dropAt = (this.evt === 'gold' ? [3, 5, 8, 11, 15, 19, 24, 30, 36] : LOOT.at).map(a => a + this.R() * LOOT.spread); if (this.evt === 'quake') for (const S of this.sides) for (const b of S.blocks) if (b.hp > 0) b.hp = Math.max(100, Math.round(b.hp * .6 / 100) * 100);
       for (const S of this.sides) {
         Object.assign(S, { loot: { coin: 0, box: 0 }, teamOn: S.names >= FV.TEAM[S.team].need, count: 0, tr: null, ignited: false, restood: false, moved: false, firstHit: false, grew: false, lost: false, rose: false, didLock: false, unlocked: false, sown: 0, fallen: [], vgOut: false, hold: false, touch: 0, call: null, callT: 0, moveAt: 5, drives: S.vg.c.g >= 3 ? 2 : 1, live: [], start: S.rears.length });
         { const n = this.roles(S); S.tr = {}; for (const k in n) S.tr[k] = this.tier(n[k]) } S.vg.r = {}; S.field.forEach((u, i) => { if (u) { const c = this.cell(S, i); this.enter(S, u, c.x, c.z); u.hi = this.at(u.x, u.z) === 'H'; u.post = { x: u.x, z: u.z } } }); if (S.mate && S.mate.lead) this.mateIn(S); if (this.has(S, 'bastion')) for (const u of S.live) if (u.role === 'T') { u.sh = this.max(u) * .25; u.shT = 15 }
@@ -260,8 +260,8 @@
     fern(S, u) { if (!S.soul.length) return; u.r.fern = true; this.paySB(S, 1); this.sowBy(S, u, 0); if (S.fernUp && S.teamOn) this.sowBy(S, u, 0) }
     prog(u) { return u.S.dir > 0 ? u.x : LEN - u.x }
     gap(u, w) { return (w.x - u.x) * u.S.dir }
-    // คำสั่งที่มีผลตอนนี้: 20 วินาทีสุดท้ายตัวที่เฝ้าจุดออกเดินด้วย รอบจะได้จบ
-    ordOf(u) { const k = u.ord || 'roam'; return u.vg || u.token || u.mate || k === 'hold' && this.rush ? 'roam' : k }
+    // คำสั่งที่มีผลตอนนี้: 20 วินาทีสุดท้าย หรือเมื่อสองฝั่งเหลือแต่ตัวที่เฝ้าจุด ตัวที่เฝ้าจุดออกเดินด้วย รอบจะได้จบ
+    ordOf(u) { const k = u.ord || 'roam'; return u.vg || u.token || u.mate || k === 'hold' && (this.rush || this.loose && this.phase === 'battle') ?  'roam' : k }
     order(S, u, k) { if (this.phase !== 'prep' || !ORD[k] || u.vg || u.mate || u.token) return 'ตั้งคำสั่งได้เฉพาะก่อนเริ่มสู้'; u.ord = k; this.ev('order', { S, u, k }); return null }
     atPost(u) { return !!u.post && this.dist(u, u.post) < .9 }
     // เพื่อนที่ใกล้ที่สุดในระยะ
@@ -311,6 +311,13 @@
     callOut(S) {
       if (S.call && S.foe.live.includes(S.call) && S.callT > this.clock) return; let best = null, bs = 0; for (const e of S.foe.live) { if (e.lock || e.token) continue; const n = S.live.filter(u => this.dist(u, e) <= this.reach(u) + 1).length; if (n < 2) continue; const v = n * 1.2 + (1 - this.hp(e) / this.max(e)) * 3 + ({ R: 1.2, S: .8, V: 1.5 }[e.role] || 0); if (v > bs) { bs = v; best = e } }
       if (best && best !== S.call) this.ev('call', { S, u: best }); S.call = best; S.callT = this.clock + 4;
+    }
+    // ตัวที่ไม่ออกไปหาศัตรูเอง: เฝ้าจุด เดินไม่ได้ หรือซัพพอร์ตที่เกาะเพื่อนอยู่ข้างหลัง
+    dug(S) { return (S.vgOut || S.live.some(u => !u.token)) && S.live.every(u => { const O = this.ordOf(u); return ROLE[u.role].sp <= 0 || O === 'hold' || u.role === 'S' && O !== 'die' && S.live.some(w => w !== u && w.role !== 'S' && !w.token && !w.trip) }) }
+    // เหลือแต่ตัวที่เฝ้าจุดทั้งสองฝั่ง ไม่มีใครเดินไปหาใคร จึงปล่อยทุกตัวเดินอิสระพร้อมกันจนจบรอบ ตัวบนแท่นสูงลงมาทันที (dry)
+    stepLoose() {
+      if (this.loose) return; const [a, b] = this.sides.map(S => this.dug(S)); if (a && b && this.sides.some(S => S.live.some(u => this.ordOf(u) === 'hold'))) { this.loose = true; for (const S of this.sides) { S.hold = false; for (const u of S.live) { u.think = 0; if (u.ord === 'hold') u.dry = 5 } } this.ev('loose'); return }
+      for (const S of this.sides) if (S.hold && (S === this.sides[0] ? b : a)) { S.hold = false; this.ev('charge', { S }) }
     }
     // ฝั่งตั้งรับรอหลังแนวกำแพง แล้วสวนทันทีเมื่อศัตรูเข้าระยะ โดนยิงจากไกล หรือครบเวลา
     stepHold(S) {
@@ -523,7 +530,7 @@
         for (const u of S.live) if (u.buffs.some(b => b.until && b.until <= this.clock)) { u.buffs = u.buffs.filter(b => !b.until || b.until > this.clock); u.hurt = Math.min(u.hurt, this.max(u) - 100) }
       }
       if (!this.opened && this.clock >= CFG.open) { this.opened = true; for (const S of this.sides) for (const w of S.live) if (this.pat(w) === 'first') { this.buff(w, this.bonus(w)); this.say(w, '+' + this.bonus(w)) } }
-      this.stepPulse(d); this.stepGear(d); if (this.boss) this.stepBoss(d); this.stepLoot(d); for (const S of this.n % 2 ? [A, B] : [B, A]) for (const u of S.live.slice()) if (!u.lock && !u.trip && S.live.includes(u)) this.stepUnit(u, d);
+      this.stepPulse(d); this.stepGear(d); if (this.boss) this.stepBoss(d); this.stepLoot(d); this.stepLoose(); for (const S of this.n % 2 ? [A, B] : [B, A]) for (const u of S.live.slice()) if (!u.lock && !u.trip && S.live.includes(u)) this.stepUnit(u, d);
       this.spread(d); this.stepHits(); this.stepBooms(); for (const S of this.sides) this.stepHold(S);
       this.aiT += d; if (this.aiT > .5) { this.aiT = 0; for (const S of this.sides) { this.aiLoot(S); this.callOut(S); this.tactics(S); if (S.ai) this.aiAct(S) } }
       for (const S of this.sides) if (!S.vgOut && !S.live.some(u => !u.token)) this.rally(S);

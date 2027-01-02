@@ -49,15 +49,15 @@
 
   // ---------- เพลง: เลือกตามจอที่เล่นอยู่ ไหลเข้าหากันตอนเปลี่ยนฉาก เพลงที่ถูกพักไว้จะเล่นต่อจากเดิม
   // ใช้เครื่องเล่น 3 ตัวเดิมตลอด ปลุกไว้ตั้งแต่ผู้เล่นแตะจอ เพราะ Safari อนุญาตให้มีเสียงเป็นรายตัว
-  // [ไฟล์, ชื่อ, คนแต่ง, ปรับให้ดังเท่ากัน]
-  const SONG = { menu: ['funked', 'Funked Up', 'Joth', .63], story: ['blues', 'Jazzy blues', 'Charlie', 1], prep: ['cruiser', 'Midnight Cruiser', 'Ragnar Random', .71], battle: ['battle', 'JRPG Epic Rock Battle Theme', 'HydroGene', .45], boss: ['space', 'Space Battle', 'megaconde', .63] };
-  const Mu = FV.Music = { SONG, now: null }, D = [], cur = {}, pos = {}; let lastT = 0, hush = null;
+  // ไฟล์ปรับความดังให้เท่ากันมาแล้ว ท้ายไฟล์มีต้นเพลงซ้ำอีกนิดไว้คร่อมรอยต่อ [ไฟล์, ชื่อ, คนแต่ง, วนกลับที่วินาทีไหน]
+  const SONG = { menu: ['funk', 'Funky Disco Beats', 'Fupi', 133.091], story: ['snow', 'November Snow', 'cynicmusic', 165], prep: ['flame', 'Liquid Flame', 'Of Far Different Nature', 168.96], battle: ['trance', 'Trance Battle', 'MintoDog', 164.571], boss: ['boss', 'Trance Boss Battle', 'MintoDog', 102.4], win: ['party', 'Funky House', 'Of Far Different Nature', 52.5] };
+  const Mu = FV.Music = { SONG, now: null, won: null }, D = [], cur = {}, pos = {}; let lastT = 0, hush = null;
   const quiet = () => { if (hush) return hush; const b = new Uint8Array(844).fill(128), v = new DataView(b.buffer), w = (o, s) => { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i) }; w(0, 'RIFF'); v.setUint32(4, 836, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, 800, true); return hush = 'data:audio/wav;base64,' + btoa(String.fromCharCode(...b)) };
-  const muted = () => silent() || !S.vol.music || document.hidden && !S.bg, left = d => d.a.duration - d.a.currentTime;
-  const level = d => { const v = d.k ? Math.sin(d.lv * Math.PI / 2) * SONG[d.k][3] : 0; if (d.g) d.g.gain.setTargetAtTime(v, now(), .03); else d.a.volume = Math.min(1, silent() ? 0 : v * vol('all') * vol('music') * duckG.gain.value) };
+  const muted = () => silent() || !S.vol.music || document.hidden && !S.bg, left = d => SONG[d.k][3] - d.a.currentTime;
+  const level = d => { const v = d.k ? Math.sin(d.lv * Math.PI / 2) : 0; if (d.g) d.g.gain.setTargetAtTime(v, now(), .03); else d.a.volume = Math.min(1, silent() ? 0 : v * vol('all') * vol('music') * duckG.gain.value) };
   const cancel = d => { clearTimeout(d.t); d.t = 0; const n = d.n; d.n = null; if (n) drop(n) };
   const drop = d => { cancel(d); if (cur[d.k] === d) { pos[d.k] = d.a.currentTime; delete cur[d.k] } d.a.pause(); d.k = null; d.lv = 0; d.tail = 0; level(d) };
-  const put = (d, k, at) => { d.k = k; d.err = 0; d.wait = 0; d.lv = 0; d.a.src = `art/music/${SONG[k][0]}.mp3`; if (at > 1) d.a.addEventListener('loadedmetadata', () => { if (d.k === k && at < d.a.duration - 3) d.a.currentTime = at }, { once: true }); return d };
+  const put = (d, k, at) => { d.k = k; d.err = 0; d.wait = 0; d.lv = 0; d.a.src = `art/music/${SONG[k][0]}.mp3`; if (at > 1) d.a.addEventListener('loadedmetadata', () => { if (d.k === k && at < SONG[k][3] - 3) d.a.currentTime = at }, { once: true }); return d };
   // หาเครื่องที่ว่าง ถ้าไม่ว่างเลยเอาเครื่องที่เบาที่สุดซึ่งไม่ได้เล่นเพลงของฉากนี้อยู่
   const take = (k, keep) => { const d = D.find(q => !q.k) || D.filter(q => q !== keep && cur[Mu.now] !== q).sort((a, b) => a.lv - b.lv)[0]; for (const q of D) if (q.n === d) cancel(q); if (d.k) drop(d); return d };
   const start = d => { if (!d.a.paused || d.wait || d.no) return; const w = d.wait = {}; d.a.play().then(() => { d.ok = true }, e => { if (e && e.name === 'NotAllowedError') d.no = true }).then(() => { if (d.wait === w) d.wait = 0 }) };
@@ -66,9 +66,9 @@
     if (!D.length) for (let i = 0; i < 3; i++) { const a = new Audio(), d = { a, k: null, lv: 0, g: null, t: 0, n: null, ok: false, no: false, err: 0, wait: 0, tail: 0 }; a.preload = 'auto'; if (FV.WEB) { d.g = ac.createGain(); d.g.gain.value = 0; ac.createMediaElementSource(a).connect(d.g); d.g.connect(duckG) } else a.volume = 0; a.onerror = () => { if (d.k) { d.err = performance.now(); d.wait = 0 } }; D.push(d) }
     for (const d of D) d.no = false; Mu.tick(); for (const d of D) if (!d.ok && !d.k) { d.a.src = quiet(); d.a.play().then(() => { d.ok = true }, () => { }) }
   };
-  const scene = () => { const M = FV.M; if (!M || M.dead) return FV.Story && FV.Story.live && FV.Story.live() ? 'story' : 'menu'; if (M.mode === 'battle') return FV.st && [...FV.st.actors.values()].some(a => a.tall) ? 'boss' : 'battle'; if (M.mode === 'prep' || !M.mode) return 'prep'; return ['prep', 'battle', 'boss'].includes(Mu.now) ? Mu.now : 'prep' };
-  // ต่อปลายเพลงกับต้นเพลงด้วยเครื่องเล่นสองตัวเหลื่อมกัน 50 มิลลิวินาที รอยต่อจึงไม่เงียบหาย
-  const loop = d => { const r = left(d); if (!(r < 1.5) || d.t || d.a.paused) return; const k = d.k, n = d.n = put(take(k, d), k, 0); d.t = setTimeout(() => { d.t = 0; d.n = null; if (cur[k] !== d || Mu.now !== k || muted() || d.a.paused || left(d) > .5 || n.err) return drop(n); n.lv = d.lv; level(n); start(n); cur[k] = n; d.tail = performance.now() + 500 }, Math.max(0, r - .05) * 1000) };
+  const scene = () => { const M = FV.M; if (!M || M.dead) return Mu.won && Mu.won.isConnected ? 'win' : FV.Story && FV.Story.live && FV.Story.live() ? 'story' : 'menu'; if (M.mode === 'battle') return FV.st && [...FV.st.actors.values()].some(a => a.tall) ? 'boss' : 'battle'; if (M.mode === 'prep' || !M.mode) return 'prep'; return ['prep', 'battle', 'boss'].includes(Mu.now) ? Mu.now : 'prep' };
+  // ต่อปลายเพลงกับต้นเพลงด้วยเครื่องเล่นสองตัว ตัวใหม่เริ่มตรงจังหวะที่เพลงครบวง ตัวเก่าเล่นท้ายไฟล์ที่เผื่อไว้คร่อมให้
+  const loop = d => { const r = left(d); if (!(r < 1.5) || d.t || d.a.paused) return; const k = d.k, n = d.n = put(take(k, d), k, 0); d.t = setTimeout(() => { d.t = 0; d.n = null; if (cur[k] !== d || Mu.now !== k || muted() || d.a.paused || left(d) > .5 || n.err) return drop(n); n.lv = d.lv; level(n); start(n); cur[k] = n; d.tail = performance.now() + 500 }, Math.max(0, r - .005) * 1000) };
   Mu.tick = () => {
     if (!woke || !ac || !D.length) return; const t = performance.now(), dt = Math.min(.3, (t - lastT) / 1000); lastT = t; ahead(); const mute = muted(), k = Mu.now = scene();
     if (!mute) { const d = cur[k]; if (!d) cur[k] = put(take(k), k, pos[k] || 0); else if (d.err && t - d.err > 9000) put(d, k, 0) }
@@ -76,7 +76,7 @@
       if (!d.k || D.some(q => q.n === d)) continue; if (d.tail) { if (t > d.tail) { d.tail = 0; drop(d) } continue }
       const on = cur[d.k] === d && d.k === k && !mute, to = on ? FV.M && FV.M.paused ? .55 : 1 : 0; if (on && !d.err) start(d); if (!on) cancel(d);
       if (d.lv !== to || !d.g) { d.lv = d.lv < to ? Math.min(to, d.lv + dt / (k === 'battle' || k === 'boss' ? .7 : 1.6)) : Math.max(to, d.lv - dt / (mute ? .25 : 1.1)); level(d) }
-      if (!d.lv && !on && !d.a.paused) { d.a.pause(); if (d.k !== k && (d.k === 'menu' || d.k === 'story')) try { d.a.currentTime = 0 } catch (e) { } } if (on) loop(d);
+      if (!d.lv && !on && !d.a.paused) { d.a.pause(); if (d.k !== k && ['menu', 'story', 'win'].includes(d.k)) try { d.a.currentTime = 0 } catch (e) { } } if (on) loop(d);
     }
   };
   setInterval(Mu.tick, 100); document.addEventListener('visibilitychange', () => { if (!document.hidden && woke && ac && ac.state !== 'running') ac.resume().catch(() => { }); Mu.tick() });

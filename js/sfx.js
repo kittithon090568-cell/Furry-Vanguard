@@ -1,4 +1,4 @@
-// เสียงและเพลง: เสียงอัดจริงที่ผสมไว้แล้วใน art/sfx/bank.bin (ผสมด้วย tools/sfx-mix.js) และเพลงใน art/music
+// เสียงและเพลง: เสียงอัดจริงและเสียงสกิลที่ผสมไว้แล้วใน art/sfx/bank.bin (ผสมด้วย tools/sfx-mix.js) และเพลงใน art/music
 // ทางเดินเสียง: เสียงรวม <- [เพลง, เอฟเฟกต์, เสียงปุ่ม, สัญญาณเตือน] แต่ละช่องปรับระดับได้จากหน้าตั้งค่า
 (function () {
   const FV = window.FV, S = FV.Sfx = { on: true }, BUS = ['sfx', 'ui', 'alert'], lin = v => v * v;   // แถบเลื่อนยกกำลังสอง ให้ครึ่งแถบฟังเหมือนดังครึ่งเดียวจริง
@@ -8,7 +8,7 @@
   // ---------- คลังเสียง: ถอด IMA ADPCM เป็นคลื่นเสียงทีละก้อนตอนใช้ครั้งแรก
   const ST = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767], IX = [-1, -1, -1, -1, 2, 4, 6, 8];
   const open = a => { const n = new DataView(a).getUint32(4, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(a, 8, n))); B = { r: H.r, c: H.c, d: new Uint8Array(a, 8 + n), b: {} } };
-  const need = () => bank || (bank = (FV.WEB ? fetch('art/sfx/bank.bin?v=1').then(r => { if (!r.ok) throw new Error('bank ' + r.status); return r.arrayBuffer() }) : FV.loadJs('art/sfx/bank.js').then(() => Uint8Array.from(atob(FV.SFXBANK), c => c.charCodeAt(0)).buffer)).then(open).catch(e => { console.error(e); setTimeout(() => { bank = null }, 8000) })); S.load = need;
+  const need = () => bank || (bank = (FV.WEB ? fetch('art/sfx/bank.bin?v=2').then(r => { if (!r.ok) throw new Error('bank ' + r.status); return r.arrayBuffer() }) : FV.loadJs('art/sfx/bank.js').then(() => Uint8Array.from(atob(FV.SFXBANK), c => c.charCodeAt(0)).buffer)).then(open).catch(e => { console.error(e); setTimeout(() => { bank = null }, 8000) })); S.load = need;
   const buf = (k, i) => { const id = k + i; if (B.b[id]) return B.b[id]; const [o, n] = B.c[k][i], b = ac.createBuffer(1, n, B.r), x = b.getChannelData(0); let p = 0, q = 0; for (let j = 0; j < n; j++) { const c = B.d[o + (j >> 1)] >> (j & 1 ? 4 : 0) & 15, s = ST[q]; let v = s >> 3; if (c & 4) v += s; if (c & 2) v += s >> 1; if (c & 1) v += s >> 2; p = Math.max(-32768, Math.min(32767, c & 8 ? p - v : p + v)); q = Math.max(0, Math.min(88, q + IX[c & 7])); x[j] = p / 32768 } return B.b[id] = b };
 
   // ---------- โต๊ะผสมเสียง สร้างหลังผู้เล่นแตะจอครั้งแรก เพราะเบราว์เซอร์ไม่ให้เสียงดังก่อนหน้านั้น
@@ -44,7 +44,9 @@
     crumble: k => play(k > .8 ? 'crumble1' : 'crumble0', { w: .2, v: .6 + k * .4, max: 3, gap: .08 }), boom: x => play('boom', { w: .26, big: 1, max: 3, gap: .07, x, duck: .8 }), zap: x => play('zap', { w: .16, max: 2, x }), train: () => play('train', { w: .25, max: 1 }),
     win: () => play('win', { w: .26, big: 1, max: 1, duck: 2.6 }), lose: () => play('lose', { w: .3, big: 1, max: 1, duck: 2.6 }),
     // เสียงการต่อสู้ตามธาตุ (team = CI ไฟ, TI น้ำ, GR ใบไม้, EC คริสตัล) x คือตำแหน่งซ้ายขวาบนจอ
-    tap: (x, team) => { play('tap', { x, w: .08, max: 6, gap: .045 }); if (team) play(team, { x, v: .62, w: .12, max: 2, gap: .16 }) }, cut: (x, heavy) => play('cut', { x, v: heavy ? 1.15 : .85, p: heavy ? .86 : 1, w: .06, gap: .05 }), cast: (x, team, v = 1) => play(team, { x, v, p: v > .7 ? .82 : 1.06, w: .2, max: 3, gap: .06 }), gun: x => play('gun', { x, w: .2, max: 3, gap: .06 }), heal: x => play('heal', { x, w: .2, max: 2, gap: .1 }),
+    tap: (x, team) => { play('tap', { x, w: .08, max: 6, gap: .045 }); if (team) play(team, { x, v: .62, w: .12, max: 2, gap: .16 }) }, cut: (x, heavy) => play('cut', { x, v: heavy ? 1.15 : .85, p: heavy ? .86 : 1, w: .06, gap: .05 }), cast: (x, team, v = 1) => play(team, { x, v, p: v > .7 ? .82 : 1.06, w: .2, max: 3, gap: .06 }), gun: x => play('gun', { x, w: .2, max: 3, gap: .06 }),
+    // สกิลของแต่ละอาชีพ (T โล่, F ฟันสามจังหวะ, R ยิง, S รักษา) ในธาตุของทีม, charge ชาร์จก่อนยิง, slam ตอนกระสุนสกิลถึงเป้า
+    skill: (x, role, team) => play(role + '_' + team, { x, w: role === 'S' ? .26 : .2, max: 2, gap: .09, big: 1, duck: role !== 'S' && .35 }), charge: x => play('charge', { x, w: .12, max: 2, gap: .09 }), slam: (x, team) => play('H_' + team, { x, w: .24, max: 2, gap: .07, big: 1 }),
   });
 
   // ---------- เพลง: เลือกตามจอที่เล่นอยู่ ไหลเข้าหากันตอนเปลี่ยนฉาก เพลงที่ถูกพักไว้จะเล่นต่อจากเดิม

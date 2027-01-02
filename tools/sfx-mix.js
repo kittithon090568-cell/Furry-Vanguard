@@ -1,12 +1,16 @@
-// ผสมเสียงทั้งเกมจากเสียงอัดจริง (CC0 รายชื่อใน CREDITS.txt) เป็น art/sfx/bank.bin
+// ผสมเสียงทั้งเกมจากเสียงอัดจริง (CC0) กับเสียงสกิลที่สร้างใน ElevenLabs (ชุด el) เป็น art/sfx/bank.bin รายชื่อใน CREDITS.txt
+// ไฟล์ดิบชุด el ห้ามใส่ใน repo หรือแจกแยก สัญญาให้ใช้ได้เฉพาะแบบที่ผสมอยู่ในเกม
 // เปิดหน้าเปล่าในโฟลเดอร์ที่มี raw/<ชุด>/... แล้วเรียก await SFXMIX(ไฟล์ทั้งหมด) จะได้ไฟล์เป็น base64
 // รูปแบบไฟล์: 'FVSB' + ความยาวหัว (uint32) + หัว JSON + เสียง IMA ADPCM 4 บิต โมโน 32 kHz
 window.SFXMIX = async LIST => {
-  const SR = 32000, find = k => { const [a, b] = k.split('/'), re = new RegExp('(^|[_/])' + b.replace(/\./g, '\\.') + '\\.(ogg|wav)$'), f = LIST.find(f => f.startsWith(a + '/') && re.test(f)); if (!f) throw new Error('missing ' + k); return f };
+  const SR = 32000, find = k => { const [a, b] = k.split('/'), re = new RegExp('(^|[_/])' + b.replace(/\./g, '\\.') + '\\.(ogg|wav|mp3)$'), f = LIST.find(f => f.startsWith(a + '/') && re.test(f)); if (!f) throw new Error('missing ' + k); return f };
   const D = {}, dec = new OfflineAudioContext(1, 64, 44100), load = async k => D[k] || (D[k] = await dec.decodeAudioData(await (await fetch('raw/' + find(k).split('/').map(encodeURIComponent).join('/'))).arrayBuffer()));
   let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   // ชั้นเสียง [ไฟล์, เริ่ม, ความดัง, ความเร็ว, {lp hp ตัดย่าน, cut ความยาว, from ตัดหัว, fi เฟดเข้า}]
   const L = (f, at = 0, g = 1, r = 1, o = {}) => ({ f, at, g, r, ...o }), sub = (f0, f1, d, g, at = 0) => ({ sub: [f0, f1, d], at, g }), arc = (d, g, at = 0) => ({ arc: d, at, g }), T = (...a) => a;
+  // เสียงสกิล: ชั้นหลักจาก ElevenLabs สองเทค บวกเสียงธาตุอัดจริงให้ฟังออกว่าเป็นไฟ น้ำ ใบไม้ หรือคริสตัล
+  const EL = { CI: [(t, g) => L('rpg/spell_fire_07', t, g, 1.05, { from: .08, hp: 250 }), (t, g) => L('rpg/spell_fire_06', t, g * 1.2, 1, { hp: 250 })], TI: [(t, g) => L('water/splash_03', t, g), (t, g) => L('water/splash_14', t, g)], GR: [(t, g) => L('a/paper_04', t, g, 1.2, { from: .08, cut: .34 }), (t, g) => L('a/paper_02', t, g, 1.25, { from: .18, cut: .3 })], EC: [(t, g) => L('rpg/item_gem_04', t, g * .7, .8, { from: .15 }), (t, g) => L('brk/glass_hit_01', t, g * .6, .8)] };
+  const skill = (r, lvl, len, f) => Object.fromEntries(Object.entries({ T: { CI: [1, 2], TI: [0, 2], GR: [0, 1], EC: [0, 2] }, F: { CI: [0, 1], TI: [0, 1], GR: [1, 2], EC: [1, 2] }, R: { CI: [0, 1], TI: [0, 1], GR: [1, 2], EC: [1, 2] }, S: { CI: [2, 0], TI: [0, 2], GR: [1, 2], EC: [1, 2] }, H: { CI: [1, 2], TI: [0, 2], GR: [0, 1], EC: [1, 2] } }[r]).map(([e, p]) => [r + '_' + e, [lvl, len, ...p.map((n, i) => f(`el/${r}_${e}_${n}`, EL[e][i], `el/${r}_${e}_${p[1 - i]}`, i, e))]]));
   // ชื่อ: [ความดังเทียบกัน, ความยาวสูงสุด, [ชั้นของเทคที่ 1], [เทคที่ 2] ...]
   const MIX = {
     tick: [.4, .12, T(L('b/switch_01', 0, 1, 1.15)), T(L('b/switch_02', 0, 1, 1.1)), T(L('rpg/misc_01', 0, 1, 1.2)), T(L('b/switch_01', 0, 1, 1.02, { hp: 300 }))],
@@ -27,9 +31,16 @@ window.SFXMIX = async LIST => {
     block: [.95, .7, T(L('clash/sword_clash.10', 0, .55, .85), L('brk/metal_hit_05', 0, 1, .9), L('a/metal_07', 0, .5, 1.1)), T(L('clash/sword_clash.4', 0, .55, .85), L('brk/metal_hit_04', 0, 1, .85), L('a/metal_10', 0, .5, 1)), T(L('clash/sword_clash.6', 0, .55, .82), L('b/metal_hit_01', 0, 1, .9))],
     down: [.8, .8, T(L('brk/hit_07', .03, 1, .85), L('brk/rock_falling_02', .06, .4, .8), L('b/air_02', 0, .16, .8)), T(L('brk/hit_02', .03, 1, .85), L('brk/misc_03', .05, .5, .8), L('b/air_02', 0, .16, .9))],
     whoosh: [.7, .5, T(L('swish/swish-7', .02, 1, .42), L('b/air_03', .02, .22, .75, { hp: 700 })), T(L('swish/swish-9', .01, 1, .4), L('b/air_03', 0, .2, .65, { hp: 700 })), T(L('swish/swish-4', .02, 1, .36), L('b/air_03', .01, .2, .7, { hp: 700 }))],
-    trig: [1, 1.7, T(L('a/gong_01', 0, .7, 1.5), L('a/gong_01', .07, .5, 1.89), L('a/gong_01', .14, .5, 2.25), L('a/bell_03', .02, .4, .75), L('rpg/item_gem_04', .05, .5, .8), L('brk/glass_falling_02', .08, .18, .9), L('bang/bang_03', 0, .45, .7), sub(80, 45, .5, .5))],
-    guard: [1.05, 1.1, T(L('a/metal_08', 0, 1, .85), L('mw/metal_sheet_03', 0, .4, .7, { from: .1 }), L('clash/sword_clash.9', .01, .3, .6), L('a/metal_09', .05, .6, .7), sub(75, 42, .45, .7)), T(L('a/metal_09', 0, 1, .8), L('mw/metal_slam_01', 0, .7, .8), L('clash/sword_clash.10', .01, .3, .6), sub(75, 42, .45, .7))],
-    ride: [1.15, 2.6, T(L('b/air_02', 0, .35, .55, { fi: .3 }), L('rpg/spell_fire_03', .05, 2.2, .85), L('rpg/spell_01', .1, .4, .7), L('bang/cannon_02', .55, 1, .75), L('a/gong_01', .55, .6, .75), L('a/gong_01', .57, .4, 1.12), L('a/gong_01', .6, .35, 1.5), L('rpg/spell_fire_04', .6, 1.6, .8), L('brk/rock_falling_03', .7, .3, .8), sub(85, 30, .9, 1, .55))],
+    trig: [1, 1.7, T(L('el/trig_0', 0, 1), L('a/gong_01', .1, .2, 1.5), L('bang/bang_03', .08, .3, .7), sub(80, 45, .5, .4, .08)), T(L('el/trig_2', 0, 1), L('brk/glass_falling_02', .14, .12, .9), L('bang/bang_03', .08, .3, .75), sub(80, 45, .5, .4, .08))],
+    guard: [1.05, 1.2, T(L('el/guard_0', 0, 1), L('a/metal_08', 0, .3, .85), sub(75, 42, .45, .5)), T(L('el/guard_1', 0, 1), L('clash/sword_clash.10', .01, .22, .6), sub(75, 42, .45, .5))],
+    ride: [1.15, 2.4, T(L('b/air_02', 0, .3, .55, { fi: .3 }), L('el/charge_1', .12, .5, .7), L('el/ride_0', .4, 1.1), L('bang/cannon_02', .55, .6, .75), L('a/gong_01', .57, .25, 1.12), L('brk/rock_falling_03', .7, .25, .8), sub(85, 30, .9, .8, .55)), T(L('b/air_02', 0, .3, .5, { fi: .3 }), L('el/charge_2', .18, .5, .7), L('el/ride_2', .5, 1.1), L('bang/cannon_01', .55, .6, .75), L('a/gong_01', .57, .25, 1.12), sub(85, 30, .9, .8, .55))],
+    // สกิล 4 อาชีพ x 4 ธาตุ: T โล่กระแทก, F ฟันสามจังหวะ, R ปืนใหญ่, S รักษา ส่วน H คือจุดที่กระสุนสกิลของ R โดน
+    charge: [.5, .6, T(L('el/charge_1', 0, 1)), T(L('el/charge_2', 0, 1))],
+    ...skill('T', .9, 1.25, (a, el, b, i) => T(L(a, 0, 1), L(i ? 'brk/metal_hit_04' : 'brk/metal_hit_05', 0, .28, .85), el(.03, .2), sub(85, 40, .4, .35))),
+    ...skill('F', .85, 1, (a, el, b) => T(L(a, 0, .8, 1.04), L(b, .08, .8, 1.12), L(a, .16, 1, .9), el(.06, .22), el(.2, .28))),
+    ...skill('R', .92, 1.15, (a, el) => T(L(a, 0, 1), el(.03, .22), sub(95, 36, .4, .35))),
+    ...skill('S', .62, 1.35, (a, el, b, i, e) => T(L(a, 0, e === 'CI' ? .7 : 1, 1, e === 'CI' ? { hp: 220 } : {}), L('rpg/spell_02', .04, .22, .8), L('a/gong_01', .08, .16, 2.52), L('a/gong_01', .17, .16, 3))),
+    ...skill('H', .85, .85, (a, el, b, i) => T(L(a, 0, 1), el(0, .38), L(i ? 'brk/hit_07' : 'brk/hit_02', 0, .3, .85), sub(90, 34, .4, .4))),
     gate: [.9, .9, T(L('mw/metal_open_01', 0, .6, .7), L('rpg/chain_03', .02, .25, .8), L('a/door_close_03', .22, 1, .8), sub(70, 40, .25, .5, .22))],
     boost: [.55, .5, T(L('rpg/item_gem_03', 0, .7, 1.1), L('rpg/spell_02', 0, .5, 1.2)), T(L('rpg/item_gem_01', 0, .6, 1.3), L('rpg/spell_02', 0, .5, 1.3))],
     tap: [.6, .28, T(L('a/hit_04', 0, 1, 1.15)), T(L('b/hit_01', 0, 1, 1.15), L('brk/hit_05', 0, .15)), T(L('brk/hit_08', 0, 1), L('brk/hit_04', 0, .2)), T(L('mw/wood_hit_07', 0, .7, .85), L('brk/hit_06', 0, .7, 1.1)), T(L('a/hit_03', 0, .9, 1.2), L('brk/misc_03', 0, .4)), T(L('b/hit_02', 0, 1, .8), L('brk/hit_13', 0, .2, 1))],
@@ -49,7 +60,6 @@ window.SFXMIX = async LIST => {
     GR: [.6, .5, T(L('b/wood_02', 0, .6, 1.1), L('a/paper_04', 0, .7, 1.2, { from: .08, cut: .3 }), L('swish/swish-9', 0, .5, .6)), T(L('b/wood_01', 0, .6, 1.1), L('a/paper_02', 0, .7, 1.3, { from: .18, cut: .25 }), L('swish/swish-4', 0, .5, .6)), T(L('mw/wood_falling_02', 0, .5, 1.1, { from: .08 }), L('a/paper_04', 0, .7, 1.4, { from: .05, cut: .3 }))],
     EC: [.6, .7, T(L('brk/glass_hit_02', 0, .5, .8), L('rpg/item_gem_04', 0, .7, .8, { from: .15 }), L('rpg/spell_01', 0, .5, .8)), T(L('brk/glass_hit_01', 0, .5, .75), L('b/glass_02', 0, .5, .8, { from: .1 }), L('rpg/spell_01', 0, .5, .9)), T(L('brk/glass_falling_01', 0, .45, .8), L('rpg/item_gem_01', 0, .5, .7), L('rpg/spell_01', 0, .5, .75))],
     gun: [.62, .35, T(L('bang/shot_02', 0, 1, 1), L('mw/metal_hit_01', .03, .2, 1.2)), T(L('bang/shot_03', 0, 1, 1.1), L('mw/metal_hit_01', .03, .2, 1.1)), T(L('bang/shot_01', 0, 1, 1.25), L('mw/metal_hit_02', .03, .12))],
-    heal: [.5, .9, T(L('rpg/spell_02', 0, .6, .8), L('a/gong_01', .03, .25, 2.52), L('a/gong_01', .1, .25, 3), L('water/bubble_03', 0, .25, 1.3))],
   };
   // ประกายไฟฟ้าตามฟิสิกส์จริง: อากาศแตกตัวเป็นชุดคลิกสั้นมาก 100 ครั้งต่อวินาที ความแรงไม่เท่ากัน
   const arcBuf = (ac, d) => { const n = d * SR | 0, b = ac.createBuffer(1, n, SR), x = b.getChannelData(0); for (let t = 0; t < d; t += .0045 + rnd() * .0065) { const a = Math.pow(rnd(), 1.6) * Math.pow(1 - t / d, .7), m = 20 + rnd() * 70 | 0, i = t * SR | 0; for (let j = 0; j < m * 4 && i + j < n; j++) x[i + j] += (rnd() * 2 - 1) * a * Math.exp(-j / m) } return b };

@@ -121,7 +121,7 @@
   S.settings = (m, tab) => {
     const lock = !!(m && m.party), X = 150, Y = 112, H = 880, W = 1620, PX = X + 1096, PW = 476, [o, b] = sheet(m ? 'PAUSE' : 'SETTINGS', X, Y, W, H), O = FV.opt, G = O.g, tb = D.layer(b), body = D.layer(b), info = D.layer(b); if (tab === undefined) tab = lock ? 1 : 0;
     const opt = k => [() => O[k], v => { O[k] = v; FV.saveOpt() }], gfx = k => [() => G[k], v => { G[k] = v; if (k === 'res' || k === 'sh' || k === 'fx') G.man = true; FV.applyG() }], onoff = (a, b) => [['เปิด', true, a], ['ปิด', false, b]], pre = () => Object.keys(FV.GPRE).find(k => ['res', 'sh', 'fx'].every(i => FV.GPRE[k][i] === G[i]));
-    const TRY = { all: () => FV.Sfx.boom(), music: () => FV.Music.tick(), sfx: () => [() => FV.Sfx.cast(-.3, 'CI'), () => FV.Sfx.cast(.3, 'TI'), () => FV.Sfx.cut(0, 1), () => FV.Sfx.boom()][tr++ % 4](), ui: () => FV.Sfx.ui(1), alert: () => FV.Sfx.warn() }, vol = k => [() => O.vol[k], v => { O.vol[k] = v; if (v && !O.sound) O.sound = true; FV.saveOpt() }, k]; let tr = 0;
+    const TRY = { all: () => FV.Sfx.boom(), music: () => FV.Music.tick(), sfx: () => FV.Sfx.skill([-.3, .3][tr % 2], 'FRTS'[tr % 4], ['CI', 'TI', 'GR', 'EC'][(tr >> 2) + tr++ & 3]), ui: () => FV.Sfx.ui(1), alert: () => FV.Sfx.warn() }, vol = k => [() => O.vol[k], v => { O.vol[k] = v; if (v && !O.sound) O.sound = true; FV.saveOpt() }, k]; let tr = 0;
     // [ชื่อ, คำอธิบาย, [ปุ่ม, ค่า, ความหมาย], อ่านค่า, ตั้งค่า], ชื่อช่องเสียงถ้าเป็นแถบเลื่อน
     const TABS = [
       ['STORY', 'โหมดเนื้อเรื่อง', [['จังหวะการเล่น', [
